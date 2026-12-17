@@ -4,7 +4,7 @@
 
 Designed and developed by **Ir. Ts. Dr. Prajindra Sankar Krishnan**, Institute of Sustainable Energy, Universiti Tenaga Nasional (UNITEN).
 
-**Live site:** https://YOUR-USERNAME.github.io/eeeb1014-interactive-lessons/
+**Live site:** https://prajindra.github.io/eeeb1014-interactive-lessons/
 
 [![Licence: CC BY-NC-SA 4.0](https://img.shields.io/badge/licence-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 ![SCORM 1.2](https://img.shields.io/badge/Moodle-SCORM%201.2-146E57.svg)
