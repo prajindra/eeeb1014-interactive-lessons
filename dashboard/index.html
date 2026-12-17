@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecturer dashboard: interactive lessons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>:root{
+  --paper:#F4F6F9; --card:#FFFFFF; --ink:#16202C; --muted:#586374; --rule:#D8DEE7; --soft:#EEF1F5;
+  --good:#146E57; --goodBg:#DDF2EA; --mid:#A8650A; --midBg:#FFF1D6; --bad:#AE3520; --badBg:#FBE6E0;
+  --blue:#2553B8; --blueBg:#E4ECFF; --none:#8A94A6;
+  --focus:#2F6FEB;
+  --sans:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+header.top{background:var(--ink);color:#fff;padding:18px 24px}
+.top-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.top h1{margin:0;font-size:24px;line-height:1.2}
+.top .sub{color:#AEB8C7;font-size:14px}
+.top .grow{flex:1}
+.top .btn{border-color:#fff;background:transparent;color:#fff}
+.top .btn:hover{background:#25324A}
+
+.wrap{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 18px;border-bottom:2px solid var(--rule)}
+.tab{border:0;background:none;padding:10px 16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab .x{margin-left:8px;color:var(--none);font-weight:400}
+
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:7px 14px;font-weight:700;font-size:15px}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.small{padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* empty state */
+.drop{border:2.5px dashed #9AA4B5;border-radius:16px;background:var(--card);padding:44px 28px;text-align:center;margin:10px 0 24px}
+.drop.over{border-color:var(--ink);background:#EEF2F8}
+.drop h2{margin:0 0 6px;font-size:26px}
+.drop p{margin:0 auto 18px;max-width:58ch;color:var(--muted)}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px 20px}
+.panel h3{margin:0 0 10px;font-size:18px}
+.panel ol,.panel ul{margin:0;padding-left:1.2em}
+.panel li{margin:.3em 0}
+.err{background:var(--badBg);color:#6E210F;border-radius:10px;padding:12px 16px;margin:0 0 16px}
+
+/* summary strip */
+.title-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 4px}
+.title-row h2{margin:0;font-size:26px}
+.meta{color:var(--muted);font-size:14px;margin:0 0 16px}
+.strip{display:flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);border-radius:12px;margin:0 0 20px}
+.stat{flex:1 1 150px;padding:14px 18px;border-right:1px solid var(--rule)}
+.stat:last-child{border-right:0}
+.stat .n{font-size:30px;font-weight:700;line-height:1.1}
+.stat .l{font-size:14px;color:var(--muted)}
+.stat .n.bad{color:var(--bad)} .stat .n.good{color:var(--good)}
+
+/* heatmap */
+.section{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;margin:0 0 20px}
+.section h3{margin:0;font-size:19px}
+.section .hint{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.sec-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.heat-wrap{overflow:auto;max-height:620px;border:1px solid var(--rule);border-radius:8px}
+table.heat{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:100%}
+table.heat th,table.heat td{border-bottom:1px solid var(--soft);padding:0}
+table.heat thead th{position:sticky;top:0;background:#F8FAFC;z-index:2;font-weight:700;font-size:12.5px;color:var(--muted);padding:8px 4px;vertical-align:bottom;text-align:center;border-bottom:1px solid var(--rule);min-width:62px}
+table.heat thead th.name{text-align:left;padding-left:12px;z-index:3;left:0}
+table.heat td.name,table.heat thead th.name{position:sticky;left:0;background:#fff;min-width:230px;max-width:260px;border-right:1px solid var(--rule)}
+table.heat thead th.name{background:#F8FAFC}
+table.heat td.name button{all:unset;cursor:pointer;display:block;padding:7px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:236px}
+table.heat td.name button:hover{text-decoration:underline}
+table.heat td.name button:focus-visible{outline:2px solid var(--focus)}
+table.heat td.mk{text-align:right;padding:0 10px;font-weight:700;border-right:1px solid var(--rule);background:#fff}
+.cell{display:block;margin:3px;height:30px;border-radius:5px;font-size:12px;font-weight:700;display:grid;place-items:center;color:var(--ink)}
+.c-none{background:repeating-linear-gradient(45deg,#fff,#fff 4px,#F1F3F6 4px,#F1F3F6 8px);color:#B5BDC9;font-weight:400}
+.c0{background:#F7C9BE;color:#6E210F}.c1{background:#FBDDB0;color:#6B4406}.c2{background:#E3EDB8;color:#3E5410}.c3{background:#BFE5D3;color:#0E4B3B}.c4{background:#86CDB1;color:#0A3D2F}
+.s-mastered{background:#86CDB1;color:#0A3D2F}.s-review{background:#FBDDB0;color:#6B4406}.s-practice{background:#F7C9BE;color:#6E210F}.s-progress{background:#CFDDFB;color:#1D3F8F}.s-new{background:repeating-linear-gradient(45deg,#fff,#fff 4px,#F1F3F6 4px,#F1F3F6 8px);color:#B5BDC9;font-weight:400}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:22px;height:14px;border-radius:3px;display:inline-block}
+.notstarted{margin-top:12px;background:var(--soft);border-radius:8px;padding:10px 14px;font-size:14.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+/* two column */
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;margin:0 0 20px}
+.two .section{margin:0}
+.bars{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}
+.bar b{font-size:13px;margin-bottom:3px}
+.bar span{font-size:11.5px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.hard{list-style:none;margin:0;padding:0}
+.hard li{display:grid;grid-template-columns:54px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--soft)}
+.hard li:first-child{border-top:0}
+.hard .pct{font-weight:700;font-size:20px;color:var(--bad);text-align:right}
+.hard .q{font-size:14.5px}
+.hard .src{font-size:12.5px;color:var(--muted)}
+
+/* students table */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.tools input{font:inherit;padding:7px 12px;border:1.5px solid var(--rule);border-radius:8px;min-width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--rule);background:var(--card);border-radius:20px;padding:4px 12px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tbl-wrap{overflow-x:auto}
+table.list{border-collapse:collapse;width:100%;font-size:14.5px}
+table.list th{text-align:left;font-size:13px;color:var(--muted);border-bottom:1.5px solid var(--rule);padding:8px 8px;white-space:nowrap}
+table.list th button{all:unset;cursor:pointer}
+table.list th button:focus-visible{outline:2px solid var(--focus)}
+table.list th[aria-sort] button::after{content:" ↕";color:#C2C9D4}
+table.list th[aria-sort="ascending"] button::after{content:" ↑";color:var(--ink)}
+table.list th[aria-sort="descending"] button::after{content:" ↓";color:var(--ink)}
+table.list td{border-bottom:1px solid var(--soft);padding:8px 8px;vertical-align:top}
+table.list td.num{text-align:right}
+table.list tr.click{cursor:pointer}
+table.list tr.click:hover td{background:#F8FAFC}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:20px;padding:2px 9px;white-space:nowrap}
+.p-done{background:var(--goodBg);color:var(--good)}.p-prog{background:var(--blueBg);color:var(--blue)}.p-open{background:var(--midBg);color:var(--mid)}.p-none{background:var(--soft);color:var(--muted)}
+.flag{color:var(--bad);font-size:13px;font-weight:700}
+.small{font-size:13px;color:var(--muted)}
+
+/* detail drawer */
+.scrim{position:fixed;inset:0;background:rgba(22,32,44,.35);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100%);background:var(--paper);z-index:21;overflow:auto;box-shadow:-8px 0 30px rgba(22,32,44,.18)}
+.drawer header{background:var(--card);border-bottom:1px solid var(--rule);padding:16px 22px;position:sticky;top:0;display:flex;gap:12px;align-items:flex-start;z-index:1}
+.drawer header h3{margin:0;font-size:20px}
+.drawer .body{padding:18px 22px}
+.qrow td{font-size:14px}
+.res-ok{color:var(--good);font-weight:700}.res-bad{color:var(--bad);font-weight:700}.res-rev{color:var(--mid);font-weight:700}
+
+/* overview */
+table.list td.mk-cell{text-align:center;font-weight:700}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:14.5px;z-index:30}
+@media (max-width:900px){.two,.how{grid-template-columns:1fr}.stat{flex-basis:45%}}
+@media print{
+  header.top,.tools,.tabs,.btn,.notstarted button{display:none!important}
+  body{background:#fff}.section,.strip{break-inside:avoid;border-color:#bbb}
+  .heat-wrap{max-height:none;overflow:visible}
+}
+.subfilter .chip[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink, #111) inset}
+.subfilter select.btn{padding:6px 10px}
+</style>
+<style>.sitebar{background:#0E151F;color:#C9D3E0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 24px}
+.sitebar a{color:#fff;text-decoration:none;padding:4px 8px;border-radius:6px}.sitebar a:hover,.sitebar a:focus-visible{background:#26344A;outline:none}
+.sitebar .sp{flex:1}.sitebar .home{font-weight:600}@media print{.sitebar{display:none}}</style>
+</head>
+<body><nav class="sitebar" aria-label="Course"><a class="home" href="../index.html">← EEEB1014 Programming for Engineers: all topics</a><span>Lecturer dashboard</span><span class="sp"></span><a href="demo/T3_demo_interactions_report.csv" download>Download a demo report</a></nav>
+<header class="top"><div class="top-inner">
+  <div><h1>Class progress</h1><div class="sub">Programming for Engineers, interactive SCORM lessons</div></div>
+  <div class="grow"></div>
+  <button class="btn" id="addBtn" type="button" hidden>Add report</button>
+  <input type="file" id="file" accept=".xlsx,.csv,.txt" multiple hidden>
+</div></header>
+<div class="wrap"><main id="main"></main></div>
+<script>const META = {"T1": {"key": "T1", "title": "Topic 1: Introduction to C", "adaptive": false, "modules": [{"id": "first", "title": "Your first C program", "q": [{"q": "Where does a C program start running?", "a": "At main()"}, {"q": "Which file do you write your C code in?", "a": "a .c file"}, {"q": "What does #include <stdio.h> make available?", "a": "printf() and scanf()"}, {"q": "What ends most statements in C?", "a": ";"}, {"q": "How many main() functions can a program have?", "a": "Exactly one"}]}, {"id": "variables", "title": "Variables and data types", "q": [{"q": "What must you do before using a variable in C?", "a": "Declare it with a type and a name"}, {"q": "int x, y, z = 10; — which variables hold 10?", "a": "Only z"}, {"q": "Which type stores a single character?", "a": "char"}, {"q": "Which is a valid variable name?", "a": "total_marks"}, {"q": "What does this print?", "a": "12"}]}, {"id": "printf", "title": "printf(): placeholders and formatting", "q": [{"q": "Which placeholder prints an int?", "a": "%d"}, {"q": "Which placeholder does printf use for a double?", "a": "%f"}, {"q": "What does this print?", "a": "2.50"}, {"q": "What does this print?", "a": "9.9"}, {"q": "printf(\"%d and %d\", a); — what's wrong?", "a": "Two placeholders, but only one value"}]}, {"id": "escapes", "title": "Escape sequences: new lines and tabs", "q": [{"q": "What does this print? Use a space only where one is printed.", "a": "Hithere"}, {"q": "How many lines does this print?", "a": "3"}, {"q": "Which prints a single backslash?", "a": "printf(\"\\\\\");"}, {"q": "What is 4/3 in C when both are written as whole numbers?", "a": "1"}]}, {"id": "scanf", "title": "scanf(): reading input", "q": [{"q": "In scanf(\"%d\", &x); what does &x mean?", "a": "The location of x in memory"}, {"q": "Which placeholder reads a double with scanf?", "a": "%lf"}, {"q": "With scanf(\"%d,%d\", &a, &b); what should the user type?", "a": "3,4"}, {"q": "What's wrong with scanf(\"%d\", x);?", "a": "The & is missing"}, {"q": "Why print a prompt before scanf?", "a": "So the user knows what to type"}]}, {"id": "arithmetic", "title": "Arithmetic operators", "q": [{"q": "What does printf(\"%d\", 17 / 5); print?", "a": "3"}, {"q": "What does printf(\"%d\", 17 % 5); print?", "a": "2"}, {"q": "What does printf(\"%d\", 2 + 3 * 4); print?", "a": "14"}, {"q": "int x = 9; x--; — what is x?", "a": "8"}, {"q": "Which gives 4.5?", "a": "9.0/2"}]}, {"id": "assignment", "title": "Assignment and compound operators", "q": [{"q": "int c = 9; c += 7; — what is c?", "a": "16"}, {"q": "int c = 9; c %= 5; — what is c?", "a": "4"}, {"q": "x *= 2 + 3; with x = 4. What is x?", "a": "20"}, {"q": "What does a = b; do?", "a": "Copies the value of b into a"}]}, {"id": "comments", "title": "Comments", "q": [{"q": "Which line is a comment?", "a": "// total of marks"}, {"q": "Do comments affect how the program runs?", "a": "No, they are removed before compiling"}, {"q": "How does a multi-line comment end?", "a": "*/"}]}], "items": [{"m": 0, "kind": "q", "i": 0}, {"m": 0, "kind": "q", "i": 1}, {"m": 0, "kind": "q", "i": 2}, {"m": 0, "kind": "q", "i": 3}, {"m": 0, "kind": "q", "i": 4}, {"m": 1, "kind": "q", "i": 0}, {"m": 1, "kind": "q", "i": 1}, {"m": 1, "kind": "q", "i": 2}, {"m": 1, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 4}, {"m": 2, "kind": "q", "i": 0}, {"m": 2, "kind": "q", "i": 1}, {"m": 2, "kind": "q", "i": 2}, {"m": 2, "kind": "q", "i": 3}, {"m": 2, "kind": "q", "i": 4}, {"m": 3, "kind": "q", "i": 0}, {"m": 3, "kind": "q", "i": 1}, {"m": 3, "kind": "q", "i": 2}, {"m": 3, "kind": "q", "i": 3}, {"m": 4, "kind": "q", "i": 0}, {"m": 4, "kind": "q", "i": 1}, {"m": 4, "kind": "q", "i": 2}, {"m": 4, "kind": "q", "i": 3}, {"m": 4, "kind": "q", "i": 4}, {"m": 5, "kind": "q", "i": 0}, {"m": 5, "kind": "q", "i": 1}, {"m": 5, "kind": "q", "i": 2}, {"m": 5, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 4}, {"m": 6, "kind": "q", "i": 0}, {"m": 6, "kind": "q", "i": 1}, {"m": 6, "kind": "q", "i": 2}, {"m": 6, "kind": "q", "i": 3}, {"m": 7, "kind": "q", "i": 0}, {"m": 7, "kind": "q", "i": 1}, {"m": 7, "kind": "q", "i": 2}]}, "T2": {"key": "T2", "title": "Topic 2: Functions", "adaptive": false, "modules": [{"id": "intro", "title": "What is a function?", "q": [{"q": "What is a function?", "a": "A named block of code that performs a task when called"}, {"q": "printf(\"Hello\"); — what is \"Hello\"?", "a": "An argument passed to printf"}, {"q": "Which header gives you sqrt() and pow()?", "a": "math.h"}, {"q": "Which is NOT a reason to write your own functions?", "a": "Make the program run without main()"}]}, {"id": "parts", "title": "Prototype, definition and call", "q": [{"q": "Which is a correct prototype for a function that takes two doubles and returns their average?", "a": "double average(double, double);"}, {"q": "A function returns a value, but the call is written as calculate(a, b); on its own. What happens?", "a": "The returned value is thrown away"}, {"q": "What does void mean in void show(void)?", "a": "show returns nothing and takes no arguments"}, {"q": "How many values can a function return with return?", "a": "One"}, {"q": "Where is the prototype normally written?", "a": "Before main()"}]}, {"id": "flow", "title": "Program flow: how a call jumps", "q": [{"q": "In the fn1/fn2 program, what is printed first?", "a": "Inside fn1"}, {"q": "fn2's definition is moved above fn1's in the file. Does the output change?", "a": "No, the order of the calls decides"}, {"q": "main() calls fn2() twice. How many times is \"Inside fn2\" printed?", "a": "2"}, {"q": "When a void function reaches its closing }, where does execution go?", "a": "Back to the statement after the call"}]}, {"id": "kinds", "title": "Four kinds of functions", "q": [{"q": "A function asks the user for their age and gives it back to main. Which header fits?", "a": "int getAge(void)"}, {"q": "A function prints a temperature it is given. Which header fits?", "a": "void showTemp(double)"}, {"q": "Using Example 4, what does calSum(10, -4) return?", "a": "6"}, {"q": "In Example 4, is calSum's sum the same variable as main's sum?", "a": "No, each function has its own variables"}, {"q": "Which line is required in a function whose return type is int?", "a": "return value;"}]}, {"id": "memory", "title": "Function variables and memory", "q": [{"q": "main has int a = 4; and calls func(a), whose parameter is also named a. func sets a = 100. What is main's a afterwards?", "a": "4"}, {"q": "Must the variable names in a call match the parameter names in the definition?", "a": "No, only the number, order and types must match"}, {"q": "Using func from the example, what does printf(\"%d\", func(7, 8)); print?", "a": "15"}, {"q": "What does \"call by value\" mean?", "a": "The function receives a copy of each argument"}]}, {"id": "errors", "title": "Arguments, header files and common errors", "q": [{"q": "Prototype: double area(double, double); Which call is correct?", "a": "x = area(2.0, 3.5);"}, {"q": "#include \"tools.h\" — where does the compiler look first?", "a": "The same folder as the program"}, {"q": "Which is a valid function name?", "a": "calc_sum"}, {"q": "void show(int n) is called as x = show(5);. What's wrong?", "a": "show returns nothing, so there's no value to store"}]}], "items": [{"m": 0, "kind": "q", "i": 0}, {"m": 0, "kind": "q", "i": 1}, {"m": 0, "kind": "q", "i": 2}, {"m": 0, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 0}, {"m": 1, "kind": "q", "i": 1}, {"m": 1, "kind": "q", "i": 2}, {"m": 1, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 4}, {"m": 2, "kind": "q", "i": 0}, {"m": 2, "kind": "q", "i": 1}, {"m": 2, "kind": "q", "i": 2}, {"m": 2, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 0}, {"m": 3, "kind": "q", "i": 1}, {"m": 3, "kind": "q", "i": 2}, {"m": 3, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 4}, {"m": 4, "kind": "q", "i": 0}, {"m": 4, "kind": "q", "i": 1}, {"m": 4, "kind": "q", "i": 2}, {"m": 4, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 0}, {"m": 5, "kind": "q", "i": 1}, {"m": 5, "kind": "q", "i": 2}, {"m": 5, "kind": "q", "i": 3}]}, "T3": {"key": "T3", "title": "Topic 3: Structured Programming", "adaptive": false, "modules": [{"id": "boolean", "title": "Boolean expressions", "q": [{"q": "What does the expression 5 > 3 evaluate to in C?", "a": "1"}, {"q": "What does this print?", "a": "0"}, {"q": "int a = (4 <= 4); — what is a?", "a": "1"}, {"q": "Which line compares x with 5?", "a": "x == 5"}, {"q": "Which operator means \"is not equal to\"?", "a": "!="}]}, {"id": "ifelse", "title": "if and if-else", "q": [{"q": "score is 30. What is printed?", "a": "Pass"}, {"q": "What does this print?", "a": "B"}, {"q": "x is −1. What is printed?", "a": "b"}, {"q": "Where does a condition go in an if-else?", "a": "After if only"}]}, {"id": "elseif", "title": "Multiple alternatives: else if", "q": [{"q": "With the grade program above, what is printed for grade = 75?", "a": "B"}, {"q": "For grade = 82, how many conditions does the program check?", "a": "1"}, {"q": "Someone writes the conditions in the order >= 40 (C), >= 60 (B), >= 80 (A). What does grade = 95 print?", "a": "C"}, {"q": "When does the final else run?", "a": "When all conditions are FALSE"}]}, {"id": "switch", "title": "switch", "q": [{"q": "The break after case 1 is missing. The user enters 1. What is printed?", "a": "One!! then Two!!"}, {"q": "Which case label is NOT allowed?", "a": "case 2.5:"}, {"q": "In a switch, default is most like…", "a": "else"}, {"q": "Does the order of the case labels change which one matches?", "a": "No"}]}, {"id": "while", "title": "Loops and the while loop", "q": [{"q": "count starts at 0, the condition is count < 5 and count++ is at the end of the body. How many times does the body run?", "a": "5"}, {"q": "What does this print?", "a": "012"}, {"q": "What happens if count++ is removed from the sum program?", "a": "The loop never ends"}, {"q": "What does this print?", "a": "Only Bye.."}]}, {"id": "for", "title": "The for loop", "q": [{"q": "How many times does the body of for (i = 0; i < 10; i += 2) run?", "a": "5"}, {"q": "What does this print?", "a": "54321"}, {"q": "What separates the three parts of a for loop?", "a": "Semicolons"}, {"q": "What happens here?", "a": "Compile error on the last line"}, {"q": "How many times does this print \"Hi\"?", "a": "4"}]}, {"id": "dowhile", "title": "do...while", "q": [{"q": "How many times is \"Hi\" printed?", "a": "1"}, {"q": "What does this print?", "a": "10"}, {"q": "Which loop needs a semicolon right after its condition?", "a": "do...while"}, {"q": "A menu must be shown at least once before checking whether the user wants to quit. Which loop fits best?", "a": "do...while"}]}, {"id": "sentinel", "title": "User-set counts and sentinel loops", "q": [{"q": "A program reads exam marks (0–100) until the user is done. Which is the best sentinel value?", "a": "−1"}, {"q": "The bank note program is rewritten with while (note >= 0) at the top, but note starts at −5. What happens?", "a": "The loop body never runs"}, {"q": "\"Read temperatures until the user types 999.\" What kind of loop is this?", "a": "Sentinel-controlled"}, {"q": "n is 3. What does this print? (Type it exactly, with the spaces.)", "a": "#1 #2 #3"}, {"q": "total += num; means…", "a": "total = total + num"}]}, {"id": "logical", "title": "Logical operators: && || !", "q": [{"q": "What is the value of (3==4) && (3==3)?", "a": "0"}, {"q": "What is the value of 2 || 0?", "a": "1"}, {"q": "What is !-2?", "a": "0"}, {"q": "How do you write 0 < num ≤ 10 in C?", "a": "(num > 0) && (num <= 10)"}, {"q": "What's wrong with if (x >= 0 || x <= 5)?", "a": "It's TRUE for every x"}]}, {"id": "errors", "title": "Common errors, and loops with functions", "q": [{"q": "In the first meow program, the user enters 0. What is printed after the prompt?", "a": "Nothing"}, {"q": "Which version calls the function only once?", "a": "Loop in function"}, {"q": "Which is correct?", "a": "for (i = 0; i < 10; i++)"}, {"q": "Which line correctly ends a do...while loop?", "a": "} while (count < 5);"}]}], "items": [{"m": 0, "kind": "q", "i": 0}, {"m": 0, "kind": "q", "i": 1}, {"m": 0, "kind": "q", "i": 2}, {"m": 0, "kind": "q", "i": 3}, {"m": 0, "kind": "q", "i": 4}, {"m": 1, "kind": "q", "i": 0}, {"m": 1, "kind": "q", "i": 1}, {"m": 1, "kind": "q", "i": 2}, {"m": 1, "kind": "q", "i": 3}, {"m": 2, "kind": "q", "i": 0}, {"m": 2, "kind": "q", "i": 1}, {"m": 2, "kind": "q", "i": 2}, {"m": 2, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 0}, {"m": 3, "kind": "q", "i": 1}, {"m": 3, "kind": "q", "i": 2}, {"m": 3, "kind": "q", "i": 3}, {"m": 4, "kind": "q", "i": 0}, {"m": 4, "kind": "q", "i": 1}, {"m": 4, "kind": "q", "i": 2}, {"m": 4, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 0}, {"m": 5, "kind": "q", "i": 1}, {"m": 5, "kind": "q", "i": 2}, {"m": 5, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 4}, {"m": 6, "kind": "q", "i": 0}, {"m": 6, "kind": "q", "i": 1}, {"m": 6, "kind": "q", "i": 2}, {"m": 6, "kind": "q", "i": 3}, {"m": 7, "kind": "q", "i": 0}, {"m": 7, "kind": "q", "i": 1}, {"m": 7, "kind": "q", "i": 2}, {"m": 7, "kind": "q", "i": 3}, {"m": 7, "kind": "q", "i": 4}, {"m": 8, "kind": "q", "i": 0}, {"m": 8, "kind": "q", "i": 1}, {"m": 8, "kind": "q", "i": 2}, {"m": 8, "kind": "q", "i": 3}, {"m": 8, "kind": "q", "i": 4}, {"m": 9, "kind": "q", "i": 0}, {"m": 9, "kind": "q", "i": 1}, {"m": 9, "kind": "q", "i": 2}, {"m": 9, "kind": "q", "i": 3}]}, "T4": {"key": "T4", "title": "Topic 4: Data in C", "adaptive": false, "modules": [{"id": "memory", "title": "Memory and sizeof()", "q": [{"q": "What is a memory cell's address?", "a": "A unique number that identifies where the cell is"}, {"q": "How many bits are there in 2 Bytes?", "a": "16"}, {"q": "What does this print (same compiler as the example)?", "a": "8"}, {"q": "Type the value of sizeof(char).", "a": "1"}]}, {"id": "pointers", "title": "Pointers: & and *", "q": [{"q": "After int *p; what kind of thing is p meant to store?", "a": "The address of an int"}, {"q": "Which operator gives you the address of a variable?", "a": "&"}, {"q": "What does this print?", "a": "10"}, {"q": "Given int x; int *p = &x; which call reads a number into x correctly?", "a": "scanf(\"%d\", p);"}, {"q": "Why initialize a pointer to NULL?", "a": "So it points to nothing instead of a random memory address"}]}, {"id": "reference", "title": "Call by value vs call by reference", "q": [{"q": "After Func1(a, b), why are a and b in main() unchanged?", "a": "Func1 works on copies stored at different addresses"}, {"q": "Which prototype lets a function double the caller's variable?", "a": "void twice(int *x);"}, {"q": "What does this print? (Type both numbers separated by a space.)", "a": "7 3"}, {"q": "Given void setZero(int *p); and int n = 5; which call is correct?", "a": "setZero(&n);"}]}, {"id": "arrays", "title": "Arrays", "q": [{"q": "int x[8]; — which is the last valid element?", "a": "x[7]"}, {"q": "int arr[5] = {2, 4}; — what is arr[3]?", "a": "0"}, {"q": "What does this print?", "a": "5"}, {"q": "If a = 2 and b = 4, x[a + b] refers to…", "a": "x[6]"}, {"q": "Can an array declared as int list[50]; grow to 60 elements while the program runs?", "a": "No, its size is fixed"}]}, {"id": "arrptr", "title": "Arrays and pointers", "q": [{"q": "What does this print?", "a": "20"}, {"q": "Fresh start — what does this print?", "a": "11"}, {"q": "int test[3] = {10, 20, 30}; — what is *(test + 2)?", "a": "30"}, {"q": "ptr holds 0x1000 and points to an int (4 Bytes). What address does ptr + 1 hold?", "a": "0x1004"}]}, {"id": "arrfunc", "title": "Arrays in functions, and 2D arrays", "q": [{"q": "float marks[10]; — which call passes the array to get_marks()?", "a": "get_marks(marks);"}, {"q": "get_marks() changes marks[0] to 99. What is marks[0] back in main()?", "a": "99"}, {"q": "Which header can receive int twoD[4][5]?", "a": "void P(int t[ ][5])"}, {"q": "What does this print?", "a": "6"}, {"q": "In the nested loop that zeroes int myarray[4][2], how many times does the assignment run?", "a": "8"}]}, {"id": "searchsort", "title": "Searching and sorting", "q": [{"q": "What's wrong with if (list[i] = search_key)?", "a": "It assigns instead of compares"}, {"q": "The search loop doesn't stop after a match. With list {4, 7, 4} and key 4, what happens?", "a": "Found at index 0 and index 2"}, {"q": "Simple sort on {5, 3, 8, 1}. After the first full pass (pivot = 0), what is list[0]?", "a": "1"}, {"q": "How many comparisons does the simple sort make on 10 elements?", "a": "45"}]}, {"id": "chars", "title": "Characters and <ctype.h>", "q": [{"q": "What is the ASCII value of 'A'?", "a": "65"}, {"q": "What does this print?", "a": "C"}, {"q": "Why does scanf(\"%c\", &letter) sometimes seem to be skipped?", "a": "It reads the leftover newline from the previous input"}, {"q": "What is tolower('b')?", "a": "'b'"}, {"q": "'a' − 'A' equals…", "a": "32"}]}, {"id": "strings", "title": "Strings and '\\0'", "q": [{"q": "What's the problem with char my_drink[3] = \"tea\";?", "a": "No room for the terminating '\\0'"}, {"q": "What does this print?", "a": "n"}, {"q": "How many Bytes does char color[] = \"green\"; use?", "a": "6"}, {"q": "The user types hello world for scanf(\"%s\", s);. What is stored in s?", "a": "hello"}, {"q": "Which declaration does NOT store the string \"hi\"?", "a": "char c = \"hi\";"}]}, {"id": "strlib", "title": "String functions", "q": [{"q": "What does this print?", "a": "STUlo"}, {"q": "strcmp(\"apple\", \"Apple\") returns…", "a": "a positive value"}, {"q": "char s[20] = \"C Prog\"; — what are strlen(s) and sizeof(s)?", "a": "6 and 20"}, {"q": "What does atoi(\"124z3yu87\") return?", "a": "124"}, {"q": "How should you test if two strings a and b are equal?", "a": "if (strcmp(a, b) == 0)"}, {"q": "char str1[6] = \"Hello\"; strcat(str1, \" World\"); — what's the issue?", "a": "str1 is too small for the result"}]}, {"id": "struct", "title": "struct", "q": [{"q": "s1 is a pointer to a struct student. How do you reach its name?", "a": "s1->name"}, {"q": "display(student1) sets s1.id = 0 inside. What is student1.id afterwards?", "a": "Unchanged"}, {"q": "Why is struct student declared above main() in the example?", "a": "The prototypes before main() use it"}, {"q": "What does this print?", "a": "3"}, {"q": "Does struct student { char name[20]; int id; }; reserve memory?", "a": "No — only variables of that type do"}]}, {"id": "types", "title": "Type cast and data type modifiers", "q": [{"q": "What does this print?", "a": "3"}, {"q": "int a = 7, b = 2; What is (float)(a / b)?", "a": "3.000000"}, {"q": "Which placeholder prints an unsigned int?", "a": "%u"}, {"q": "int sum = 2000000000 + 2000000000; — what happens?", "a": "sum wraps to a negative number"}, {"q": "Which type can hold 40,000 but uses only 2 Bytes?", "a": "unsigned short int"}]}, {"id": "dynamic", "title": "Dynamic memory, globals and memory layout", "q": [{"q": "What does malloc() return if it can't allocate memory?", "a": "NULL"}, {"q": "Which call allocates space for 50 doubles?", "a": "malloc(50 * sizeof(double))"}, {"q": "Global int x = 3; main() declares int x = 4; and prints x. Output?", "a": "4"}, {"q": "Where are a function's local variables stored?", "a": "Stack"}, {"q": "A loop keeps calling malloc() but never free(). What eventually happens?", "a": "The heap runs out (memory leak / heap overflow)"}]}], "items": [{"m": 0, "kind": "q", "i": 0}, {"m": 0, "kind": "q", "i": 1}, {"m": 0, "kind": "q", "i": 2}, {"m": 0, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 0}, {"m": 1, "kind": "q", "i": 1}, {"m": 1, "kind": "q", "i": 2}, {"m": 1, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 4}, {"m": 2, "kind": "q", "i": 0}, {"m": 2, "kind": "q", "i": 1}, {"m": 2, "kind": "q", "i": 2}, {"m": 2, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 0}, {"m": 3, "kind": "q", "i": 1}, {"m": 3, "kind": "q", "i": 2}, {"m": 3, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 4}, {"m": 4, "kind": "q", "i": 0}, {"m": 4, "kind": "q", "i": 1}, {"m": 4, "kind": "q", "i": 2}, {"m": 4, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 0}, {"m": 5, "kind": "q", "i": 1}, {"m": 5, "kind": "q", "i": 2}, {"m": 5, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 4}, {"m": 6, "kind": "q", "i": 0}, {"m": 6, "kind": "q", "i": 1}, {"m": 6, "kind": "q", "i": 2}, {"m": 6, "kind": "q", "i": 3}, {"m": 7, "kind": "q", "i": 0}, {"m": 7, "kind": "q", "i": 1}, {"m": 7, "kind": "q", "i": 2}, {"m": 7, "kind": "q", "i": 3}, {"m": 7, "kind": "q", "i": 4}, {"m": 8, "kind": "q", "i": 0}, {"m": 8, "kind": "q", "i": 1}, {"m": 8, "kind": "q", "i": 2}, {"m": 8, "kind": "q", "i": 3}, {"m": 8, "kind": "q", "i": 4}, {"m": 9, "kind": "q", "i": 0}, {"m": 9, "kind": "q", "i": 1}, {"m": 9, "kind": "q", "i": 2}, {"m": 9, "kind": "q", "i": 3}, {"m": 9, "kind": "q", "i": 4}, {"m": 9, "kind": "q", "i": 5}, {"m": 10, "kind": "q", "i": 0}, {"m": 10, "kind": "q", "i": 1}, {"m": 10, "kind": "q", "i": 2}, {"m": 10, "kind": "q", "i": 3}, {"m": 10, "kind": "q", "i": 4}, {"m": 11, "kind": "q", "i": 0}, {"m": 11, "kind": "q", "i": 1}, {"m": 11, "kind": "q", "i": 2}, {"m": 11, "kind": "q", "i": 3}, {"m": 11, "kind": "q", "i": 4}, {"m": 12, "kind": "q", "i": 0}, {"m": 12, "kind": "q", "i": 1}, {"m": 12, "kind": "q", "i": 2}, {"m": 12, "kind": "q", "i": 3}, {"m": 12, "kind": "q", "i": 4}]}, "T4A": {"key": "T4A", "title": "Topic 4: Data in C (adaptive)", "adaptive": true, "modules": [{"id": "memory", "title": "Memory and sizeof()", "q": [{"q": "What is a memory cell's address?", "a": "A unique number that identifies where the cell is"}, {"q": "How many bits are there in 2 Bytes?", "a": "16"}, {"q": "What does this print (same compiler as the example)?", "a": "8"}, {"q": "Type the value of sizeof(char).", "a": "1"}], "diag": {"q": "On the compiler used in class, what does this print?", "a": "5"}, "prac": [{"q": "How many different values can one Byte hold?", "a": "256"}, {"q": "On our compiler, what does this print?", "a": "12"}, {"q": "What does a memory cell's address tell the computer?", "a": "Where the cell is"}], "pre": []}, {"id": "pointers", "title": "Pointers: & and *", "q": [{"q": "After int *p; what kind of thing is p meant to store?", "a": "The address of an int"}, {"q": "Which operator gives you the address of a variable?", "a": "&"}, {"q": "What does this print?", "a": "10"}, {"q": "Given int x; int *p = &x; which call reads a number into x correctly?", "a": "scanf(\"%d\", p);"}, {"q": "Why initialize a pointer to NULL?", "a": "So it points to nothing instead of a random memory address"}], "diag": {"q": "What does this print?", "a": "12"}, "prac": [{"q": "What does this print? (two numbers separated by a space)", "a": "3 1"}, {"q": "int *p; is declared but never given an address. What does *p = 5; do?", "a": "Writes 5 to an unknown address — dangerous"}, {"q": "Which line prints the address stored in p?", "a": "printf(\"%p\", p);"}], "pre": ["memory"]}, {"id": "reference", "title": "Call by value vs call by reference", "q": [{"q": "After Func1(a, b), why are a and b in main() unchanged?", "a": "Func1 works on copies stored at different addresses"}, {"q": "Which prototype lets a function double the caller's variable?", "a": "void twice(int *x);"}, {"q": "What does this print? (Type both numbers separated by a space.)", "a": "7 3"}, {"q": "Given void setZero(int *p); and int n = 5; which call is correct?", "a": "setZero(&n);"}], "diag": {"q": "What does this print?", "a": "4 0"}, "prac": [{"q": "What does this print?", "a": "11"}, {"q": "A function must give back both the sum and the product of two ints. What's the usual C approach?", "a": "Pass two pointer parameters for the results"}, {"q": "Inside void g(int *p), which line sets the caller's variable to 7?", "a": "*p = 7;"}], "pre": ["pointers"]}, {"id": "arrays", "title": "Arrays", "q": [{"q": "int x[8]; — which is the last valid element?", "a": "x[7]"}, {"q": "int arr[5] = {2, 4}; — what is arr[3]?", "a": "0"}, {"q": "What does this print?", "a": "5"}, {"q": "If a = 2 and b = 4, x[a + b] refers to…", "a": "x[6]"}, {"q": "Can an array declared as int list[50]; grow to 60 elements while the program runs?", "a": "No, its size is fixed"}], "diag": {"q": "What does this print?", "a": "1"}, "prac": [{"q": "What does this print?", "a": "18"}, {"q": "What's wrong here?", "a": "It writes to a[4], outside the array"}, {"q": "What does this print?", "a": "005"}], "pre": ["memory"]}, {"id": "arrptr", "title": "Arrays and pointers", "q": [{"q": "What does this print?", "a": "20"}, {"q": "Fresh start — what does this print?", "a": "11"}, {"q": "int test[3] = {10, 20, 30}; — what is *(test + 2)?", "a": "30"}, {"q": "ptr holds 0x1000 and points to an int (4 Bytes). What address does ptr + 1 hold?", "a": "0x1004"}], "diag": {"q": "What does this print?", "a": "9"}, "prac": [{"q": "What does this print?", "a": "12"}, {"q": "What does this print?", "a": "12"}, {"q": "int t[3]; — which one is NOT the address of t[0]?", "a": "*t"}], "pre": ["arrays", "pointers"]}, {"id": "arrfunc", "title": "Arrays in functions, and 2D arrays", "q": [{"q": "float marks[10]; — which call passes the array to get_marks()?", "a": "get_marks(marks);"}, {"q": "get_marks() changes marks[0] to 99. What is marks[0] back in main()?", "a": "99"}, {"q": "Which header can receive int twoD[4][5]?", "a": "void P(int t[ ][5])"}, {"q": "What does this print?", "a": "6"}, {"q": "In the nested loop that zeroes int myarray[4][2], how many times does the assignment run?", "a": "8"}], "diag": {"q": "What does this print?", "a": "0"}, "prac": [{"q": "Which prototype receives an array of floats?", "a": "float avg(float a[ ]);"}, {"q": "What does this print?", "a": "7"}, {"q": "Why do array functions often take the size as a separate parameter?", "a": "The function only receives an address, so it can't tell how long the array is"}], "pre": ["arrays", "reference"]}, {"id": "searchsort", "title": "Searching and sorting", "q": [{"q": "What's wrong with if (list[i] = search_key)?", "a": "It assigns instead of compares"}, {"q": "The search loop doesn't stop after a match. With list {4, 7, 4} and key 4, what happens?", "a": "Found at index 0 and index 2"}, {"q": "Simple sort on {5, 3, 8, 1}. After the first full pass (pivot = 0), what is list[0]?", "a": "1"}, {"q": "How many comparisons does the simple sort make on 10 elements?", "a": "45"}], "diag": {"q": "Simple sort (pivot/checker) on {4, 1, 3}. What is the array after the pivot = 0 pass?", "a": "{1, 4, 3}"}, "prac": [{"q": "Linear search on 8 elements. The key isn't there. How many comparisons?", "a": "8"}, {"q": "Which statement stops a loop straight after the first match?", "a": "break;"}, {"q": "How many comparisons does the simple sort make on 5 elements?", "a": "10"}], "pre": ["arrfunc"]}, {"id": "chars", "title": "Characters and <ctype.h>", "q": [{"q": "What is the ASCII value of 'A'?", "a": "65"}, {"q": "What does this print?", "a": "C"}, {"q": "Why does scanf(\"%c\", &letter) sometimes seem to be skipped?", "a": "It reads the leftover newline from the previous input"}, {"q": "What is tolower('b')?", "a": "'b'"}, {"q": "'a' − 'A' equals…", "a": "32"}], "diag": {"q": "What does this print?", "a": "A"}, "prac": [{"q": "What does this print?", "a": "7"}, {"q": "What does isalpha('3') return?", "a": "0 (false)"}, {"q": "The previous input was read with scanf(\"%d\", &n). Which line reads a character correctly?", "a": "scanf(\" %c\", &c);"}], "pre": ["memory"]}, {"id": "strings", "title": "Strings and '\\0'", "q": [{"q": "What's the problem with char my_drink[3] = \"tea\";?", "a": "No room for the terminating '\\0'"}, {"q": "What does this print?", "a": "n"}, {"q": "How many Bytes does char color[] = \"green\"; use?", "a": "6"}, {"q": "The user types hello world for scanf(\"%s\", s);. What is stored in s?", "a": "hello"}, {"q": "Which declaration does NOT store the string \"hi\"?", "a": "char c = \"hi\";"}], "diag": {"q": "What does this print?", "a": "6"}, "prac": [{"q": "What does this print?", "a": "jello"}, {"q": "char w[10] = \"hi\"; — what are strlen(w) and sizeof(w)?", "a": "2 and 10"}, {"q": "char s[6] = \"hello\"; — what is s[5]?", "a": "'\\0'"}], "pre": ["chars", "arrays"]}, {"id": "strlib", "title": "String functions", "q": [{"q": "What does this print?", "a": "STUlo"}, {"q": "strcmp(\"apple\", \"Apple\") returns…", "a": "a positive value"}, {"q": "char s[20] = \"C Prog\"; — what are strlen(s) and sizeof(s)?", "a": "6 and 20"}, {"q": "What does atoi(\"124z3yu87\") return?", "a": "124"}, {"q": "How should you test if two strings a and b are equal?", "a": "if (strcmp(a, b) == 0)"}, {"q": "char str1[6] = \"Hello\"; strcat(str1, \" World\"); — what's the issue?", "a": "str1 is too small for the result"}], "diag": {"q": "What does this print?", "a": "5"}, "prac": [{"q": "What does this print?", "a": "0"}, {"q": "What does this print?", "a": "UNITEN20"}, {"q": "What does atof(\"3.5kg\") return?", "a": "3.5"}], "pre": ["strings", "reference"]}, {"id": "struct", "title": "struct", "q": [{"q": "s1 is a pointer to a struct student. How do you reach its name?", "a": "s1->name"}, {"q": "display(student1) sets s1.id = 0 inside. What is student1.id afterwards?", "a": "Unchanged"}, {"q": "Why is struct student declared above main() in the example?", "a": "The prototypes before main() use it"}, {"q": "What does this print?", "a": "3"}, {"q": "Does struct student { char name[20]; int id; }; reserve memory?", "a": "No — only variables of that type do"}], "diag": {"q": "What does this print?", "a": "9"}, "prac": [{"q": "struct emp { char name[20]; int id; } e; — which line is correct?", "a": "e.id = 7;"}, {"q": "What does this print? (two numbers)", "a": "2 10"}, {"q": "(*p).id means the same as…", "a": "p->id"}], "pre": ["strings", "reference"]}, {"id": "types", "title": "Type cast and data type modifiers", "q": [{"q": "What does this print?", "a": "3"}, {"q": "int a = 7, b = 2; What is (float)(a / b)?", "a": "3.000000"}, {"q": "Which placeholder prints an unsigned int?", "a": "%u"}, {"q": "int sum = 2000000000 + 2000000000; — what happens?", "a": "sum wraps to a negative number"}, {"q": "Which type can hold 40,000 but uses only 2 Bytes?", "a": "unsigned short int"}], "diag": {"q": "What does this print?", "a": "8"}, "prac": [{"q": "What does this print?", "a": "2.5"}, {"q": "unsigned int u = 0; u = u - 1; — what does u hold?", "a": "4294967295"}, {"q": "Which placeholder prints a long long int?", "a": "%lld"}], "pre": ["memory"]}, {"id": "dynamic", "title": "Dynamic memory, globals and memory layout", "q": [{"q": "What does malloc() return if it can't allocate memory?", "a": "NULL"}, {"q": "Which call allocates space for 50 doubles?", "a": "malloc(50 * sizeof(double))"}, {"q": "Global int x = 3; main() declares int x = 4; and prints x. Output?", "a": "4"}, {"q": "Where are a function's local variables stored?", "a": "Stack"}, {"q": "A loop keeps calling malloc() but never free(). What eventually happens?", "a": "The heap runs out (memory leak / heap overflow)"}], "diag": {"q": "int is 4 Bytes. How many Bytes does malloc(5 * sizeof(int)) ask for?", "a": "20"}, "prac": [{"q": "What's a good habit right after free(p);?", "a": "p = NULL;"}, {"q": "Which of these lives on the heap?", "a": "A block returned by malloc()"}, {"q": "What does this print?", "a": "11"}], "pre": ["arrptr"]}], "items": [{"m": 0, "kind": "q", "i": 0}, {"m": 0, "kind": "q", "i": 1}, {"m": 0, "kind": "q", "i": 2}, {"m": 0, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 0}, {"m": 1, "kind": "q", "i": 1}, {"m": 1, "kind": "q", "i": 2}, {"m": 1, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 4}, {"m": 2, "kind": "q", "i": 0}, {"m": 2, "kind": "q", "i": 1}, {"m": 2, "kind": "q", "i": 2}, {"m": 2, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 0}, {"m": 3, "kind": "q", "i": 1}, {"m": 3, "kind": "q", "i": 2}, {"m": 3, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 4}, {"m": 4, "kind": "q", "i": 0}, {"m": 4, "kind": "q", "i": 1}, {"m": 4, "kind": "q", "i": 2}, {"m": 4, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 0}, {"m": 5, "kind": "q", "i": 1}, {"m": 5, "kind": "q", "i": 2}, {"m": 5, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 4}, {"m": 6, "kind": "q", "i": 0}, {"m": 6, "kind": "q", "i": 1}, {"m": 6, "kind": "q", "i": 2}, {"m": 6, "kind": "q", "i": 3}, {"m": 7, "kind": "q", "i": 0}, {"m": 7, "kind": "q", "i": 1}, {"m": 7, "kind": "q", "i": 2}, {"m": 7, "kind": "q", "i": 3}, {"m": 7, "kind": "q", "i": 4}, {"m": 8, "kind": "q", "i": 0}, {"m": 8, "kind": "q", "i": 1}, {"m": 8, "kind": "q", "i": 2}, {"m": 8, "kind": "q", "i": 3}, {"m": 8, "kind": "q", "i": 4}, {"m": 9, "kind": "q", "i": 0}, {"m": 9, "kind": "q", "i": 1}, {"m": 9, "kind": "q", "i": 2}, {"m": 9, "kind": "q", "i": 3}, {"m": 9, "kind": "q", "i": 4}, {"m": 9, "kind": "q", "i": 5}, {"m": 10, "kind": "q", "i": 0}, {"m": 10, "kind": "q", "i": 1}, {"m": 10, "kind": "q", "i": 2}, {"m": 10, "kind": "q", "i": 3}, {"m": 10, "kind": "q", "i": 4}, {"m": 11, "kind": "q", "i": 0}, {"m": 11, "kind": "q", "i": 1}, {"m": 11, "kind": "q", "i": 2}, {"m": 11, "kind": "q", "i": 3}, {"m": 11, "kind": "q", "i": 4}, {"m": 12, "kind": "q", "i": 0}, {"m": 12, "kind": "q", "i": 1}, {"m": 12, "kind": "q", "i": 2}, {"m": 12, "kind": "q", "i": 3}, {"m": 12, "kind": "q", "i": 4}, {"m": 0, "kind": "d", "i": 0}, {"m": 1, "kind": "d", "i": 0}, {"m": 2, "kind": "d", "i": 0}, {"m": 3, "kind": "d", "i": 0}, {"m": 4, "kind": "d", "i": 0}, {"m": 5, "kind": "d", "i": 0}, {"m": 6, "kind": "d", "i": 0}, {"m": 7, "kind": "d", "i": 0}, {"m": 8, "kind": "d", "i": 0}, {"m": 9, "kind": "d", "i": 0}, {"m": 10, "kind": "d", "i": 0}, {"m": 11, "kind": "d", "i": 0}, {"m": 12, "kind": "d", "i": 0}, {"m": 0, "kind": "p", "i": 0}, {"m": 0, "kind": "p", "i": 1}, {"m": 0, "kind": "p", "i": 2}, {"m": 1, "kind": "p", "i": 0}, {"m": 1, "kind": "p", "i": 1}, {"m": 1, "kind": "p", "i": 2}, {"m": 2, "kind": "p", "i": 0}, {"m": 2, "kind": "p", "i": 1}, {"m": 2, "kind": "p", "i": 2}, {"m": 3, "kind": "p", "i": 0}, {"m": 3, "kind": "p", "i": 1}, {"m": 3, "kind": "p", "i": 2}, {"m": 4, "kind": "p", "i": 0}, {"m": 4, "kind": "p", "i": 1}, {"m": 4, "kind": "p", "i": 2}, {"m": 5, "kind": "p", "i": 0}, {"m": 5, "kind": "p", "i": 1}, {"m": 5, "kind": "p", "i": 2}, {"m": 6, "kind": "p", "i": 0}, {"m": 6, "kind": "p", "i": 1}, {"m": 6, "kind": "p", "i": 2}, {"m": 7, "kind": "p", "i": 0}, {"m": 7, "kind": "p", "i": 1}, {"m": 7, "kind": "p", "i": 2}, {"m": 8, "kind": "p", "i": 0}, {"m": 8, "kind": "p", "i": 1}, {"m": 8, "kind": "p", "i": 2}, {"m": 9, "kind": "p", "i": 0}, {"m": 9, "kind": "p", "i": 1}, {"m": 9, "kind": "p", "i": 2}, {"m": 10, "kind": "p", "i": 0}, {"m": 10, "kind": "p", "i": 1}, {"m": 10, "kind": "p", "i": 2}, {"m": 11, "kind": "p", "i": 0}, {"m": 11, "kind": "p", "i": 1}, {"m": 11, "kind": "p", "i": 2}, {"m": 12, "kind": "p", "i": 0}, {"m": 12, "kind": "p", "i": 1}, {"m": 12, "kind": "p", "i": 2}], "rules": {"threshold": 60, "practicePass": 2, "strict": true}}, "T5": {"key": "T5", "title": "Topic 5: File Handling", "adaptive": false, "modules": [{"id": "streams", "title": "Files and streams", "q": [{"q": "How does C see a file?", "a": "As a sequential stream of Bytes"}, {"q": "What marks the end of a file?", "a": "The end-of-file (EOF) marker"}, {"q": "Which stream does printf write to?", "a": "stdout"}, {"q": "FILE *log; — what is log?", "a": "A pointer to a FILE structure"}, {"q": "A program reads from one file and writes to another at the same time. How many FILE pointers does it need?", "a": "2"}]}, {"id": "open", "title": "Opening and closing files", "q": [{"q": "What does fopen() return if it can't open the file?", "a": "NULL"}, {"q": "report.txt has 2 pages of notes. What happens with fopen(\"report.txt\", \"w\")?", "a": "The notes are destroyed; the file starts empty"}, {"q": "Which mode adds new data to the end without destroying what is there?", "a": "\"a\""}, {"q": "Which mode needs the file to exist already?", "a": "\"r\""}, {"q": "Write the C string for the file D:\\data\\log.txt using forward slashes (type it with the quotes).", "a": "\"D:/data/log.txt\""}]}, {"id": "chars", "title": "Characters: fgetc, fputc and EOF", "q": [{"q": "What does fgetc return when there are no more characters?", "a": "EOF"}, {"q": "Which type should store the result of fgetc?", "a": "int"}, {"q": "A file contains Hi. After one fgetc(fp), what does the next fgetc(fp) return?", "a": "'i'"}, {"q": "file.txt contains three lines, each ending with a newline: a, b, c. What does the line-counting program print?", "a": "Lines: 3"}, {"q": "Which call writes the letter X to the file?", "a": "fputc('X', fp);"}]}, {"id": "formatted", "title": "fprintf, fscanf and fgets", "q": [{"q": "Which line writes the name into the file?", "a": "fprintf(fp, \"My name is %s\", name);"}, {"q": "fgets(content, 50, fp); — at most how many characters are read into content?", "a": "49"}, {"q": "char name[20]; int age; — which fscanf call is correct?", "a": "fscanf(fp, \"%s %d\", name, &age);"}, {"q": "A file contains Ali 20 on the first line and Siti 22 on the second. After two calls of fscanf(fp, \"%s %d\", name, &age);, what is in name?", "a": "Siti"}, {"q": "A file contains the line Ali Ahmad. What does fscanf(fp, \"%s\", name); store?", "a": "Ali"}]}, {"id": "examples", "title": "Writing to and reading from a file", "q": [{"q": "Example 1 is run twice. First you type Hello, then you type Bye. What does text.txt contain?", "a": "Bye"}, {"q": "Which change keeps every run's text in text.txt?", "a": "Open with \"a\""}, {"q": "Example 2 runs on a computer where Example 1 has never run. What is printed after Reading from file.?", "a": "Cannot open file."}, {"q": "text.txt has 3 lines. How many lines does Example 2 print?", "a": "1"}, {"q": "Why is the NULL check placed right after fopen?", "a": "Every later file operation would crash on a NULL pointer"}]}, {"id": "rewind", "title": "rewind() and reading a whole file", "q": [{"q": "What does rewind(fp) do?", "a": "Moves the file position back to the beginning"}, {"q": "In Example 3, what happens if rewind(fp) is removed?", "a": "The fscanf loop reads nothing: the position is already at the end"}, {"q": "Why does Example 3 count the lines before calling malloc?", "a": "To know exactly how many ints to allocate"}, {"q": "file.txt has 7 numbers, one per line, each line ending with a newline. What is count after the first loop?", "a": "7"}, {"q": "Why is there no & in fscanf(fp, \"%d\", (p + i));?", "a": "p + i is already an address"}]}, {"id": "csv", "title": "Reading a CSV file into structs", "q": [{"q": "What does %[^,] read?", "a": "Every character up to (not including) the next comma"}, {"q": "The line is Ali Ahmad,EE01,55.5,78. Using %s for the name, what is stored?", "a": "Ali"}, {"q": "Why does the fscanf format end with \\n?", "a": "To consume the newline, so the next read starts on the next line"}, {"q": "record is an array of struct student. Which expression is the final mark of the third student?", "a": "record[2].f_mark"}, {"q": "printf(\"%-20s|\", \"Ali\"); prints…", "a": "Ali followed by 17 spaces and |"}]}, {"id": "mistakes", "title": "Common file-handling mistakes", "q": [{"q": "A program opens log.txt with \"w\" every time it adds an entry. What happens?", "a": "Only the latest entry is ever in the file"}, {"q": "A program reads settings.txt with \"r\", but the file was never created. Without a NULL check, what happens at the first fscanf?", "a": "It's likely to crash"}, {"q": "Which line correctly writes the average to the file?", "a": "fprintf(fp, \"%.2f\\n\", average);"}, {"q": "while ((c = fgetc(fp)) != EOF) — what type should c be?", "a": "int"}]}], "items": [{"m": 0, "kind": "q", "i": 0}, {"m": 0, "kind": "q", "i": 1}, {"m": 0, "kind": "q", "i": 2}, {"m": 0, "kind": "q", "i": 3}, {"m": 0, "kind": "q", "i": 4}, {"m": 1, "kind": "q", "i": 0}, {"m": 1, "kind": "q", "i": 1}, {"m": 1, "kind": "q", "i": 2}, {"m": 1, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 4}, {"m": 2, "kind": "q", "i": 0}, {"m": 2, "kind": "q", "i": 1}, {"m": 2, "kind": "q", "i": 2}, {"m": 2, "kind": "q", "i": 3}, {"m": 2, "kind": "q", "i": 4}, {"m": 3, "kind": "q", "i": 0}, {"m": 3, "kind": "q", "i": 1}, {"m": 3, "kind": "q", "i": 2}, {"m": 3, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 4}, {"m": 4, "kind": "q", "i": 0}, {"m": 4, "kind": "q", "i": 1}, {"m": 4, "kind": "q", "i": 2}, {"m": 4, "kind": "q", "i": 3}, {"m": 4, "kind": "q", "i": 4}, {"m": 5, "kind": "q", "i": 0}, {"m": 5, "kind": "q", "i": 1}, {"m": 5, "kind": "q", "i": 2}, {"m": 5, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 4}, {"m": 6, "kind": "q", "i": 0}, {"m": 6, "kind": "q", "i": 1}, {"m": 6, "kind": "q", "i": 2}, {"m": 6, "kind": "q", "i": 3}, {"m": 6, "kind": "q", "i": 4}, {"m": 7, "kind": "q", "i": 0}, {"m": 7, "kind": "q", "i": 1}, {"m": 7, "kind": "q", "i": 2}, {"m": 7, "kind": "q", "i": 3}]}, "T6": {"key": "T6", "title": "Topic 6: Hardware Interfacing", "adaptive": false, "modules": [{"id": "boards", "title": "Microcontrollers, microprocessors and development boards", "q": [{"q": "What does a microcontroller hold on one chip?", "a": "Processor, memory and programmable I/O"}, {"q": "Why can't a microprocessor work on its own?", "a": "It needs external RAM, a clock and other parts"}, {"q": "Which of these is a development board?", "a": "Arduino Uno R4"}, {"q": "What do Raspberry Pi and Beaglebone Black usually run?", "a": "Linux"}, {"q": "What are a chip's pins used for?", "a": "Powering the chip and connecting it to other electronics"}]}, {"id": "io", "title": "Header pins and the four kinds of I/O", "q": [{"q": "Reading whether a push button is pressed needs…", "a": "Digital input"}, {"q": "Measuring the voltage from a light sensor needs…", "a": "Analog input"}, {"q": "On Arduino Uno, analogRead returns 512. Roughly what voltage is on the pin (0–5 V range)?", "a": "2.5 V"}, {"q": "Why read the board's documentation before connecting a sensor?", "a": "Each pin is designed for specific I/O jobs"}]}, {"id": "circuit", "title": "The light-sensing circuit", "q": [{"q": "In bright light, an LDR's resistance is…", "a": "Low"}, {"q": "In this circuit, what happens to the A0 reading when the room gets darker?", "a": "It falls"}, {"q": "Why is the LED on a digital pin?", "a": "It only needs ON or OFF"}, {"q": "The threshold is changed from 500 to 300. When does the LED now turn on?", "a": "Only when it's darker than before"}]}, {"id": "program", "title": "Programming the board: setup() and loop()", "q": [{"q": "How many times does setup() run?", "a": "Once, at power-up or reset"}, {"q": "What happens when loop() reaches its closing brace?", "a": "It starts again from the top of loop()"}, {"q": "What does digitalWrite(ledPin, HIGH); do?", "a": "Turns pin 7 on (5 V), lighting the LED"}, {"q": "Which line sends a reading to the Serial Monitor?", "a": "Serial.println(ldrStatus);"}, {"q": "analogRead returns 300 in the slide 10 program. Type the word for the LED state: ON or OFF.", "a": "ON"}]}], "items": [{"m": 0, "kind": "q", "i": 0}, {"m": 0, "kind": "q", "i": 1}, {"m": 0, "kind": "q", "i": 2}, {"m": 0, "kind": "q", "i": 3}, {"m": 0, "kind": "q", "i": 4}, {"m": 1, "kind": "q", "i": 0}, {"m": 1, "kind": "q", "i": 1}, {"m": 1, "kind": "q", "i": 2}, {"m": 1, "kind": "q", "i": 3}, {"m": 2, "kind": "q", "i": 0}, {"m": 2, "kind": "q", "i": 1}, {"m": 2, "kind": "q", "i": 2}, {"m": 2, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 0}, {"m": 3, "kind": "q", "i": 1}, {"m": 3, "kind": "q", "i": 2}, {"m": 3, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 4}]}, "T7": {"key": "T7", "title": "Topic 7: Python", "adaptive": false, "modules": [{"id": "intro", "title": "From C to Python", "q": [{"q": "What does it mean that Python is interpreted?", "a": "An interpreter reads and runs the code line by line"}, {"q": "Does a Python program need a main() function?", "a": "No"}, {"q": "Which line is valid Python?", "a": "x = 5"}, {"q": "Generally, which runs faster for heavy calculations?", "a": "C"}, {"q": "Which file extension is used for Python programs?", "a": ".py"}]}, {"id": "io", "title": "print(), input() and f-strings", "q": [{"q": "What type does input() return?", "a": "str (string)"}, {"q": "The user types 4 and then 5. What does this print?", "a": "45"}, {"q": "The user types 4 and then 5. What does this print?", "a": "9"}, {"q": "Which prints Total: 12 when total holds 12?", "a": "print(f\"Total: {total}\")"}, {"q": "Does print() add a new line at the end?", "a": "Yes, by default"}]}, {"id": "variables", "title": "Variables, types and operators", "q": [{"q": "What does print(7/2) show?", "a": "3.5"}, {"q": "What does print(7//2) show?", "a": "3"}, {"q": "Which is the Python way to add 1 to i?", "a": "i += 1"}, {"q": "Which is Python's logical AND?", "a": "and"}, {"q": "x, y = 5, \"5\" — what is type(y)?", "a": "str"}]}, {"id": "control", "title": "Indentation, if/elif/else and loops", "q": [{"q": "What marks the body of an if in Python?", "a": "Indentation"}, {"q": "Which line is correct Python?", "a": "if x > 3:"}, {"q": "What values does range(4) produce?", "a": "0, 1, 2, 3"}, {"q": "Which loop does Python NOT have?", "a": "do-while"}, {"q": "How many times does this print hi?", "a": "3"}]}, {"id": "functions", "title": "Functions with def", "q": [{"q": "Which line defines a function correctly?", "a": "def add(a, b):"}, {"q": "Where must a Python function's definition be?", "a": "Before the first call"}, {"q": "What does this print?", "a": "42"}, {"q": "len([3, 6, 9]) returns…", "a": "3"}]}, {"id": "modules", "title": "Modules and packages", "q": [{"q": "After import math as m, how do you call sqrt?", "a": "m.sqrt(9)"}, {"q": "After from math import sqrt, how do you call it?", "a": "sqrt(9)"}, {"q": "How do you install a package such as numpy?", "a": "pip install numpy (in the terminal)"}, {"q": "Which package is used for plotting?", "a": "matplotlib"}]}, {"id": "strfiles", "title": "String methods and file handling", "q": [{"q": "What does this print?", "a": "HELLO"}, {"q": "s = \"abc\"; s.upper(); print(s) — what is printed?", "a": "abc"}, {"q": "What is the main benefit of with open(...) as f:?", "a": "The file is closed automatically"}, {"q": "In the CSV example, why int(row[1])?", "a": "CSV values arrive as strings"}]}], "items": [{"m": 0, "kind": "q", "i": 0}, {"m": 0, "kind": "q", "i": 1}, {"m": 0, "kind": "q", "i": 2}, {"m": 0, "kind": "q", "i": 3}, {"m": 0, "kind": "q", "i": 4}, {"m": 1, "kind": "q", "i": 0}, {"m": 1, "kind": "q", "i": 1}, {"m": 1, "kind": "q", "i": 2}, {"m": 1, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 4}, {"m": 2, "kind": "q", "i": 0}, {"m": 2, "kind": "q", "i": 1}, {"m": 2, "kind": "q", "i": 2}, {"m": 2, "kind": "q", "i": 3}, {"m": 2, "kind": "q", "i": 4}, {"m": 3, "kind": "q", "i": 0}, {"m": 3, "kind": "q", "i": 1}, {"m": 3, "kind": "q", "i": 2}, {"m": 3, "kind": "q", "i": 3}, {"m": 3, "kind": "q", "i": 4}, {"m": 4, "kind": "q", "i": 0}, {"m": 4, "kind": "q", "i": 1}, {"m": 4, "kind": "q", "i": 2}, {"m": 4, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 0}, {"m": 5, "kind": "q", "i": 1}, {"m": 5, "kind": "q", "i": 2}, {"m": 5, "kind": "q", "i": 3}, {"m": 6, "kind": "q", "i": 0}, {"m": 6, "kind": "q", "i": 1}, {"m": 6, "kind": "q", "i": 2}, {"m": 6, "kind": "q", "i": 3}]}, "T8": {"key": "T8", "title": "Topic 8: MATLAB", "adaptive": false, "modules": [{"id": "intro", "title": "MATLAB and its environment", "q": [{"q": "What does MATLAB stand for?", "a": "MATrix LABoratory"}, {"q": "Which panel lists the variables you've created?", "a": "Workspace"}, {"q": "What extension does a MATLAB script have?", "a": ".m"}, {"q": "What is the main disadvantage of MATLAB mentioned in the notes?", "a": "It's expensive"}]}, {"id": "arrays", "title": "Variables, vectors and matrices", "q": [{"q": "a = [10 20 30 40]; What is a(2)?", "a": "20"}, {"q": "b = [1 2 3; 4 5 6]; What is b(2,3)?", "a": "6"}, {"q": "x = 0:2:8 creates…", "a": "[0 2 4 6 8]"}, {"q": "What does a semicolon at the end of a command do?", "a": "Stops the result being printed"}, {"q": "A is 2×3. What size is A'?", "a": "3×2"}]}, {"id": "operators", "title": "Matrix vs element-wise operators", "q": [{"q": "a = [1 2; 3 4]; b = [5 6; 7 8]; What is the top-left element of a*b?", "a": "19"}, {"q": "With the same a and b, what is the top-left element of a.*b?", "a": "5"}, {"q": "x = [1 2 3]; Which squares each element?", "a": "x.^2"}, {"q": "Which operator means \"not equal\" in MATLAB?", "a": "~="}, {"q": "What does 3 > 2 give in MATLAB?", "a": "1"}]}, {"id": "functions", "title": "Functions and comments", "q": [{"q": "A function called gainCalc must be saved in…", "a": "gainCalc.m"}, {"q": "How do you get both outputs of [area, volume] = cylind(r, h)?", "a": "[A, V] = cylind(r, h)"}, {"q": "Which keyword closes a function, if, for or while block?", "a": "end"}, {"q": "What does %% do in a script?", "a": "Starts a section title"}]}, {"id": "control", "title": "if, for and while", "q": [{"q": "Which is a correct MATLAB if?", "a": "if x > 0"}, {"q": "for k = 10:-2:4 gives k values…", "a": "10 8 6 4"}, {"q": "How many times does this loop body run?", "a": "4"}, {"q": "What is the MATLAB way to get acos of every element of A?", "a": "acos(A)"}]}, {"id": "io", "title": "input, disp, fprintf and strings", "q": [{"q": "x = 7; disp(x) shows…", "a": "7"}, {"q": "strcmp('abc', 'ABC') gives…", "a": "0"}, {"q": "Which function JOINS strings?", "a": "strcat"}, {"q": "What does fprintf('%d-%d\\n', 3, 4) print?", "a": "3-4"}]}, {"id": "files", "title": "Files, tables and plotting", "q": [{"q": "Which function keeps the CSV header as column names?", "a": "readtable"}, {"q": "a = [1 2; 3 4]; fprintf('%d %d\\n', a) prints…", "a": "1 3 then 2 4"}, {"q": "Which command labels the x axis?", "a": "xlabel('x')"}, {"q": "What does plot(d, v, 'r') do?", "a": "Plots v against d in red"}]}], "items": [{"m": 0, "kind": "q", "i": 0}, {"m": 0, "kind": "q", "i": 1}, {"m": 0, "kind": "q", "i": 2}, {"m": 0, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 0}, {"m": 1, "kind": "q", "i": 1}, {"m": 1, "kind": "q", "i": 2}, {"m": 1, "kind": "q", "i": 3}, {"m": 1, "kind": "q", "i": 4}, {"m": 2, "kind": "q", "i": 0}, {"m": 2, "kind": "q", "i": 1}, {"m": 2, "kind": "q", "i": 2}, {"m": 2, "kind": "q", "i": 3}, {"m": 2, "kind": "q", "i": 4}, {"m": 3, "kind": "q", "i": 0}, {"m": 3, "kind": "q", "i": 1}, {"m": 3, "kind": "q", "i": 2}, {"m": 3, "kind": "q", "i": 3}, {"m": 4, "kind": "q", "i": 0}, {"m": 4, "kind": "q", "i": 1}, {"m": 4, "kind": "q", "i": 2}, {"m": 4, "kind": "q", "i": 3}, {"m": 5, "kind": "q", "i": 0}, {"m": 5, "kind": "q", "i": 1}, {"m": 5, "kind": "q", "i": 2}, {"m": 5, "kind": "q", "i": 3}, {"m": 6, "kind": "q", "i": 0}, {"m": 6, "kind": "q", "i": 1}, {"m": 6, "kind": "q", "i": 2}, {"m": 6, "kind": "q", "i": 3}]}};
+
+/* ================= helpers ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function el(tag, attrs, html){ const e = document.createElement(tag); if (attrs) for (const k in attrs){ if (k === "class") e.className = attrs[k]; else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); } if (html != null) e.innerHTML = html; return e; }
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const decoder = document.createElement("textarea");
+const unescapeHTML = s => { decoder.innerHTML = s; return decoder.value; };
+function toast(msg){ const t = el("div", {class:"toast", role:"status"}, esc(msg)); document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+const SHORT = {
+  boolean:"Boolean", ifelse:"if / else", elseif:"else if", switch:"switch", while:"while", for:"for", dowhile:"do-while", sentinel:"Sentinel", logical:"&& || !", errors:"Errors",
+  memory:"Memory", pointers:"Pointers", reference:"By ref.", arrays:"Arrays", arrptr:"Arr + ptr", arrfunc:"Arr in fn", searchsort:"Search / sort", chars:"Chars", strings:"Strings", strlib:"String fns", struct:"struct", types:"Types", dynamic:"Dynamic"
+};
+
+/* ================= reading files (xlsx / csv / txt) ================= */
+async function unzip(buf){
+  const dv = new DataView(buf); let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  if (eocd < 0) throw new Error("not a zip");
+  const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true); const files = {};
+  for (let n = 0; n < count; n++){
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nl));
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    files[name] = {method, data: new Uint8Array(buf, start, csize)};
+    p += 46 + nl + xl + cl;
+  }
+  return files;
+}
+async function inflate(f){
+  if (f.method === 0) return f.data;
+  if (typeof DecompressionStream === "undefined") throw new Error("This browser can't open .xlsx files. Use the latest Chrome or Edge, or export the report as CSV.");
+  const stream = new Blob([f.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+const xml = async f => new DOMParser().parseFromString(new TextDecoder().decode(await inflate(f)), "application/xml");
+const colIndex = ref => { const m = /^([A-Z]+)/.exec(ref); let n = 0; for (const ch of m[1]) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+async function readXlsx(buf){
+  const files = await unzip(buf);
+  const shared = [];
+  if (files["xl/sharedStrings.xml"]){
+    const doc = await xml(files["xl/sharedStrings.xml"]);
+    for (const si of doc.getElementsByTagName("si")) shared.push([...si.getElementsByTagName("t")].map(t => t.textContent).join(""));
+  }
+  const sheetName = Object.keys(files).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0];
+  if (!sheetName) throw new Error("no worksheet found");
+  const doc = await xml(files[sheetName]);
+  const rows = [];
+  for (const r of doc.getElementsByTagName("row")){
+    const row = [];
+    for (const c of r.getElementsByTagName("c")){
+      const t = c.getAttribute("t"), ref = c.getAttribute("r"); let v = null;
+      if (t === "s") v = shared[+c.getElementsByTagName("v")[0].textContent];
+      else if (t === "inlineStr") v = [...c.getElementsByTagName("t")].map(x => x.textContent).join("");
+      else { const ve = c.getElementsByTagName("v")[0]; if (ve) v = t === "str" || t === "e" ? ve.textContent : (isNaN(+ve.textContent) ? ve.textContent : +ve.textContent); }
+      row[ref ? colIndex(ref) : row.length] = v;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+function readDelimited(text){
+  text = text.replace(/^\ufeff/, "");
+  const first = text.split(/\r?\n/)[0];
+  const delim = (first.match(/\t/g) || []).length > (first.match(/,/g) || []).length ? "\t" : ",";
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === delim){ row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r"){ if (ch === "\r" && text[i+1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += ch;
+  }
+  if (cur.length || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ""));
+}
+async function readFile(file){
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".ods")) throw new Error("ODS files aren't supported. In Moodle, choose Excel or CSV as the download format.");
+  if (name.endsWith(".xlsx")) return readXlsx(await file.arrayBuffer());
+  if (name.endsWith(".xls")) throw new Error("Old .xls files aren't supported. Choose Excel (.xlsx) or CSV in Moodle.");
+  return readDelimited(await file.text());
+}
+
+/* ================= turning the report into results ================= */
+const RESP = /\|\s*tries\s+(\d+)\s*\|\s*wrong\s+(\d+)(\s*\|\s*answer revealed)?\s*$/i;
+function parseResponse(raw){
+  if (raw == null || raw === "" || raw === "-") return null;
+  const s = unescapeHTML(String(raw));
+  const m = RESP.exec(s); if (!m) return null;
+  const t = +m[1], w = +m[2], v = !!m[3];
+  return {ans: s.slice(0, m.index).replace(/\s+$/, ""), t, w, v, c: t > w, f: t === 1 && w === 0};
+}
+function parseDate(s){
+  const m = /(\d{1,2})\s+(\w+)\s+(\d{4}),?\s+(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(String(s || "")); if (!m) return 0;
+  const mon = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[2].slice(0,3).toLowerCase());
+  let h = +m[4] % 12; if ((m[6] || "").toUpperCase() === "PM") h += 12;
+  return new Date(+m[3], mon, +m[1], h, +m[5]).getTime();
+}
+const cleanName = n => String(n || "").replace(/\s+\.\s*$/, "").replace(/\s+[_-]\s*$/, "").replace(/\s+/g, " ").trim();
+const studentId = email => { const m = /^([A-Z]{2}\d{6,})@student\./i.exec(email || ""); return m ? m[1].toUpperCase() : ""; };
+
+function detectTopic(headers, nResp){
+  const known = /^(name|first name|last name|surname|email address|id number|attempt|started on|last accessed on|score|status|response \d+|right answer \d+|result \d+|.*\d+$)/i;
+  const title = headers.find(h => h && !known.test(String(h).trim())) || "";
+  const t = String(title).toLowerCase();
+  if (t.includes("adaptive")) return {key:"T4A", title};
+  const m = /\btopic\s*(\d+)\b/.exec(t) || /\bt(\d)\b/.exec(t);
+  if (m && META["T" + m[1]]) return {key:"T" + m[1], title};
+  for (const k of Object.keys(META)) if (META[k].items.length === nResp) return {key:k, title};
+  const words = [[/python/, "T7"], [/matlab/, "T8"], [/hardware|arduino|interfac/, "T6"], [/file/, "T5"], [/function/, "T2"], [/structured|selection|loop/, "T3"], [/data in c|pointer|array/, "T4"], [/intro/, "T1"]];
+  for (const [re, k] of words) if (re.test(t)) return {key:k, title};
+  return {key:null, title};
+}
+function analyse(rows, fileName){
+  const H = rows[0].map(h => h == null ? "" : String(h).trim());
+  const find = re => H.findIndex(h => re.test(h));
+  const iName = find(/^name$/i), iFirst = find(/^first name$/i), iLast = find(/^(last name|surname)$/i);
+  const iEmail = find(/^email/i), iIdn = find(/^id number$/i), iAtt = find(/^attempt$/i), iStart = find(/^started on$/i), iLastAcc = find(/^last accessed on$/i), iScore = find(/^score$/i);
+  const respCols = []; H.forEach((h, i) => { const m = /^response\s+(\d+)$/i.exec(h); if (m) respCols.push({n:+m[1], col:i}); });
+  if (!respCols.length) throw new Error(`"${fileName}" doesn't look like a SCORM Interactions report: there are no "Response" columns. In the SCORM activity, open Reports → Interactions report, then download.`);
+  if (iName < 0 && iFirst < 0) throw new Error(`"${fileName}" has no Name column.`);
+  const nResp = Math.max(...respCols.map(r => r.n)) + 1;
+  const topic = detectTopic(H, nResp);
+  const meta = topic.key ? META[topic.key] : null;
+  let M = meta;
+  if (!M || M.items.length !== nResp){
+    // unknown layout: one block of numbered questions
+    M = {key:"?", title: topic.title || fileName, adaptive:false, modules:[{id:"all", title:"All questions", q:[...Array(nResp)].map((_, i) => ({q:"Question " + (i + 1), a:""}))}], items:[...Array(nResp)].map((_, i) => ({m:0, kind:"q", i}))};
+  }
+  const byKey = new Map();
+  rows.slice(1).forEach(r => {
+    const name = cleanName(iName >= 0 ? r[iName] : [r[iFirst], r[iLast]].filter(Boolean).join(" "));
+    if (!name) return;
+    const email = iEmail >= 0 ? String(r[iEmail] || "").trim() : "";
+    const recs = new Array(nResp).fill(null);
+    respCols.forEach(({n, col}) => { recs[n] = parseResponse(r[col]); });
+    const att = iAtt >= 0 ? r[iAtt] : "-";
+    const s = {name, email, id: (iIdn >= 0 && r[iIdn]) ? String(r[iIdn]) : studentId(email), attempt: att, opened: att !== "-" && att !== "" && att != null,
+               started: iStart >= 0 ? r[iStart] : "", last: iLastAcc >= 0 ? r[iLastAcc] : "", lastTs: parseDate(iLastAcc >= 0 ? r[iLastAcc] : ""),
+               moodleScore: iScore >= 0 && !isNaN(parseFloat(r[iScore])) ? parseFloat(r[iScore]) : null, recs};
+    const key = (email || name).toLowerCase();
+    const prev = byKey.get(key);
+    const answered = recs.filter(Boolean).length;
+    if (!prev || answered > prev.recs.filter(Boolean).length) byKey.set(key, s);   // keep the most complete attempt
+  });
+  const all = [...byKey.values()].map(s => summarise(s, M));
+  const staff = all.filter(s => isStaff(s.email));
+  const students = all.filter(s => !isStaff(s.email));
+  return {file:fileName, M, topic, students, staff, hard: hardest(students, M), loadedAt: new Date()};
+}
+function moduleStats(s, M, mi){
+  const items = M.items.map((it, n) => ({...it, n})).filter(it => it.m === mi);
+  const q = items.filter(it => it.kind === "q"), p = items.filter(it => it.kind === "p"), d = items.find(it => it.kind === "d");
+  const R = it => s.recs[it.n];
+  const st = {total:q.length, answered:0, done:0, first:0, tries:0, wrong:0, revealed:0};
+  items.forEach(it => { const r = R(it); if (!r) return; if (it.kind !== "d"){ st.tries += r.t; st.wrong += r.w; } if (r.v) st.revealed++; });
+  q.forEach(it => { const r = R(it); if (!r) return; st.answered++; if (r.c) st.done++; if (r.f) st.first++; });
+  st.firstPct = pct(st.first, st.total);
+  st.accuracy = st.answered ? pct(st.first, st.answered) : null;
+  if (M.adaptive){
+    const settled = it => { const r = R(it); return r && (r.c || r.v); };
+    const quizDone = q.length && q.every(settled), pracFirst = p.filter(it => R(it) && R(it).f).length, pracDone = p.length && p.every(settled);
+    const dr = d ? R(d) : null;
+    st.pretest = dr ? (dr.f ? "correct" : "wrong") : "";
+    st.pracFirst = pracFirst; st.pracTotal = p.length;
+    if (dr && dr.f) st.state = "mastered", st.how = "pre-test";
+    else if (quizDone && st.firstPct >= M.rules.threshold) st.state = "mastered", st.how = "first try";
+    else if (pracFirst >= M.rules.practicePass) st.state = "mastered", st.how = "practice";
+    else if (quizDone && pracDone) st.state = "review";
+    else if (quizDone) st.state = "practice";
+    else st.state = st.answered ? "progress" : "new";
+  }
+  return st;
+}
+function summarise(s, M){
+  s.mods = M.modules.map((m, mi) => moduleStats(s, M, mi));
+  const q = M.items.map((it, n) => ({...it, n})).filter(it => it.kind === "q");
+  s.total = q.length;
+  s.answered = q.filter(it => s.recs[it.n]).length;
+  s.done = q.filter(it => s.recs[it.n] && s.recs[it.n].c).length;
+  s.first = q.filter(it => s.recs[it.n] && s.recs[it.n].f).length;
+  s.tries = s.mods.reduce((a, m) => a + m.tries, 0);
+  s.wrong = s.mods.reduce((a, m) => a + m.wrong, 0);
+  s.revealed = s.mods.reduce((a, m) => a + m.revealed, 0);
+  s.accuracy = s.answered ? pct(s.first, s.answered) : null;
+  if (M.adaptive){
+    s.mastered = s.mods.filter(m => m.state === "mastered").length;
+    s.reviewN = s.mods.filter(m => m.state === "review").length;
+    s.mark = pct(s.mastered, M.modules.length);
+    s.complete = s.mods.every(m => m.state === "mastered" || m.state === "review");
+    const pre = M.items.map((it, n) => ({...it, n})).filter(it => it.kind === "d");
+    s.pretestTaken = pre.every(it => s.recs[it.n]);
+    s.pretest = pre.filter(it => s.recs[it.n] && s.recs[it.n].f).length;
+  } else {
+    s.mark = pct(s.first, s.total);
+    s.complete = s.done === s.total && s.total > 0;
+  }
+  const any = s.recs.some(Boolean);
+  s.status = !s.opened && !any ? "none" : s.complete ? "done" : any ? "prog" : "open";
+  s.flags = [];
+  if (s.answered >= 4 && s.accuracy < 50) s.flags.push("Low first-try accuracy (" + s.accuracy + "%)");
+  if (s.revealed >= 2) s.flags.push("Revealed " + s.revealed + " answers");
+  if (M.adaptive && s.reviewN) s.flags.push(s.reviewN + " subtopic" + (s.reviewN > 1 ? "s" : "") + " flagged for review");
+  if (s.status === "open") s.flags.push("Opened but answered nothing");
+  return s;
+}
+function hardest(students, M){
+  const out = [];
+  M.items.forEach((it, n) => {
+    const rs = students.map(s => s.recs[n]).filter(Boolean);
+    if (rs.length < 3) return;
+    const mod = M.modules[it.m];
+    const q = it.kind === "q" ? mod.q[it.i] : it.kind === "d" ? mod.diag : mod.prac[it.i];
+    out.push({n, it, mod, q, attempted: rs.length, firstRate: pct(rs.filter(r => r.f).length, rs.length), avgWrong: rs.reduce((a, r) => a + r.w, 0) / rs.length, revealed: rs.filter(r => r.v).length});
+  });
+  return out.sort((a, b) => a.firstRate - b.firstRate || b.avgWrong - a.avgWrong).slice(0, 8);
+}
+const qLabel = (M, it) => it.kind === "q" ? "Q" + (it.i + 1) : it.kind === "d" ? "Pre-test" : "Practice " + (it.i + 1);
+
+const shortDate = ts => new Date(ts).toLocaleString([], {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"});
+/* staff accounts (e.g. the lecturer testing the lesson) are left out of class statistics */
+const isStaff = email => /@uniten\.edu\.my$/i.test(email || "");
+
+/* ================= state ================= */
+const reports = [];         // one per topic
+let active = 0;             // index into reports, or -1 for the overview
+const view = {filter:"all", search:"", sort:"mark", dir:-1, subs:{}};
+
+/* ================= rendering ================= */
+function render(){
+  const main = $("#main");
+  main.innerHTML = "";
+  $("#addBtn").hidden = !reports.length;
+  if (!reports.length){ renderEmpty(main); return; }
+  const tabs = el("div", {class:"tabs", role:"tablist"});
+  if (reports.length > 1) tabs.appendChild(tabBtn("All topics", -1));
+  reports.forEach((r, i) => tabs.appendChild(tabBtn(r.M.title, i, true)));
+  main.appendChild(tabs);
+  if (active === -1) renderOverview(main); else renderReport(main, reports[active]);
+}
+function tabBtn(label, i, removable){
+  const b = el("button", {class:"tab", role:"tab", "aria-selected": String(active === i), type:"button"}, esc(label) + (removable ? `<span class="x" title="Remove this report" aria-label="Remove">×</span>` : ""));
+  b.onclick = e => {
+    if (e.target.classList.contains("x")){ reports.splice(i, 1); active = reports.length > 1 ? -1 : 0; render(); return; }
+    active = i; view.filter = "all"; view.search = ""; render();
+  };
+  return b;
+}
+function renderEmpty(main){
+  const d = el("div", {class:"drop", id:"drop"}, `<h2>Drop your Moodle reports here</h2>
+    <p>Add the SCORM Interactions report for each topic: .xlsx or .csv. You can add several at once, and each topic gets its own tab.</p>`);
+  d.appendChild(el("button", {class:"btn primary", type:"button", onclick:() => $("#file").click()}, "Choose report files"));
+  main.appendChild(d);
+  wireDrop(d);
+  main.appendChild(el("div", {class:"how"}, `
+    <div class="panel"><h3>Getting the report from Moodle</h3><ol>
+      <li>Open the SCORM activity for a topic.</li>
+      <li>Go to <b>Reports</b> and choose <b>Interactions report</b>.</li>
+      <li>At the bottom, choose <b>Excel</b> (or CSV) and click <b>Download</b>.</li>
+      <li>Drop the file here. Repeat for each topic.</li></ol></div>
+    <div class="panel"><h3>What you'll see</h3><ul>
+      <li>Who has started, who hasn't, and a one-click email list for reminders.</li>
+      <li>Each student's mark, answers, wrong attempts and revealed answers.</li>
+      <li>A subtopic grid showing where each student is strong or stuck.</li>
+      <li>The questions the class finds hardest, and CSV exports for your records.</li>
+      <li>Files are read inside this browser. Nothing is uploaded anywhere.</li></ul></div>`));
+}
+function statusPill(s){
+  return {none:`<span class="pill p-none">Not started</span>`, open:`<span class="pill p-open">Opened, no answers</span>`, prog:`<span class="pill p-prog">In progress</span>`, done:`<span class="pill p-done">Completed</span>`}[s.status];
+}
+/* ---------- subtopic filter: recompute everything for the chosen subtopics ---------- */
+function subtopicFilter(R){
+  const M = R.M, key = M.key + "|" + R.file;
+  const sel = (view.subs[key] || []).filter(i => i < M.modules.length);
+  const panel = el("div", {class:"section subfilter"});
+  const all = !sel.length || sel.length === M.modules.length;
+  panel.appendChild(el("div", {class:"sec-head"}, `<div><h3>Subtopics</h3><p class="hint">${all
+    ? "Showing all " + M.modules.length + " subtopics. Pick one or more to see the class's progress and marks for just those subtopics."
+    : "Showing <b>" + sel.length + " of " + M.modules.length + "</b> subtopics. Every figure, chart and table below is worked out from these subtopics only."}</p></div>`));
+  const chips = el("div", {class:"chips", role:"group", "aria-label":"Choose subtopics"});
+  M.modules.forEach((m, i) => {
+    const on = !all && sel.includes(i);
+    const c = el("button", {class:"chip", type:"button", "aria-pressed":String(on), title:m.title}, esc((i + 1) + ". " + (SHORT[m.id] || m.title)));
+    c.onclick = () => {
+      let s = all ? [] : sel.slice();
+      s = s.includes(i) ? s.filter(x => x !== i) : s.concat(i).sort((a, b) => a - b);
+      view.subs[key] = s; render();
+    };
+    chips.appendChild(c);
+  });
+  panel.appendChild(chips);
+  const acts = el("div", {class:"chips", style:"margin-top:8px"});
+  acts.appendChild(el("button", {class:"btn small", type:"button", onclick:() => { view.subs[key] = []; render(); }}, "Show all subtopics"));
+  M.modules.forEach((m, i) => { if (i > 0 && i < M.modules.length - 1) return; });
+  const upto = el("select", {class:"btn small", "aria-label":"Select subtopics 1 to N"}, `<option value="">Subtopics 1 to …</option>` + M.modules.map((m, i) => i ? `<option value="${i}">1 to ${i + 1} (${esc(SHORT[m.id] || m.title)})</option>` : "").join(""));
+  upto.onchange = () => { if (upto.value !== ""){ view.subs[key] = Array.from({length:+upto.value + 1}, (_, k) => k); render(); } };
+  acts.appendChild(upto);
+  panel.appendChild(acts);
+  if (all) return {R, panel};
+  const pick = new Set(sel), newIdx = new Map(sel.map((i, k) => [i, k]));
+  const items = [], orig = [];
+  M.items.forEach((it, n) => { if (pick.has(it.m)){ items.push({...it, m:newIdx.get(it.m)}); orig.push(n); } });
+  const Ms = {...M, modules: sel.map(i => M.modules[i]), items, subsetNote: sel.length + " of " + M.modules.length + " subtopics"};
+  const students = R.students.map(s => summarise({...s, recs: orig.map(n => s.recs[n])}, Ms));
+  return {R: {...R, M: Ms, students, hard: hardest(students, Ms), full: R}, panel};
+}
+function renderReport(main, R){
+  const F = subtopicFilter(R); R = F.R;
+  const {M, students} = R;
+  const startedS = students.filter(s => s.status !== "none");
+  const working = students.filter(s => s.answered > 0);
+  const marks = working.map(s => s.mark).sort((a, b) => a - b);
+  const median = marks.length ? (marks.length % 2 ? marks[(marks.length - 1) / 2] : Math.round((marks[marks.length/2 - 1] + marks[marks.length/2]) / 2)) : 0;
+  const avg = marks.length ? Math.round(marks.reduce((a, b) => a + b, 0) / marks.length) : 0;
+  const flagged = students.filter(s => s.flags.length);
+  const done = students.filter(s => s.status === "done").length;
+  const latest = students.reduce((a, s) => Math.max(a, s.lastTs), 0);
+
+  main.appendChild(el("div", {class:"title-row"}, `<h2>${esc(M.title)}</h2>`));
+  main.appendChild(el("p", {class:"meta"}, `${esc(R.file)} · ${students.length} students${R.staff.length ? " (staff account" + (R.staff.length > 1 ? "s" : "") + " left out: " + R.staff.map(s => esc(s.name)).join(", ") + ")" : ""} · latest activity ${latest ? new Date(latest).toLocaleString([], {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "none yet"} · ${M.adaptive ? "mark = subtopics mastered ÷ " + M.modules.length : "mark = questions right on the first try ÷ " + (M.items.filter(i => i.kind === "q").length)}${M.subsetNote ? " (selected: " + M.subsetNote + ")" : ""}`));
+  main.appendChild(F.panel);
+  main.appendChild(el("div", {class:"strip"}, `
+    <div class="stat"><div class="n">${startedS.length}<span style="font-size:18px;color:var(--muted)">/${students.length}</span></div><div class="l">opened the lesson</div></div>
+    <div class="stat"><div class="n ${students.length - startedS.length ? "bad" : ""}">${students.length - startedS.length}</div><div class="l">not started</div></div>
+    <div class="stat"><div class="n">${avg}%</div><div class="l">average mark (students with answers), median ${median}%</div></div>
+    <div class="stat"><div class="n good">${done}</div><div class="l">completed</div></div>
+    <div class="stat"><div class="n ${flagged.length ? "bad" : ""}">${flagged.length}</div><div class="l">need attention</div></div>`));
+
+  /* grid */
+  const sec = el("div", {class:"section"});
+  sec.appendChild(el("div", {class:"sec-head"}, `<div><h3>Subtopic grid</h3><p class="hint">${M.adaptive ? "Each cell shows the student's mastery state for that subtopic." : "Each cell shows questions answered / total. Colour = share right on the first try."} Click a name for details.</p></div>`));
+  const rows = working.slice().sort((a, b) => b.mark - a.mark || b.answered - a.answered);
+  if (rows.length){
+    const hw = el("div", {class:"heat-wrap"});
+    let html = `<table class="heat"><thead><tr><th class="name" scope="col">Student</th><th scope="col">Mark</th>${M.modules.map(m => `<th scope="col" title="${esc(m.title)}">${esc(SHORT[m.id] || m.title)}</th>`).join("")}</tr></thead><tbody>`;
+    rows.forEach(s => {
+      html += `<tr><td class="name"><button type="button" data-k="${esc(s.email || s.name)}">${esc(s.name)}</button></td><td class="mk">${s.mark}%</td>`;
+      s.mods.forEach((m, mi) => {
+        const t = M.modules[mi].title;
+        if (M.adaptive){
+          const lab = {mastered:"✓", review:"~", practice:"!", progress:m.answered + "/" + m.total, "new":"–"}[m.state];
+          html += `<td><span class="cell s-${m.state}" title="${esc(t)}: ${m.state}${m.how ? " (" + m.how + ")" : ""}">${lab}</span></td>`;
+        } else if (!m.answered) html += `<td><span class="cell c-none" title="${esc(t)}: not attempted">–</span></td>`;
+        else {
+          const lv = Math.min(4, Math.floor(m.accuracy / 20.01));
+          html += `<td><span class="cell c${lv}" title="${esc(t)}: ${m.answered} of ${m.total} answered, ${m.first} right first try, ${m.wrong} wrong attempts">${m.answered}/${m.total}</span></td>`;
+        }
+      });
+      html += `</tr>`;
+    });
+    hw.innerHTML = html + `</tbody></table>`;
+    hw.querySelectorAll("button[data-k]").forEach(b => b.onclick = () => openStudent(R.full || R, b.dataset.k));
+    sec.appendChild(hw);
+    sec.appendChild(el("div", {class:"legend"}, M.adaptive
+      ? `<span><i class="s-mastered"></i>Mastered</span><span><i class="s-review"></i>Completed, review</span><span><i class="s-practice"></i>Needs practice</span><span><i class="s-progress"></i>In progress</span><span><i class="s-new"></i>Not started</span>`
+      : `<span>First-try correct:</span><span><i class="c0"></i>0–20%</span><span><i class="c1"></i>21–40%</span><span><i class="c2"></i>41–60%</span><span><i class="c3"></i>61–80%</span><span><i class="c4"></i>81–100%</span><span><i class="c-none"></i>Not attempted</span>`));
+  } else sec.appendChild(el("p", null, "No student has answered a question yet."));
+  const idle = students.filter(s => s.answered === 0);
+  if (idle.length){
+    const ns = el("div", {class:"notstarted"}, `<span><b>${idle.length}</b> student${idle.length > 1 ? "s haven't" : " hasn't"} answered any questions yet${students.filter(s => s.status === "open").length ? ` (${students.filter(s => s.status === "open").length} opened the lesson but stopped)` : ""}.</span>`);
+    ns.appendChild(el("button", {class:"btn small", type:"button", onclick:() => copyEmails(idle)}, "Copy their emails"));
+    ns.appendChild(el("button", {class:"btn small", type:"button", onclick:() => { view.filter = "idle"; render(); $("#studentTable") && $("#studentTable").scrollIntoView({behavior:"smooth"}); }}, "Show list"));
+    sec.appendChild(ns);
+  }
+  main.appendChild(sec);
+
+  /* distribution + hardest */
+  const two = el("div", {class:"two"});
+  const bins = [0,0,0,0,0,0,0,0,0,0];
+  working.forEach(s => bins[Math.min(9, Math.floor(s.mark / 10))]++);
+  const mx = Math.max(1, ...bins);
+  two.appendChild(el("div", {class:"section"}, `<h3>Mark distribution</h3><p class="hint">${working.length} students with at least one answer.</p>
+    <div class="bars" role="img" aria-label="Number of students in each 10% mark band">${bins.map((b, i) => `<div class="bar"><b>${b || ""}</b><i style="height:${b ? Math.max(3, 100 * b / mx) : 0}%"></i><span>${i * 10}${i === 9 ? "–100" : "–" + (i * 10 + 9)}</span></div>`).join("")}</div>`));
+  two.appendChild(el("div", {class:"section"}, `<h3>Hardest questions</h3><p class="hint">Lowest share of students right on the first try (questions attempted by 3 or more).</p>` +
+    (R.hard.length ? `<ol class="hard">${R.hard.map(h => `<li><div class="pct">${h.firstRate}%</div><div><div class="q">${esc(h.q.q)}</div><div class="src">${esc(h.mod.title)} · ${qLabel(M, h.it)} · ${h.attempted} attempted · ${h.avgWrong.toFixed(1)} wrong tries on average${h.revealed ? " · revealed by " + h.revealed : ""}${h.q.a ? " · answer: " + esc(h.q.a) : ""}</div></div></li>`).join("")}</ol>` : `<p class="small">Not enough answers yet.</p>`)));
+  main.appendChild(two);
+
+  /* students table */
+  const ts = el("div", {class:"section", id:"studentTable"});
+  ts.appendChild(el("div", {class:"sec-head"}, `<div><h3>Students</h3><p class="hint">Click a row for the student's full record.</p></div>`));
+  const tools = el("div", {class:"tools"});
+  const search = el("input", {type:"search", placeholder:"Search name, email or ID", "aria-label":"Search students", value:view.search});
+  search.oninput = () => { view.search = search.value; drawTable(); };
+  const filters = [["all","All"],["prog","In progress"],["done","Completed"],["attn","Needs attention"],["idle","No answers yet"]];
+  const chips = el("div", {class:"chips", role:"group", "aria-label":"Filter"});
+  filters.forEach(([k, l]) => { const c = el("button", {class:"chip", type:"button", "aria-pressed": String(view.filter === k)}, l); c.onclick = () => { view.filter = k; chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === c))); drawTable(); }; chips.appendChild(c); });
+  tools.append(search, chips);
+  const exp = el("div", {class:"chips", style:"margin-left:auto"});
+  exp.appendChild(el("button", {class:"btn small", type:"button", onclick:() => copyEmails(currentList())}, "Copy emails"));
+  exp.appendChild(el("button", {class:"btn small", type:"button", onclick:() => exportSummary(R)}, "Export summary (CSV)"));
+  exp.appendChild(el("button", {class:"btn small", type:"button", onclick:() => exportDetail(R)}, "Export all answers (CSV)"));
+  exp.appendChild(el("button", {class:"btn small", type:"button", onclick:() => window.print()}, "Print"));
+  tools.appendChild(exp);
+  ts.appendChild(tools);
+  const tw = el("div", {class:"tbl-wrap"}); ts.appendChild(tw);
+  main.appendChild(ts);
+  const cols = [["name","Student"],["id","Student ID"],["status","Status"],["mark","Mark"],["answered","Answered"],["accuracy","First-try accuracy"],["tries","Attempts"],["wrong","Wrong"],["revealed","Revealed"],["lastTs","Last active"]];
+  if (M.adaptive) cols.splice(4, 0, ["mastered","Mastered"]);
+  function currentList(){
+    const q = view.search.trim().toLowerCase();
+    return students.filter(s => (view.filter === "all" || (view.filter === "attn" ? s.flags.length : view.filter === "idle" ? s.answered === 0 : s.status === view.filter))
+      && (!q || (s.name + " " + s.email + " " + s.id).toLowerCase().includes(q)));
+  }
+  function drawTable(){
+    const list = currentList().sort((a, b) => {
+      const k = view.sort; let x = a[k], y = b[k];
+      if (k === "status"){ const o = {done:3, prog:2, open:1, none:0}; x = o[a.status]; y = o[b.status]; }
+      if (x == null) x = -1; if (y == null) y = -1;
+      return (typeof x === "string" ? x.localeCompare(y) : x - y) * view.dir;
+    });
+    let h = `<table class="list"><thead><tr>${cols.map(([k, l]) => `<th scope="col" aria-sort="${view.sort === k ? (view.dir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-s="${k}">${l}</button></th>`).join("")}<th scope="col">Notes</th></tr></thead><tbody>`;
+    list.forEach(s => {
+      h += `<tr class="click" tabindex="0" data-k="${esc(s.email || s.name)}"><td>${esc(s.name)}<div class="small">${esc(s.email)}</div></td><td>${esc(s.id)}</td><td>${statusPill(s)}</td>`
+        + `<td class="num"><b>${s.answered ? s.mark + "%" : "–"}</b></td>`
+        + (M.adaptive ? `<td class="num">${s.mastered}/${M.modules.length}</td>` : "")
+        + `<td class="num">${s.answered}/${s.total}</td><td class="num">${s.accuracy == null ? "–" : s.accuracy + "%"}</td><td class="num">${s.tries}</td><td class="num">${s.wrong}</td><td class="num">${s.revealed}</td>`
+        + `<td style="white-space:nowrap">${s.lastTs ? shortDate(s.lastTs) : "–"}</td><td>${s.flags.map(f => `<div class="flag">${esc(f)}</div>`).join("")}</td></tr>`;
+    });
+    if (!list.length) h += `<tr><td colspan="${cols.length + 1}" class="small">No students match.</td></tr>`;
+    tw.innerHTML = h + `</tbody></table><p class="small">${list.length} of ${students.length} students shown.</p>`;
+    tw.querySelectorAll("th button").forEach(b => b.onclick = () => { const k = b.dataset.s; if (view.sort === k) view.dir *= -1; else { view.sort = k; view.dir = k === "name" || k === "id" ? 1 : -1; } drawTable(); });
+    tw.querySelectorAll("tr.click").forEach(r => { r.onclick = () => openStudent(R.full || R, r.dataset.k); r.onkeydown = e => { if (e.key === "Enter") openStudent(R.full || R, r.dataset.k); }; });
+  }
+  drawTable();
+}
+
+/* ================= student detail ================= */
+function openStudent(R, key){
+  const s = R.students.find(x => (x.email || x.name) === key); if (!s) return;
+  const M = R.M;
+  const scrim = el("div", {class:"scrim"});
+  const d = el("aside", {class:"drawer", role:"dialog", "aria-modal":"true", "aria-label":"Student record"});
+  const close = () => { scrim.remove(); d.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  scrim.onclick = close; document.addEventListener("keydown", onKey);
+  const head = el("header", null, `<div style="flex:1"><h3>${esc(s.name)}</h3><div class="small">${esc(s.email)}${s.id ? " · " + esc(s.id) : ""} · last active ${esc(s.last || "–")}</div></div>`);
+  const x = el("button", {class:"btn small", type:"button"}, "Close"); x.onclick = close; head.appendChild(x);
+  d.appendChild(head);
+  const body = el("div", {class:"body"});
+  body.appendChild(el("div", {class:"strip"}, `<div class="stat"><div class="n">${s.answered ? s.mark + "%" : "–"}</div><div class="l">mark</div></div>
+    ${M.adaptive ? `<div class="stat"><div class="n">${s.mastered}/${M.modules.length}</div><div class="l">subtopics mastered</div></div><div class="stat"><div class="n">${s.pretestTaken ? s.pretest + "/" + M.modules.length : "–"}</div><div class="l">pre-test</div></div>` : ""}
+    <div class="stat"><div class="n">${s.answered}/${s.total}</div><div class="l">answered</div></div>
+    <div class="stat"><div class="n">${s.tries}</div><div class="l">attempts</div></div><div class="stat"><div class="n ${s.wrong ? "bad" : ""}">${s.wrong}</div><div class="l">wrong</div></div>`));
+  if (s.flags.length) body.appendChild(el("p", {class:"err"}, s.flags.map(esc).join(" · ")));
+  let t = `<div class="section"><h3>By subtopic</h3><div class="tbl-wrap"><table class="list"><thead><tr><th>Subtopic</th>${M.adaptive ? "<th>State</th><th>Pre-test</th>" : ""}<th>Answered</th><th>First try</th><th>Wrong</th>${M.adaptive ? "<th>Practice</th>" : ""}</tr></thead><tbody>`;
+  s.mods.forEach((m, mi) => {
+    t += `<tr><td>${esc(M.modules[mi].title)}</td>${M.adaptive ? `<td><span class="cell s-${m.state}" style="display:inline-grid;padding:0 8px;height:24px">${esc(m.state)}${m.how ? " (" + esc(m.how) + ")" : ""}</span></td><td>${m.pretest === "correct" ? "✓" : m.pretest === "wrong" ? "✗" : "–"}</td>` : ""}<td class="num">${m.answered}/${m.total}</td><td class="num">${m.first}</td><td class="num">${m.wrong}</td>${M.adaptive ? `<td class="num">${m.pracFirst}/${m.pracTotal}</td>` : ""}</tr>`;
+  });
+  body.appendChild(el("div", null, t + `</tbody></table></div></div>`));
+  let qh = `<div class="section"><h3>Every answer</h3><div class="tbl-wrap"><table class="list"><thead><tr><th>Subtopic</th><th>Item</th><th>Question</th><th>Last answer</th><th>Tries</th><th>Result</th></tr></thead><tbody>`;
+  let any = false;
+  M.items.forEach((it, n) => {
+    const r = s.recs[n]; if (!r) return; any = true;
+    const mod = M.modules[it.m], q = it.kind === "q" ? mod.q[it.i] : it.kind === "d" ? mod.diag : mod.prac[it.i];
+    const res = r.f ? `<span class="res-ok">First try</span>` : r.c ? `<span class="res-ok">Correct after ${r.t}</span>` : r.v ? `<span class="res-rev">Revealed</span>` : `<span class="res-bad">Not yet</span>`;
+    qh += `<tr class="qrow"><td>${esc(SHORT[mod.id] || mod.title)}</td><td>${qLabel(M, it)}</td><td>${esc(q.q)}</td><td>${esc(r.ans || "–")}</td><td class="num">${r.t}</td><td>${res}</td></tr>`;
+  });
+  body.appendChild(el("div", null, any ? qh + `</tbody></table></div></div>` : `<div class="section"><p class="small">No answers recorded yet.</p></div>`));
+  d.appendChild(body);
+  document.body.append(scrim, d);
+  x.focus();
+}
+
+/* ================= overview across topics ================= */
+function renderOverview(main){
+  const people = new Map();
+  reports.forEach((R, ri) => R.students.forEach(s => {
+    const k = (s.email || s.name).toLowerCase();
+    if (!people.has(k)) people.set(k, {name:s.name, email:s.email, id:s.id, per:[]});
+    people.get(k).per[ri] = s;
+  }));
+  const list = [...people.values()].map(p => {
+    const ms = p.per.filter(s => s && s.answered > 0).map(s => s.mark);
+    p.avg = ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : null;
+    p.missing = reports.filter((R, i) => !p.per[i] || p.per[i].answered === 0).length;
+    return p;
+  }).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1));
+  main.appendChild(el("div", {class:"title-row"}, `<h2>All topics</h2>`));
+  main.appendChild(el("p", {class:"meta"}, `${reports.length} topics · ${list.length} students · average uses only topics the student has worked on`));
+  const sec = el("div", {class:"section"});
+  sec.appendChild(el("div", {class:"tools"}));
+  sec.firstChild.appendChild(el("button", {class:"btn small", type:"button", onclick:() => copyEmails(list.filter(p => p.missing))}, "Copy emails of students missing a topic"));
+  sec.firstChild.appendChild(el("button", {class:"btn small", type:"button", onclick:() => exportOverview(list)}, "Export overview (CSV)"));
+  let h = `<div class="tbl-wrap"><table class="list"><thead><tr><th>Student</th><th>Student ID</th>${reports.map(R => `<th style="text-align:center">${esc(R.M.title)}</th>`).join("")}<th style="text-align:center">Average</th><th>Topics with no answers</th></tr></thead><tbody>`;
+  list.forEach(p => {
+    h += `<tr><td>${esc(p.name)}<div class="small">${esc(p.email)}</div></td><td>${esc(p.id)}</td>` + reports.map((R, i) => { const s = p.per[i]; return `<td class="mk-cell">${!s ? '<span class="small">not enrolled</span>' : s.answered ? s.mark + "%" : statusPill(s)}</td>`; }).join("")
+      + `<td class="mk-cell">${p.avg == null ? "–" : p.avg + "%"}</td><td>${p.missing ? `<span class="flag">${p.missing}</span>` : "–"}</td></tr>`;
+  });
+  sec.appendChild(el("div", null, h + `</tbody></table></div>`));
+  main.appendChild(sec);
+}
+
+/* ================= exports ================= */
+function download(name, rows){
+  const csv = "\ufeff" + rows.map(r => r.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  const a = el("a", {href: URL.createObjectURL(new Blob([csv], {type:"text/csv"})), download: name});
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+const stamp = () => new Date().toISOString().slice(0, 10);
+const statusText = s => ({none:"Not started", open:"Opened, no answers", prog:"In progress", done:"Completed"})[s.status];
+function exportSummary(R){
+  const M = R.M;
+  const head = ["Name","Email","Student ID","Status","Mark (%)"].concat(M.adaptive ? ["Subtopics mastered","Pre-test score"] : []).concat(["Answered","Total questions","First-try correct","First-try accuracy (%)","Attempts","Wrong attempts","Answers revealed","Last accessed","Notes"])
+    .concat(M.modules.map(m => (M.adaptive ? "State: " : "First try %: ") + m.title));
+  const rows = [head].concat(R.students.map(s => [s.name, s.email, s.id, statusText(s), s.answered ? s.mark : ""].concat(M.adaptive ? [s.mastered, s.pretestTaken ? s.pretest : ""] : [])
+    .concat([s.answered, s.total, s.first, s.accuracy ?? "", s.tries, s.wrong, s.revealed, s.last, s.flags.join("; ")])
+    .concat(s.mods.map(m => M.adaptive ? m.state : (m.answered ? m.firstPct : "")))));
+  download(`${M.key}_class_summary${M.subsetNote ? "_selected_subtopics" : ""}_${stamp()}.csv`, rows);
+}
+function exportDetail(R){
+  const M = R.M, rows = [["Name","Email","Student ID","Subtopic","Item","Question","Last answer","Tries","Wrong","Result"]];
+  R.students.forEach(s => M.items.forEach((it, n) => {
+    const r = s.recs[n]; if (!r) return;
+    const mod = M.modules[it.m], q = it.kind === "q" ? mod.q[it.i] : it.kind === "d" ? mod.diag : mod.prac[it.i];
+    rows.push([s.name, s.email, s.id, mod.title, qLabel(M, it), q.q, r.ans, r.t, r.w, r.f ? "First try" : r.c ? "Correct after retries" : r.v ? "Answer revealed" : "Not yet correct"]);
+  }));
+  download(`${M.key}_all_answers${M.subsetNote ? "_selected_subtopics" : ""}_${stamp()}.csv`, rows);
+}
+function exportOverview(list){
+  const rows = [["Name","Email","Student ID"].concat(reports.map(R => R.M.title + " mark (%)")).concat(["Average (%)","Topics with no answers"])];
+  list.forEach(p => rows.push([p.name, p.email, p.id].concat(reports.map((R, i) => p.per[i] && p.per[i].answered ? p.per[i].mark : (p.per[i] ? statusText(p.per[i]) : "not enrolled"))).concat([p.avg ?? "", p.missing])));
+  download(`all_topics_overview_${stamp()}.csv`, rows);
+}
+async function copyEmails(list){
+  const emails = list.map(s => s.email).filter(Boolean);
+  if (!emails.length){ toast("No email addresses in this list."); return; }
+  const text = emails.join("; ");
+  try { await navigator.clipboard.writeText(text); toast(`Copied ${emails.length} email address${emails.length > 1 ? "es" : ""}. Paste them into the To or Bcc field.`); }
+  catch(e){ prompt("Copy these email addresses:", text); }
+}
+
+/* ================= loading ================= */
+async function addFiles(files){
+  const errs = [];
+  for (const f of files){
+    try {
+      const rows = await readFile(f);
+      if (!rows.length) throw new Error(`"${f.name}" is empty.`);
+      const R = analyse(rows, f.name);
+      const same = reports.findIndex(x => x.M.key === R.M.key && R.M.key !== "?");
+      if (same >= 0) reports[same] = R; else reports.push(R);
+      active = reports.indexOf(R);
+    } catch(e){ errs.push(e.message.includes(f.name) ? e.message : `"${f.name}": ${e.message}`); }
+  }
+  render();
+  if (errs.length){ const m = $("#main"); m.insertBefore(el("div", {class:"err", role:"alert"}, errs.map(esc).join("<br>")), m.firstChild); }
+}
+function wireDrop(target){
+  ["dragenter","dragover"].forEach(ev => target.addEventListener(ev, e => { e.preventDefault(); target.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => target.addEventListener(ev, e => { e.preventDefault(); target.classList.remove("over"); }));
+  target.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
+}
+document.addEventListener("DOMContentLoaded", () => {
+  $("#file").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
+  $("#addBtn").onclick = () => $("#file").click();
+  document.addEventListener("dragover", e => e.preventDefault());
+  document.addEventListener("drop", e => { if (!e.target.closest("#drop")){ e.preventDefault(); if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); } });
+  render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 5: File Handling — interactive notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  --paper:#F4F6F9; --card:#FFFFFF; --ink:#16202C; --muted:#586374; --rule:#D8DEE7;
+  --code:#1A2030; --codeInk:#D8DFEB; --codeRule:#2A3246; --codeHi:#26314A;
+  --addr:#A8650A; --addrBg:#FFF1D6; --val:#146E57; --valBg:#DDF2EA;
+  --bad:#AE3520; --badBg:#FBE6E0; --focus:#2F6FEB; --sel:#2F6FEB;
+  --r:10px;
+  --sans:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:#E9EDF3;padding:.05em .35em;border-radius:4px}
+a{color:var(--focus)}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:28px 24px 26px}
+.hero-inner{max-width:1180px;margin:0 auto;display:flex;gap:32px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between}
+.hero h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:#B9C3D2;max-width:56ch}
+.strip{display:flex;gap:0}
+.cell{width:52px;text-align:center}
+.cell .box{height:52px;border:1.5px solid #5E6B80;margin-left:-1.5px;display:grid;place-items:center;font:600 24px var(--mono);color:#fff;background:#1F2B3B;transition:background .15s}
+.cell:first-child .box{margin-left:0;border-radius:6px 0 0 6px}
+.cell:last-child .box{border-radius:0 6px 6px 0;color:#F3B54A}
+.cell .ad{font:11px var(--mono);color:#F3B54A;margin-top:5px}
+.cell .bits{font:10px var(--mono);color:#8A97AB;height:14px}
+.cell:hover .box,.cell:focus-visible .box{background:#2E3E57}
+.strip-cap{font-size:13px;color:#8A97AB;margin-top:6px}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:28px;padding:24px}
+nav{position:sticky;top:12px;align-self:start}
+nav h2{font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:600}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:m}
+nav li{counter-increment:m}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.3}
+nav li button::before{content:counter(m);font:600 12px var(--mono);color:var(--muted);min-width:18px}
+nav li.final button::before{content:"★";color:var(--addr)}
+nav li button:hover{background:#E8ECF2}
+nav li button[aria-current="true"]{background:var(--ink);color:#fff}
+nav li button[aria-current="true"]::before{color:#F3B54A}
+nav .tick{margin-left:auto;font-size:13px;color:var(--val)}
+nav li button[aria-current="true"] .tick{color:#7FE0BE}
+.progress{margin:14px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:#DDE3EB;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--val);width:0;transition:width .3s}
+.reset{margin:10px;font-size:13px;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
+
+main{min-width:0}
+.mod-head h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px;line-height:1.15}
+.mod-head .lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.block{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px;margin:0 0 20px}
+.block h3{margin:0 0 10px;font-size:20px}
+.block > p,.block li{max-width:72ch}
+.ideas{margin:0;padding-left:1.2em}
+.ideas li{margin:.3em 0}
+.hint{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+
+/* code walkthrough */
+.walk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.codebox{align-self:start;background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 0;overflow-x:auto;font:14px/1.6 var(--mono)}
+.codebox ol{list-style:none;margin:0;padding:0;counter-reset:ln}
+.codebox li{counter-increment:ln;display:flex}
+.codebox li::before{content:counter(ln);min-width:38px;padding-right:12px;text-align:right;color:#5F6B82;user-select:none;flex:none}
+.codebox .ln{all:unset;display:block;white-space:pre;padding:0 14px 0 6px;flex:1;cursor:pointer;border-left:3px solid transparent;font:inherit}
+.codebox .ln.blank{cursor:default}
+.codebox .ln.noted{border-left-color:#3A4A6A}
+.codebox .ln:hover:not(.blank){background:#222A3D}
+.codebox .ln.on{background:var(--codeHi);border-left-color:#F3B54A}
+.codebox .ln:focus-visible{outline:2px solid #8FB4FF;outline-offset:-2px}
+.tk-k{color:#82AAFF}.tk-s{color:#C3E88D}.tk-n{color:#F78C6C}.tk-c{color:#7C879C;font-style:italic}.tk-p{color:#C792EA}.tk-f{color:#FFCB6B}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.explain{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;min-height:92px;background:#FAFBFD}
+.explain .lbl{font-size:13px;color:var(--muted);margin-bottom:4px}
+.explain .txt{font-size:16px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:6px 14px;font-size:15px;font-weight:600}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:3px 10px;font-size:14px}
+.stepc{font:13px var(--mono);color:var(--muted)}
+.mem{width:100%;border-collapse:collapse;font-size:14px}
+.mem caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
+.mem th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rule);padding:4px 6px}
+.mem td{padding:5px 6px;border-bottom:1px solid #EEF1F5;font-family:var(--mono);font-size:13px;vertical-align:top}
+.mem td.v{color:var(--val);font-weight:600}
+.mem td.v.p{color:var(--addr)}
+.mem td.a{color:var(--addr)}
+.mem tr.frame td{font-family:var(--sans);font-size:12px;color:var(--muted);background:#F1F4F8;font-weight:600;padding:3px 6px}
+.mem tr.chg td{background:#FFF8E6}
+.mem tr.chg td.v{animation:pop .5s}
+@keyframes pop{from{background:#FFE3A3}to{background:#FFF8E6}}
+.mem .to{font-family:var(--sans);font-size:12px;color:var(--addr);font-weight:400}
+.console{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:10px 12px;font:13px/1.5 var(--mono);white-space:pre-wrap;min-height:44px;margin:0}
+.console .lbl{display:block;color:#7C879C;font-size:11px;margin-bottom:2px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend b{font-weight:600}
+.legend .la{color:var(--addr)} .legend .lv{color:var(--val)}
+
+/* quiz */
+.q{border-top:1px solid var(--rule);padding:16px 0 4px}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q .qt{font-weight:600;margin:0 0 8px}
+.q pre{background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 14px;font:13.5px/1.55 var(--mono);overflow-x:auto;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{border:1.5px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 12px;text-align:left;font-size:16px;display:flex;gap:10px}
+.opt .k{font:600 13px var(--mono);color:var(--muted);padding-top:2px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--val);background:var(--valBg)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;border-radius:8px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--valBg);color:#0E4B3B}
+.fb.no{background:var(--badBg);color:#6E210F}
+.fb b{display:block;margin-bottom:2px}
+.textans{display:flex;gap:8px;flex-wrap:wrap}
+.textans input,.field input,.field select{font:15px var(--mono);padding:7px 10px;border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+.textans input{flex:1;min-width:200px}
+.score{font-weight:600}
+
+/* tools */
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1.5px solid var(--rule);background:var(--card);border-radius:20px;padding:4px 12px;font:14px var(--mono)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cells{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 4px}
+.c{min-width:56px;text-align:center}
+.c .b{height:44px;border:1.5px solid #9AA6B8;margin-left:-1.5px;display:grid;place-items:center;font:600 16px var(--mono);background:#fff;padding:0 4px}
+.c:first-child .b{margin-left:0}
+.c .i{font:11px var(--mono);color:var(--muted);margin-top:3px}
+.c .x{font:11px var(--mono);color:var(--addr)}
+.c.nul .b{background:var(--addrBg);color:var(--addr)}
+.c.hot .b{background:var(--valBg);border-color:var(--val);position:relative;z-index:1}
+.c.cmp .b{background:#E4ECFF;border-color:var(--sel);position:relative;z-index:1}
+.c.dim .b{color:#B5BDC9;background:#F6F7F9}
+.c.over .b{background:var(--badBg);border-color:var(--bad);color:var(--bad);position:relative;z-index:1}
+.c.ptr .i{color:var(--addr);font-weight:700}
+.byte{width:22px;height:22px;border:1.5px solid var(--addr);background:var(--addrBg);margin-right:3px;border-radius:3px;display:inline-block}
+.readout{font-size:15.5px;margin-top:10px}
+.readout .big{font:600 20px var(--mono)}
+.warn{color:var(--bad);font-weight:600}
+.okc{color:var(--val);font-weight:600}
+.grid2d{display:inline-grid;grid-template-columns:repeat(2,52px);gap:0;margin-right:30px;vertical-align:top}
+.grid2d div{height:44px;border:1.5px solid #9AA6B8;margin:-.75px;display:grid;place-items:center;font:600 16px var(--mono);cursor:pointer;background:#fff}
+.grid2d div.hot{background:var(--valBg);border-color:var(--val);position:relative}
+.twod{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.layoutmem{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.region{border:1.5px solid #9AA6B8;margin-top:-1.5px;padding:10px;text-align:center;font-weight:600;background:#fff;width:100%;display:block}
+.region.code{background:#FFF1D6}.region.glob{background:#E4ECFF}.region.heap{background:#DDF2EA;height:110px}.region.stack{background:#EDE6FA;height:110px;display:flex;align-items:flex-end;justify-content:center}
+.region.gap{height:40px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#F1F4F8 6px,#F1F4F8 12px);font-weight:400;color:var(--muted);font-size:13px;cursor:default}
+.region:hover:not(.gap){filter:brightness(.96)}
+.region.flash-ok{outline:3px solid var(--val)}
+.region.flash-no{outline:3px solid var(--bad)}
+.item-card{border:1.5px dashed var(--ink);border-radius:8px;padding:10px 14px;font:15px var(--mono);background:#fff;margin:6px 0 10px;display:inline-block}
+.flow{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.pits{margin:0;padding-left:1.2em}
+.pits li{margin:.45em 0}
+table.ref{border-collapse:collapse;font-size:14.5px;width:100%}
+table.ref th,table.ref td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+table.ref th{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.sr{position:absolute;left:-9999px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  nav{position:static}
+  nav ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:6px}
+  nav li button{white-space:nowrap}
+  .walk{grid-template-columns:1fr}
+  .layoutmem{grid-template-columns:1fr}
+  .cell{width:40px}.cell .box{height:42px;font-size:19px}
+  .block{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.la{color:var(--addr)}.lv{color:var(--val)}
+.muted{color:var(--muted)}
+
+[hidden]{display:none!important}
+.snip{font:14px/1.6 var(--mono);background:#E9EDF3;border-radius:8px;padding:8px 12px;margin:0 0 10px;overflow-x:auto;white-space:pre}
+
+.codebox .ln.ran{border-left-color:#3FB28F}
+.codebox .ln.ran.on{border-left-color:#F3B54A}
+.runpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.runpick .chips{margin:0}
+.cond{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:15px}
+.cond .st{font:600 13px var(--mono);padding:2px 8px;border-radius:6px;text-align:center}
+.st.t{background:var(--valBg);color:var(--val)}.st.f{background:var(--badBg);color:var(--bad)}.st.s{background:#EEF1F5;color:#8A94A6}
+.cond .skip{color:#9AA4B5}
+.numline{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.numline div{width:36px;text-align:center;border-radius:6px;padding:6px 0;font:600 14px var(--mono)}
+.numline .T{background:var(--valBg);color:var(--val)}.numline .F{background:#F1F3F6;color:#9AA4B5}
+.term{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap;min-height:120px;max-height:300px;overflow:auto}
+.term .in{color:#F3B54A}.term .sys{color:#7C879C}
+.tt{border-collapse:collapse;font:14px var(--mono)}
+.tt th,.tt td{border:1px solid var(--rule);padding:5px 12px;text-align:center}
+.tt tr.hot td{background:var(--valBg);font-weight:600}
+.toggle{display:flex;gap:6px;align-items:center}
+
+.snip{background:var(--code);color:var(--codeInk)}
+
+nav li.me button::before{content:"Σ";color:var(--val)}
+.conn{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.conn.on{color:var(--val);font-weight:600}
+.donetag{font-size:13.5px;color:var(--val);margin:-2px 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats > div{flex:1 1 150px;border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stats .big{font:600 28px var(--mono)}
+.stats span:last-child{font-size:13.5px;color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0;color:var(--focus);text-decoration:underline;text-align:left;font:inherit}
+details summary{cursor:pointer}
+
+.triedtag{font-size:13.5px;color:#8A5A0C;background:#FFF4DD;border-radius:6px;padding:4px 10px;margin:-2px 0 8px;display:inline-block}
+
+/* ---------- wider code: enlarge, hide topics, stacking ---------- */
+.walkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.walkhead h3{margin:0}
+.walkblock{container-type:inline-size}
+.walk{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+@container (max-width: 680px){ .walk{grid-template-columns:1fr} }
+/* long lines wrap with a hanging indent instead of disappearing off the right edge */
+.codebox .ln{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(6px + 4ch);text-indent:-4ch}
+.navtoggle{display:block;margin:14px auto 0;max-width:1180px;width:calc(100% - 48px);text-align:left;border-width:1px}
+body.navhidden .layout{grid-template-columns:1fr}
+body.navhidden nav{display:none}
+.walkblock.big{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow:auto;padding:18px 24px 30px;max-width:none}
+.walkblock.big .walk{grid-template-columns:minmax(0,1fr) 320px}
+.walkblock.big .codebox{font-size:15.5px;line-height:1.65}
+.walkblock.big .explain .txt{font-size:17px}
+.walkblock.big .walkhead{position:sticky;top:-18px;background:var(--card);padding:6px 0;z-index:2}
+body.bigopen{overflow:hidden}
+@media (max-width:760px){ .walkblock.big .walk{grid-template-columns:1fr} }
+</style>
+<style>.sitebar{background:#0E151F;color:#C9D3E0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 24px}
+.sitebar a{color:#fff;text-decoration:none;padding:4px 8px;border-radius:6px}.sitebar a:hover,.sitebar a:focus-visible{background:#26344A;outline:none}
+.sitebar .sp{flex:1}.sitebar .home{font-weight:600}@media print{.sitebar{display:none}}</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="Course"><a class="home" href="../../index.html">← EEEB1014 Programming for Engineers: all topics</a><span>Topic 5 of 8</span><span class="sp"></span><a href="../t4/index.html">‹ Topic 4</a><a href="../t6/index.html">Topic 6 ›</a></nav>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Topic 5: File Handling</h1>
+      <p>Streams, fopen and open modes, reading and writing characters, numbers, lines and CSV records, and rewind. Click any line of code to have it explained, step through programs to watch the file change, and check yourself as you go.</p>
+    </div>
+    <div>
+      <div class="strip" id="strip" aria-label="A file stored as a stream of bytes ending with the EOF marker"></div>
+      <div class="strip-cap">A file is a stream of Bytes: H, i, !, a newline, then the end-of-file marker.</div>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Topics"></nav>
+  <main id="main"></main>
+</div>
+<script>const CONFIG = {
+  store: "t5-file-handling-progress-v1",
+  code: "T5",
+  title: "Topic 5: File Handling",
+  legend: `<span><b class="lv">green</b> = current values</span><span>📄 = what is inside the file</span><span>highlight = just changed</span><span><b style="color:#3FB28F">green bar</b> in code = lines that ran</span>`,
+  strip: [["H", "72"], ["i", "105"], ["!", "33"], ["↵", "10"], ["EOF", "end"]].map((c, i) => ({top: "byte " + i, box: c[0], ad: c[1], title: i < 4 ? "byte " + i + ": '" + c[0] + "' (ASCII " + c[1] + ")" : "end-of-file marker"}))
+};
+function R(n, v, a, f, to){ return {n:n, v:v, a:a||"", f:f||"", to:to||""}; }
+function F(label){ return {n:label, f:"h"}; }
+function V(n, v, chg){ return R(n, String(v), "", chg ? "c" : ""); }
+function PTR(n, target, chg){ return R(n, target ? "FILE*" : "NULL", "", (target ? "p" : "") + (chg ? "c" : ""), target ? target : ""); }
+/* a file's contents: ↵ shows a newline; null means the file doesn't exist */
+function FILEROW(name, text, chg){ return R("📄 " + name, text === null ? "(no such file)" : text === "" ? "(empty)" : text.replace(/\n/g, "↵"), "", chg ? "c" : ""); }
+function POS(p, chg){ return R("   file position", String(p), "", chg ? "c" : ""); }
+
+const MODULES = [];
+
+/* ============ 1. FILES AND STREAMS ============ */
+MODULES.push({
+  id:"streams", title:"Files and streams",
+  lead:"Variables disappear when a program ends. Files keep data on disk, so it's still there next time.",
+  blocks:[
+    {type:"ideas", items:[
+      "C sees a file as a <b>sequential stream of Bytes</b>: byte 0, byte 1, byte 2… read or written in order.",
+      "Every file ends with an <b>end-of-file (EOF) marker</b>. Reading functions tell you when they reach it.",
+      "Opening a file connects a <b>stream</b> to it. The stream is the channel between your program and the file.",
+      "Three streams open automatically for every program: <code>stdin</code> (keyboard input), <code>stdout</code> (screen output) and <code>stderr</code> (error messages to the screen). <code>scanf</code> reads <code>stdin</code> and <code>printf</code> writes to <code>stdout</code>.",
+      "<code>FILE *the_file;</code> declares a <b>file pointer</b>, which points to a FILE structure from <code>&lt;stdio.h&gt;</code>. Each open file needs its own FILE pointer.",
+      "<code>the_file</code> is the <b>internal</b> name the program uses. The <b>external</b> name is the real file on disk, such as <code>\"my_file.txt\"</code>."
+    ]},
+    {type:"tool", tool:"streamTool", title:"Try it: a file is a stream of Bytes"},
+    {type:"code", title:"printf and scanf are file functions too",
+     hint:"Click each line. stdout and stdin are FILE pointers that C opens for you.",
+     code:String.raw`#include <stdio.h> ## <stdio.h> declares FILE, the three standard streams and all the file functions in this topic.
+
+int main(void)
+{
+    int age;
+    fprintf(stdout, "Enter your age: "); ## fprintf writes to a stream. stdout is the screen, so this is exactly the same as printf("Enter your age: ");
+    fscanf(stdin, "%d", &age); ## fscanf reads from a stream. stdin is the keyboard, so this is exactly the same as scanf("%d", &age);
+    if (age < 0)
+        fprintf(stderr, "Error: age cannot be negative\n"); ## stderr is a separate stream for error messages. It also appears on the screen, but it can be kept apart from normal output.
+    else
+        printf("Next year you will be %d\n", age + 1);
+    return 0;
+}`,
+     output:"Enter your age: 19\nNext year you will be 20"},
+    {type:"quiz", qs:[
+      {q:"How does C see a file?", opts:["As a table of rows and columns","As a sequential stream of Bytes","As a single variable"], a:1, why:"A file is read or written byte by byte, in order, from the start to the end-of-file marker."},
+      {q:"What marks the end of a file?", opts:["A blank line","The end-of-file (EOF) marker","The character '0'"], a:1, why:"Reading functions report EOF once they reach the end of the file's data."},
+      {q:"Which stream does printf write to?", opts:["stdin","stdout","stderr"], a:1, why:"printf(...) is the same as fprintf(stdout, ...)."},
+      {q:"FILE *log; — what is log?", opts:[{t:"A pointer to a FILE structure"},{t:"The name of the file on disk", fb:"That's the external name, given to fopen(). log is the internal name the program uses."},{t:"An array of characters", fb:"It's a pointer, used with the file functions."}], a:0, why:"log is a file pointer. After fopen(), it refers to the open file."},
+      {q:"A program reads from one file and writes to another at the same time. How many FILE pointers does it need?", opts:["1","2","3"], a:1, why:"Each open file needs its own FILE pointer."}
+    ]}
+  ]
+});
+
+/* ============ 2. OPENING AND CLOSING ============ */
+MODULES.push({
+  id:"open", title:"Opening and closing files",
+  lead:"fopen() connects your program to a file. Always check that it worked, and close the file when you're done.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>fp = fopen(external_file_name, mode);</code> opens a file and returns a FILE pointer, or <b>NULL if it fails</b>.",
+      "For a file in another folder, give the full path. Use forward slashes, <code>\"D:/data/log.txt\"</code>, or double backslashes, <code>\"D:\\\\data\\\\log.txt\"</code>.",
+      "fopen() can fail when: the file doesn't exist and you try to read it; you don't have permission; or the disk is full. <b>Always check for NULL</b> before using the pointer.",
+      "<code>fclose(fp);</code> closes the file and makes sure everything written is saved. Only close a file that actually opened.",
+      "You can also let the user type the file name into a string, e.g. <code>char filename[50];</code>, then <code>fopen(filename, \"r\")</code>. They must type the full name, including the extension such as .txt."
+    ]},
+    {type:"html", title:"The six open modes", html:`<div class="scroll"><table class="ref">
+      <tr><th>Mode</th><th>Read</th><th>Write</th><th>If the file doesn't exist</th><th>If it exists</th></tr>
+      <tr><td><code>"r"</code></td><td>✓</td><td></td><td>fopen returns NULL</td><td>Content kept; reading starts at the beginning</td></tr>
+      <tr><td><code>"w"</code></td><td></td><td>✓</td><td>Creates it</td><td><b>Content destroyed</b>; starts empty</td></tr>
+      <tr><td><code>"a"</code></td><td></td><td>✓</td><td>Creates it</td><td>Content kept; writing is added at the end</td></tr>
+      <tr><td><code>"r+"</code></td><td>✓</td><td>✓</td><td>fopen returns NULL</td><td>Content kept; you can read and update it</td></tr>
+      <tr><td><code>"w+"</code></td><td>✓</td><td>✓</td><td>Creates it</td><td><b>Content destroyed</b>; starts empty</td></tr>
+      <tr><td><code>"a+"</code></td><td>✓</td><td>✓</td><td>Creates it</td><td>Content kept; writing always goes at the end</td></tr>
+    </table></div><p class="hint" style="margin-top:10px">To create a new file, use "w" or "a" (or "w+" / "a+").</p>`},
+    {type:"tool", tool:"modeTool", title:"Try it: what does each mode do?"},
+    {type:"code", title:"Open, check, write, close",
+     hint:"Pick a situation and step through. Watch the 📄 row: it shows what is inside the file.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    FILE *account; ## @a Declare a file pointer named account. It doesn't point to any file yet.
+    account = fopen("balance.txt", "w"); ## @o Open balance.txt for writing. "w" creates the file if it's missing, and empties it if it already exists. fopen returns a FILE pointer, or NULL if it failed.
+    if (account == NULL) { ## @c Always check before using the pointer. Writing through a NULL pointer would crash the program.
+        printf("Cannot open file\n"); ## @e
+        return 1; ## @r Stop the program. Returning a non-zero value signals that something went wrong.
+    }
+    fprintf(account, "Balance: %d\n", 2500); ## @w Like printf, but the text goes into the file instead of onto the screen.
+    fclose(account); ## @f Close the file. This makes sure everything written is saved to disk and releases the file.
+    printf("Saved.\n"); ## @s This printf goes to the screen as usual.
+    return 0;
+}`,
+     runs:[
+      {label:"file can be created", trace:[
+        {at:"a", mem:[PTR("account", "", true), FILEROW("balance.txt", null)]},
+        {at:"o", mem:[PTR("account", "balance.txt", true), FILEROW("balance.txt", "", true)], say:"fopen created balance.txt and returned a FILE pointer to it. The file is empty."},
+        {at:"c", say:"account isn't NULL, so the error block is skipped."},
+        {at:"w", mem:[PTR("account", "balance.txt"), FILEROW("balance.txt", "Balance: 2500\n", true)], say:"The text went into the file, not onto the screen."},
+        {at:"f", say:"The file is closed and saved. balance.txt stays on disk after the program ends."},
+        {at:"s", o:"Saved.\n"}]},
+      {label:"fopen fails", trace:[
+        {at:"a", mem:[PTR("account", "", true), FILEROW("balance.txt", null)]},
+        {at:"o", mem:[PTR("account", "", true), FILEROW("balance.txt", null)], say:"Suppose the folder is read-only (or the disk is full). fopen can't create the file, so it returns NULL."},
+        {at:"c", say:"account == NULL is TRUE, so the program reports the problem."},
+        {at:"e", o:"Cannot open file\n"},
+        {at:"r", say:"The program stops here. fprintf and fclose are never called with a NULL pointer, which would crash."}]}
+     ]},
+    {type:"code", title:"The compact form used on slide 11",
+     hint:"Click the if line: two operations happen in one statement.",
+     code:String.raw`FILE *account;
+
+if ((account = fopen("balance.txt", "w")) == NULL) ## First the assignment inside the inner brackets runs: account gets fopen's result. Then that value is compared with NULL. The inner brackets are essential, because == has higher priority than =.
+    printf("Cannot open file"); ## Runs only when fopen failed.
+else
+    fclose(account); ## Close only when the file actually opened. On the slide, fclose(account) comes after the if, so it also runs when account is NULL, and fclose(NULL) can crash the program.`},
+    {type:"pits", items:[
+      "Opening a file you want to keep with <code>\"w\"</code>: its contents are destroyed immediately.",
+      "Using the FILE pointer without checking for NULL first.",
+      "Calling <code>fclose()</code> on a pointer that is NULL.",
+      "Writing a Windows path with single backslashes, <code>\"D:\\data.txt\"</code>. In a C string, <code>\\d</code> is an escape sequence. Use <code>\"D:/data.txt\"</code> or <code>\"D:\\\\data.txt\"</code>."
+    ]},
+    {type:"quiz", qs:[
+      {q:"What does fopen() return if it can't open the file?", opts:["0 Bytes","NULL","EOF","-1"], a:1, why:"Always compare the result with NULL before using it."},
+      {q:"report.txt has 2 pages of notes. What happens with fopen(\"report.txt\", \"w\")?", opts:["The notes are kept and new text goes at the end","The notes are destroyed; the file starts empty","fopen returns NULL"], a:1, why:"\"w\" always starts with an empty file. Use \"a\" to add to the end."},
+      {q:"Which mode adds new data to the end without destroying what is there?", opts:["\"r\"","\"w\"","\"a\""], a:2, why:"\"a\" is append mode."},
+      {q:"Which mode needs the file to exist already?", opts:["\"r\"","\"w\"","\"a\""], a:0, why:"\"r\" (and \"r+\") return NULL if the file doesn't exist. \"w\" and \"a\" create it."},
+      {type:"text", q:"Write the C string for the file D:\\data\\log.txt using forward slashes (type it with the quotes).", ans:["\"D:/data/log.txt\"", "D:/data/log.txt"], why:"Forward slashes work in C on Windows and avoid backslash escape sequences. \"D:\\\\data\\\\log.txt\" also works."}
+    ]}
+  ]
+});
+
+/* ============ 3. CHARACTERS ============ */
+function countTrace(){
+  const text = "12\n7\n5\n", st = [];
+  const show = ch => ch === "\n" ? "'↵' (newline)" : "'" + ch + "'";
+  st.push({at:"o", mem:[PTR("fp", "file.txt", true), FILEROW("file.txt", text), POS(0, true)], say:"file.txt opened for reading. The file position starts at byte 0."});
+  st.push({at:"c", say:"fp isn't NULL, so continue."});
+  st.push({at:"z", mem:[PTR("fp", "file.txt"), FILEROW("file.txt", text), POS(0), V("count", 0, 1)]});
+  let count = 0;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    const base = () => [PTR("fp", "file.txt"), FILEROW("file.txt", text)];
+    st.push({at:"w", mem:base().concat([POS(i + 1, 1), V("c", show(ch), 1), V("count", count)]), say:"fgetc reads byte " + i + ": " + show(ch) + ". The position moves on to " + (i + 1) + ". It isn't EOF, so the loop body runs."});
+    st.push({at:"i", say: ch === "\n" ? "c is a newline, so a line has ended." : "Not a newline, so count stays " + count + "."});
+    if (ch === "\n"){
+      count++;
+      st.push({at:"k", mem:[PTR("fp", "file.txt"), FILEROW("file.txt", text), POS(i + 1), V("c", show(ch)), V("count", count, 1)]});
+    }
+  }
+  st.push({at:"w", mem:[PTR("fp", "file.txt"), FILEROW("file.txt", text), POS(text.length), V("c", "EOF (-1)", 1), V("count", count)], say:"No bytes left: fgetc returns EOF, so the loop stops."});
+  st.push({at:"p", o:"Lines: " + count + "\n"});
+  st.push({at:"f", say:"File closed."});
+  return st;
+}
+MODULES.push({
+  id:"chars", title:"Characters: fgetc, fputc and EOF",
+  lead:"Read or write a file one character at a time, and stop at the end-of-file marker.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>ch = fgetc(fp);</code> reads the next character from the file and moves the <b>file position</b> forward by one.",
+      "When nothing is left, fgetc returns <code>EOF</code> (a special value, usually -1).",
+      "Store fgetc's result in an <code>int</code>, not a <code>char</code>. EOF isn't a real character, so a <code>char</code> may never compare equal to EOF. The slides use <code>char</code>, which happens to work on our compiler, but <code>int</code> is the safe choice.",
+      "<code>fputc(ch, fp);</code> writes one character, e.g. <code>fputc('a', fp);</code>.",
+      "The standard loop to read a whole file: <code>while ((c = fgetc(fp)) != EOF) { ... }</code>"
+    ]},
+    {type:"code", title:"Reading one character (slide 13)",
+     hint:"Pick a situation and step through.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int ch; ## @d The slide uses char ch. int is safer for fgetc's result, because EOF isn't a character. For this example, either works.
+    FILE *thefile; ## @p Declare the FILE pointer. It doesn't point to a file yet.
+    if ((thefile = fopen("my_file.txt", "r")) == NULL) ## @o Open for reading, store the result in thefile, and compare it with NULL, all in one line.
+    {
+        printf("File fail to open\n"); ## @e
+    }
+    else
+    {
+        ch = fgetc(thefile); ## @g Read ONE character and move the file position forward by one.
+        printf("%c", ch); ## @pr Print that character on the screen.
+        fclose(thefile); ## @f Closing inside the else means only a file that opened gets closed. On the slide, fclose comes after the if-else, which would crash when thefile is NULL.
+    }
+    return 0;
+}`,
+     runs:[
+      {label:"my_file.txt contains Hello", trace:[
+        {at:"d", mem:[V("ch", "?", 1)]},
+        {at:"p", mem:[V("ch", "?"), PTR("thefile", "", true), FILEROW("my_file.txt", "Hello\n")]},
+        {at:"o", mem:[V("ch", "?"), PTR("thefile", "my_file.txt", true), FILEROW("my_file.txt", "Hello\n"), POS(0, true)], say:"The file opened, so thefile isn't NULL. Go to the else block."},
+        {at:"g", mem:[V("ch", "'H' (72)", 1), PTR("thefile", "my_file.txt"), FILEROW("my_file.txt", "Hello\n"), POS(1, true)], say:"fgetc read 'H' and moved the position to byte 1. Another fgetc would return 'e'."},
+        {at:"pr", o:"H"},
+        {at:"f"}]},
+      {label:"my_file.txt is missing", trace:[
+        {at:"d", mem:[V("ch", "?", 1)]},
+        {at:"p", mem:[V("ch", "?"), PTR("thefile", "", true), FILEROW("my_file.txt", null)]},
+        {at:"o", mem:[V("ch", "?"), PTR("thefile", "", true), FILEROW("my_file.txt", null)], say:"\"r\" needs an existing file. It's missing, so fopen returns NULL."},
+        {at:"e", o:"File fail to open\n", say:"The else block is skipped, so fgetc and fclose are never called with NULL."}]}
+     ]},
+    {type:"code", title:"Counting lines with fgetc",
+     hint:"Step through: every character is read in turn, and each newline adds 1 to count.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    FILE *fp = fopen("file.txt", "r"); ## @o Open file.txt for reading. The file position starts at byte 0.
+    if (fp == NULL) { ## @c Stop if the file couldn't be opened.
+        return 1;
+    }
+    int count = 0; ## @z The line counter starts at 0.
+    int c;
+    while ((c = fgetc(fp)) != EOF) { ## @w Read the next character into c, then check that it isn't EOF. Both happen in the loop condition.
+        if (c == '\n') { ## @i '\n' is the newline character at the end of each line.
+            count++; ## @k One more line counted.
+        }
+    }
+    printf("Lines: %d\n", count); ## @p
+    fclose(fp); ## @f Close the file.
+    return 0;
+}`,
+     trace:countTrace()},
+    {type:"code", title:"Writing characters with fputc",
+     code:String.raw`FILE *fp = fopen("grade.txt", "w");
+if (fp != NULL) {
+    char grade = 'A';
+    fputc(grade, fp); ## Write the character stored in a variable.
+    fputc('+', fp); ## Write a character constant.
+    fputc('\n', fp); ## A newline is a character too.
+    fclose(fp); ## grade.txt now contains A+ followed by a newline.
+}`},
+    {type:"quiz", qs:[
+      {q:"What does fgetc return when there are no more characters?", opts:["'\\0'","EOF","NULL","0"], a:1, why:"EOF signals the end of the file."},
+      {q:"Which type should store the result of fgetc?", opts:["char","int","float"], a:1, why:"EOF isn't a valid character, so an int is needed to hold every character and EOF reliably."},
+      {q:"A file contains Hi. After one fgetc(fp), what does the next fgetc(fp) return?", opts:["'H'","'i'","EOF"], a:1, why:"Each fgetc moves the file position forward by one."},
+      {type:"text", q:"file.txt contains three lines, each ending with a newline: a, b, c. What does the line-counting program print?", ans:["Lines: 3"], why:"Each of the 3 lines ends with '\\n', and each newline adds 1 to count."},
+      {q:"Which call writes the letter X to the file?", opts:["fputc(fp, 'X');","fputc('X', fp);","fgetc('X', fp);"], a:1, why:"fputc takes the character first, then the FILE pointer."}
+    ]}
+  ]
+});
+
+/* ============ 4. FORMATTED AND STRING I/O ============ */
+MODULES.push({
+  id:"formatted", title:"fprintf, fscanf and fgets",
+  lead:"The file versions of printf, scanf and gets: the same formats, plus a FILE pointer.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>fprintf(fp, format, values);</code> works like printf, but writes into the file: <code>fprintf(fp, \"%s %d\\n\", name, age);</code>",
+      "<code>fscanf(fp, format, &amp;variables);</code> works like scanf, but reads from the file. As with scanf, use <code>&amp;</code> for numbers, but not for strings (an array name is already an address).",
+      "<code>fgets(str, size, fp);</code> reads one line: at most <code>size − 1</code> characters, stopping after a newline. It keeps the <code>'\\n'</code> and adds <code>'\\0'</code>.",
+      "Every read moves the file position forward, so the next read continues where the last one stopped.",
+      "Watch the format string: <code>fprintf(fp, \"My name is\", name);</code> writes only \"My name is\". It needs <code>\"My name is %s\"</code> for the name to appear."
+    ]},
+    {type:"tool", tool:"posTool", title:"File position lab: watch each read move through the file"},
+    {type:"code", title:"Write two records, then read them back",
+     hint:"Step through and watch the 📄 row fill up, then the file position move as fscanf reads.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    FILE *fp = fopen("scores.txt", "w"); ## @o1 Open for writing. (A real program should check for NULL here; it's left out to keep the example short.)
+    fprintf(fp, "%s %d\n", "Aina", 78); ## @w1 Writes the text Aina 78 and a newline into the file.
+    fprintf(fp, "%s %d\n", "Ravi", 85); ## @w2 The second record goes after the first.
+    fclose(fp); ## @c1 Close the file so everything is saved.
+    char name[20];
+    int mark;
+    fp = fopen("scores.txt", "r"); ## @o2 The same FILE pointer can be reused to open the file again, this time for reading. The position starts at the beginning.
+    fscanf(fp, "%s %d", name, &mark); ## @r1 Reads a word into name and a number into mark. No & for name (an array), & for mark.
+    printf("%s scored %d\n", name, mark); ## @p1
+    fscanf(fp, "%s %d", name, &mark); ## @r2 Continues from where the last read stopped: the second line.
+    printf("%s scored %d\n", name, mark); ## @p2
+    fclose(fp); ## @c2 Close the file.
+    return 0;
+}`,
+     trace:(function(){
+       const A = "Aina 78\n", B = "Ravi 85\n";
+       return [
+        {at:"o1", mem:[PTR("fp", "scores.txt", true), FILEROW("scores.txt", "", true)], say:"\"w\" creates scores.txt, empty."},
+        {at:"w1", mem:[PTR("fp", "scores.txt"), FILEROW("scores.txt", A, true)]},
+        {at:"w2", mem:[PTR("fp", "scores.txt"), FILEROW("scores.txt", A + B, true)]},
+        {at:"c1", say:"Closed and saved. The file holds two lines."},
+        {at:"o2", mem:[PTR("fp", "scores.txt", true), FILEROW("scores.txt", A + B), POS(0, true), V("name", "?", 1), V("mark", "?", 1)]},
+        {at:"r1", mem:[PTR("fp", "scores.txt"), FILEROW("scores.txt", A + B), POS(7, true), V("name", "\"Aina\"", 1), V("mark", 78, 1)], say:"fscanf read the word Aina and the number 78. The position stopped just after 78 (byte 7), before the newline."},
+        {at:"p1", o:"Aina scored 78\n"},
+        {at:"r2", mem:[PTR("fp", "scores.txt"), FILEROW("scores.txt", A + B), POS(15, true), V("name", "\"Ravi\"", 1), V("mark", 85, 1)], say:"%s skips the leftover newline and spaces, then reads Ravi and 85."},
+        {at:"p2", o:"Ravi scored 85\n"},
+        {at:"c2"}];
+     })()},
+    {type:"code", title:"fgets reads a whole line",
+     code:String.raw`char content[50];
+fgets(content, 50, theFile); ## Reads characters into content until it has read 49, reached a newline, or reached the end of the file. The newline is kept in the string, then '\0' is added.
+printf("%s", content); ## Because content already ends with '\n', printf doesn't need its own \n here.`},
+    {type:"pits", items:[
+      "Forgetting the format placeholder: <code>fprintf(fp, \"My name is\", name);</code> prints no name. Write <code>\"My name is %s\"</code>.",
+      "Forgetting <code>&amp;</code> for numbers in fscanf: <code>fscanf(fp, \"%d\", mark);</code>",
+      "Expecting <code>%s</code> to read a whole name like \"Ali Ahmad\". It stops at the space. Use fgets (or <code>%[^,]</code>, module 7) for text with spaces.",
+      "Writing with printf instead of fprintf: the text goes to the screen, not the file."
+    ]},
+    {type:"quiz", qs:[
+      {q:"Which line writes the name into the file?", opts:["fprintf(fp, \"My name is\", name);","fprintf(fp, \"My name is %s\", name);","printf(fp, \"My name is %s\", name);"], a:1, why:"The format needs %s to insert the name, and fprintf (not printf) writes to a file."},
+      {q:"fgets(content, 50, fp); — at most how many characters are read into content?", opts:["50","49","51"], a:1, why:"It reads at most size − 1 characters, leaving room for '\\0'."},
+      {q:"char name[20]; int age; — which fscanf call is correct?", opts:["fscanf(fp, \"%s %d\", &name, age);","fscanf(fp, \"%s %d\", name, &age);","fscanf(\"%s %d\", fp, name, &age);"], a:1, why:"The FILE pointer comes first. An array name is already an address; the int needs &."},
+      {type:"text", q:"A file contains Ali 20 on the first line and Siti 22 on the second. After two calls of fscanf(fp, \"%s %d\", name, &age);, what is in name?", ans:["Siti"], why:"Each fscanf continues where the last stopped, so the second call reads the second line."},
+      {q:"A file contains the line Ali Ahmad. What does fscanf(fp, \"%s\", name); store?", opts:["Ali Ahmad","Ali","Ahmad"], a:1, why:"%s stops at the first space."}
+    ]}
+  ]
+});
+
+/* ============ 5. EXAMPLES 1 AND 2 ============ */
+MODULES.push({
+  id:"examples", title:"Writing to and reading from a file",
+  lead:"The two complete programs from slides 19 and 20, step by step.",
+  blocks:[
+    {type:"ideas", items:[
+      "Every file program follows the same pattern: <b>declare</b> a FILE pointer, <b>open</b> with fopen, <b>check</b> for NULL, <b>read or write</b>, <b>close</b> with fclose.",
+      "Example 1 writes what the user types into text.txt. Because it uses \"w\", running it again replaces the old text.",
+      "Example 2 reads text.txt back. If text.txt doesn't exist, fopen returns NULL and the program stops safely.",
+      "gets() (used on slide 19) was removed from the C standard because it can overflow the array. <code>fgets(string, 50, stdin);</code> is the safe replacement for keyboard input."
+    ]},
+    {type:"code", title:"Example 1: writing to a file",
+     hint:"Try both situations. In the second, text.txt already contains old notes; watch what \"w\" does to them.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    printf("Writing to file.\n"); ## @a
+    FILE *fp = fopen("text.txt", "w"); ## @o Declare the FILE pointer and open text.txt in one line. "w" creates the file, or destroys its old content if it already exists.
+    if (fp == NULL) ## @c Lines from here to the closing brace handle the case where fopen fails.
+    {
+        printf("Cannot open file."); ## @e
+        return 1; ## @r
+    }
+    char string[50]; ## @s
+    printf("Enter string to be written in file:\n"); ## @q
+    gets(string); ## @g Reads a whole line typed by the user, spaces included. (Safer: fgets(string, 50, stdin);)
+    fprintf(fp, "%s", string); ## @w Write the string into text.txt.
+    fclose(fp); ## @f Close the file so the text is saved.
+    return 0;
+}`,
+     runs:[
+      {label:"new file", trace:[
+        {at:"a", mem:[FILEROW("text.txt", null)], o:"Writing to file.\n"},
+        {at:"o", mem:[PTR("fp", "text.txt", true), FILEROW("text.txt", "", true)], say:"text.txt didn't exist, so \"w\" created it, empty."},
+        {at:"c", say:"fp isn't NULL. Skip the error block."},
+        {at:"s", mem:[PTR("fp", "text.txt"), FILEROW("text.txt", ""), V("string", "?", 1)]},
+        {at:"q", o:"Enter string to be written in file:\n"},
+        {at:"g", mem:[PTR("fp", "text.txt"), FILEROW("text.txt", ""), V("string", "\"This is a string in file.\"", 1)], o:"This is a string in file.\n", say:"The user typed This is a string in file. and pressed Enter."},
+        {at:"w", mem:[PTR("fp", "text.txt"), FILEROW("text.txt", "This is a string in file.", true), V("string", "\"This is a string in file.\"")]},
+        {at:"f", say:"Closed and saved."}]},
+      {label:"text.txt already has old notes", trace:[
+        {at:"a", mem:[FILEROW("text.txt", "Old notes from last week\n")], o:"Writing to file.\n"},
+        {at:"o", mem:[PTR("fp", "text.txt", true), FILEROW("text.txt", "", true)], say:"\"w\" emptied text.txt the moment it opened. The old notes are already gone, before anything is written."},
+        {at:"c"},
+        {at:"s", mem:[PTR("fp", "text.txt"), FILEROW("text.txt", ""), V("string", "?", 1)]},
+        {at:"q", o:"Enter string to be written in file:\n"},
+        {at:"g", mem:[PTR("fp", "text.txt"), FILEROW("text.txt", ""), V("string", "\"New text\"", 1)], o:"New text\n"},
+        {at:"w", mem:[PTR("fp", "text.txt"), FILEROW("text.txt", "New text", true), V("string", "\"New text\"")], say:"Only the new text is in the file. Opening with \"a\" would have kept the old notes and added New text after them."},
+        {at:"f"}]}
+     ]},
+    {type:"code", title:"Example 2: reading from a file",
+     hint:"Try all three situations. The second shows that fgets reads only one line.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    printf("Reading from file.\n"); ## @a
+    FILE *fp = fopen("text.txt", "r"); ## @o "r" needs text.txt to exist. If it doesn't, fopen returns NULL.
+    if (fp == NULL) ## @c
+    {
+        printf("Cannot open file."); ## @e
+        return 1; ## @r
+    }
+    char text[50]; ## @t A string to hold what is read from the file.
+    fgets(text, 50, fp); ## @g Read one line (at most 49 characters) from the file into text.
+    printf("Content in file:\n%s", text); ## @p
+    fclose(fp); ## @f
+    return 0;
+}`,
+     runs:[
+      {label:"one line in the file", trace:[
+        {at:"a", mem:[FILEROW("text.txt", "This is a string in file.")], o:"Reading from file.\n"},
+        {at:"o", mem:[PTR("fp", "text.txt", true), FILEROW("text.txt", "This is a string in file."), POS(0, true)]},
+        {at:"c"},
+        {at:"t", mem:[PTR("fp", "text.txt"), FILEROW("text.txt", "This is a string in file."), POS(0), V("text", "?", 1)]},
+        {at:"g", mem:[PTR("fp", "text.txt"), FILEROW("text.txt", "This is a string in file."), POS(25, true), V("text", "\"This is a string in file.\"", 1)], say:"fgets read to the end of the file (25 characters)."},
+        {at:"p", o:"Content in file:\nThis is a string in file."},
+        {at:"f"}]},
+      {label:"two lines in the file", trace:[
+        {at:"a", mem:[FILEROW("text.txt", "First line\nSecond line\n")], o:"Reading from file.\n"},
+        {at:"o", mem:[PTR("fp", "text.txt", true), FILEROW("text.txt", "First line\nSecond line\n"), POS(0, true)]},
+        {at:"c"},
+        {at:"t", mem:[PTR("fp", "text.txt"), FILEROW("text.txt", "First line\nSecond line\n"), POS(0), V("text", "?", 1)]},
+        {at:"g", mem:[PTR("fp", "text.txt"), FILEROW("text.txt", "First line\nSecond line\n"), POS(11, true), V("text", "\"First line↵\"", 1)], say:"fgets stops after the first newline, so only the first line is read. Reading every line needs a loop (module 6)."},
+        {at:"p", o:"Content in file:\nFirst line\n"},
+        {at:"f"}]},
+      {label:"text.txt is missing", trace:[
+        {at:"a", mem:[FILEROW("text.txt", null)], o:"Reading from file.\n"},
+        {at:"o", mem:[PTR("fp", "", true), FILEROW("text.txt", null)], say:"There's nothing to read, so fopen returns NULL."},
+        {at:"c", say:"fp == NULL is TRUE."},
+        {at:"e", o:"Cannot open file."},
+        {at:"r", say:"The program stops safely, without touching the NULL pointer."}]}
+     ]},
+    {type:"quiz", qs:[
+      {q:"Example 1 is run twice. First you type Hello, then you type Bye. What does text.txt contain?", opts:["HelloBye","Bye","Hello"], a:1, why:"\"w\" empties the file each time it opens, so only the last text remains."},
+      {q:"Which change keeps every run's text in text.txt?", opts:["Open with \"r\"","Open with \"a\"","Remove fclose"], a:1, why:"\"a\" (append) keeps the content and writes at the end."},
+      {q:"Example 2 runs on a computer where Example 1 has never run. What is printed after Reading from file.?", opts:["Content in file: (empty)","Cannot open file.","The program crashes"], a:1, why:"text.txt doesn't exist, so fopen with \"r\" returns NULL and the check catches it."},
+      {q:"text.txt has 3 lines. How many lines does Example 2 print?", opts:["1","3","0"], a:0, why:"One fgets reads one line."},
+      {q:"Why is the NULL check placed right after fopen?", opts:["fclose needs it","Every later file operation would crash on a NULL pointer","fopen needs two lines"], a:1, why:"Check first, then use the pointer."}
+    ]}
+  ]
+});
+
+/* ============ 6. REWIND AND MULTI-LINE FILES ============ */
+MODULES.push({
+  id:"rewind", title:"rewind() and reading a whole file",
+  lead:"Count the lines, go back to the start, then read every number into memory.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>rewind(fp);</code> moves the file position back to the <b>beginning</b> of the file, so you can read it again.",
+      "Slide 21 reads the file <b>twice</b>: the first pass counts the lines with fgetc, and the second pass reads the numbers with fscanf.",
+      "Counting first means the program can ask malloc for exactly the right amount of memory (Topic 4, dynamic memory).",
+      "Without rewind, the second pass would start at the end of the file and read nothing."
+    ]},
+    {type:"code", title:"Example 3: count, rewind, then read (slide 21)",
+     hint:"Step through with a 3-line file. Watch the file position jump back to 0 at rewind.",
+     code:String.raw`#include <stdio.h>
+#include <stdlib.h> ## malloc() and free() are declared here.
+
+int main(void)
+{
+    FILE *fp = fopen("file.txt", "r"); ## @o
+    if (fp == NULL) {
+        return 1;
+    }
+    int count = 0; ## @z
+    int c; ## @d The slide uses char c; int is the safe type for comparing with EOF.
+    //count no of lines
+    while ((c = fgetc(fp)) != EOF) { ## @w First pass: read every character until EOF.
+        if (c == '\n') {
+            count++; ## @k Each newline ends a line.
+        }
+    }
+    rewind(fp); //back to beginning of file ## @rw The first pass left the position at the end. rewind moves it back to byte 0 for the second pass.
+    int *p = malloc(count * sizeof(int)); ## @m Exactly enough memory for count ints.
+    if (p == NULL) {
+        return 1;
+    }
+    for (int i = 0; i < count; i++) { ## @l Second pass: one number per line.
+        fscanf(fp, "%d", (p + i)); ## @s p + i is already the address of element i, so no & is needed.
+        printf("%d\n", *(p + i)); ## @pr
+    }
+    fclose(fp); ## @f
+    free(p); ## @fr Give the memory back.
+    return 0;
+}`,
+     trace:(function(){
+       const text = "1085\n1124\n1241\n", vals = [1085, 1124, 1241], st = [];
+       const base = (pos, cp) => [PTR("fp", "file.txt"), FILEROW("file.txt", text), POS(pos, cp)];
+       st.push({at:"o", mem:[PTR("fp", "file.txt", true), FILEROW("file.txt", text), POS(0, true)]});
+       st.push({at:"z", mem:base(0).concat([V("count", 0, 1)])});
+       let pos = 0;
+       vals.forEach((v, i) => {
+         pos += String(v).length + 1;
+         st.push({at:"w", mem:base(pos, 1).concat([V("c", "'↵'", 1), V("count", i)]), say:"fgetc reads the characters of " + v + ", then the newline. Each read moves the position forward."});
+         st.push({at:"k", mem:base(pos).concat([V("c", "'↵'"), V("count", i + 1, 1)])});
+       });
+       st.push({at:"w", mem:base(pos).concat([V("c", "EOF", 1), V("count", 3)]), say:"End of file: the loop stops. count = 3 lines. The position is at the very end."});
+       st.push({at:"rw", mem:base(0, 1).concat([V("count", 3)]), say:"rewind: the position jumps back to byte 0, ready to read again."});
+       st.push({at:"m", mem:base(0).concat([V("count", 3), R("p", "heap block", "", "pc", "3 ints"), V("p[0..2]", "? ? ?", 1)]), say:"malloc(3 × 4 Bytes) reserved room for 3 ints."});
+       const got = ["?", "?", "?"];
+       let p2 = 0;
+       vals.forEach((v, i) => {
+         st.push({at:"l", say:"i = " + i + ", and " + i + " < 3 is TRUE."});
+         p2 += String(v).length + (i ? 1 : 0);
+         got[i] = String(v);
+         st.push({at:"s", mem:base(p2, 1).concat([V("count", 3), R("p", "heap block", "", "p", "3 ints"), V("p[0..2]", got.join(" "), 1)]), say:"fscanf reads " + v + " and stores it at p + " + i + "."});
+         st.push({at:"pr", o:v + "\n"});
+       });
+       st.push({at:"f", say:"File closed."});
+       st.push({at:"fr", say:"Memory released."});
+       return st;
+     })()},
+    {type:"quiz", qs:[
+      {q:"What does rewind(fp) do?", opts:["Deletes the file's content","Moves the file position back to the beginning","Closes the file"], a:1, why:"After rewind, the next read starts from byte 0 again."},
+      {q:"In Example 3, what happens if rewind(fp) is removed?", opts:["Nothing changes","The fscanf loop reads nothing: the position is already at the end","The line count doubles"], a:1, why:"The counting loop read to EOF, so the second pass has nothing left to read."},
+      {q:"Why does Example 3 count the lines before calling malloc?", opts:["To know exactly how many ints to allocate","fscanf needs the count","It isn't necessary"], a:0, why:"malloc(count * sizeof(int)) reserves just enough memory for the numbers in the file."},
+      {type:"text", q:"file.txt has 7 numbers, one per line, each line ending with a newline. What is count after the first loop?", ans:["7"], why:"One newline per line, so count = 7."},
+      {q:"Why is there no & in fscanf(fp, \"%d\", (p + i));?", opts:["p + i is already an address","fscanf never needs &","It's a mistake"], a:0, why:"p is a pointer, so p + i is the address of element i, which is exactly what fscanf needs."}
+    ]}
+  ]
+});
+
+/* ============ 7. CSV FILES ============ */
+MODULES.push({
+  id:"csv", title:"Reading a CSV file into structs",
+  lead:"Comma-separated values: one record per line, and fields separated by commas.",
+  blocks:[
+    {type:"ideas", items:[
+      "A <b>CSV</b> file stores a table as text. Each line is one record, and commas separate the fields: <code>Student name 1,EE01010101,54.5,78</code>.",
+      "<code>%[^,]</code> means \"read every character that is <b>not</b> a comma\". Unlike <code>%s</code>, it reads names with spaces.",
+      "The format <code>\"%[^,],%[^,],%f,%d\\n\"</code> reads name, comma, ID, comma, coursework mark, comma, final mark, then the newline, so the next fscanf starts on the next line.",
+      "Each line goes into one element of an array of structs: <code>record[i].name</code>, <code>record[i].SID</code>, and so on.",
+      "<code>feof(fp)</code> becomes true once a read hits the end of the file. <code>while (!feof(fp))</code> works when the file is exactly as expected, but a blank line at the end can cause one extra read, so always keep <code>i</code> within the array size."
+    ]},
+    {type:"tool", tool:"csvTool", title:"Try it: what does each format read from a CSV line?"},
+    {type:"code", title:"Example 4: reading record.txt (slide 22)",
+     hint:"Click each line. The output shown is from actually running this program.",
+     code:String.raw`#include <stdio.h>
+
+const int elements = 4; //number of lines in .csv file ## The number of records in the file.
+struct student ## One struct holds one line (one student).
+{
+    char name[20];
+    char SID[11]; ## Room for a 10-character ID plus '\0'.
+    float c_mark;
+    int f_mark;
+};
+
+int main(void)
+{
+    struct student record[elements]; ## An array of 4 structs: one for each line of the file.
+    FILE *fp = fopen("record.txt", "r");
+    if (fp == NULL) {
+        printf("Cannot open file.");
+        return 1;
+    }
+    int i = 0;
+    while (!feof(fp)) { ## Keep reading until the end of the file is reached.
+        fscanf(fp, "%[^,],%[^,],%f,%d\n", record[i].name, record[i].SID, &record[i].c_mark, &record[i].f_mark); ## %[^,] reads up to (not including) the comma, so names with spaces work. The commas in the format skip the commas in the file. \n at the end consumes the newline, so the next read starts on the next line. name and SID are arrays (no &); c_mark and f_mark need &.
+        i++; ## Move to the next struct for the next line.
+    }
+    printf("%-20s%-13s%-12s %-10s\n", "Name", "ID", "CM", "Final"); //print header ## %-20s prints a string left-aligned in a column 20 characters wide. The slide shows %-20%, a typo for %-20s.
+    for (i = 0; i < elements; i++) {
+        printf("%-20s%-13s%-12.1f%-10d\n", record[i].name, record[i].SID, record[i].c_mark, record[i].f_mark); ## The same column widths, so the values line up under the header. %-12.1f prints the mark with 1 decimal place.
+    }
+    fclose(fp);
+    return 0;
+}`,
+     output:"Name                ID           CM           Final\nStudent name 1      EE01010101   54.5        78\nStudent name 2      EP02020202   55.5        79\nStudent name 3      EE03030303   45.0        86\nStudent name 4      EP04040404   47.0        90"},
+    {type:"html", title:"record.txt used for this output", html:`<pre class="snip">Student name 1,EE01010101,54.5,78
+Student name 2,EP02020202,55.5,79
+Student name 3,EE03030303,45.0,86
+Student name 4,EP04040404,47.0,90</pre>`},
+    {type:"quiz", qs:[
+      {q:"What does %[^,] read?", opts:["Exactly one comma","Every character up to (not including) the next comma","Only letters"], a:1, why:"[^,] means any character except a comma."},
+      {q:"The line is Ali Ahmad,EE01,55.5,78. Using %s for the name, what is stored?", opts:["Ali Ahmad","Ali","Ali Ahmad,EE01"], a:1, why:"%s stops at the space. That's why the CSV format uses %[^,]."},
+      {q:"Why does the fscanf format end with \\n?", opts:["To print a new line","To consume the newline, so the next read starts on the next line","It isn't needed"], a:1, why:"Without it, the newline stays in the stream and would become the start of the next name."},
+      {q:"record is an array of struct student. Which expression is the final mark of the third student?", opts:["record.f_mark[2]","record[2].f_mark","record[3].f_mark"], a:1, why:"Index 2 is the third element, then the dot operator picks the member."},
+      {q:"printf(\"%-20s|\", \"Ali\"); prints…", opts:["Ali followed by 17 spaces and |","17 spaces, then Ali|","Ali|"], a:0, why:"The minus sign left-aligns the text in a field 20 characters wide."}
+    ]}
+  ]
+});
+
+/* ============ 8. COMMON MISTAKES ============ */
+MODULES.push({
+  id:"mistakes", title:"Common file-handling mistakes",
+  lead:"Find the bug: the classic mistakes that lose data or crash file programs.",
+  blocks:[
+    {type:"ideas", items:[
+      "<b>Check fopen</b> for NULL before every use, and <b>close</b> only files that opened.",
+      "<b>Choose the mode carefully:</b> \"w\" destroys existing content, while \"r\" never creates a file.",
+      "<b>Match the format</b> to the data, and use <code>&amp;</code> for numbers in fscanf.",
+      "<b>Store fgetc's result in an int</b>, and stop at EOF.",
+      "<b>Remember the file position:</b> after reading to the end, use rewind before reading again."
+    ]},
+    {type:"tool", tool:"bugTool", title:"Bug hunt: click the line with the mistake"},
+    {type:"quiz", qs:[
+      {q:"A program opens log.txt with \"w\" every time it adds an entry. What happens?", opts:["Entries pile up in the file","Only the latest entry is ever in the file","fopen fails"], a:1, why:"Use \"a\" to add entries to a log."},
+      {q:"A program reads settings.txt with \"r\", but the file was never created. Without a NULL check, what happens at the first fscanf?", opts:["It reads zeros","It's likely to crash","It creates the file"], a:1, why:"fopen returned NULL, and using a NULL FILE pointer is undefined behaviour, usually a crash."},
+      {q:"Which line correctly writes the average to the file?", opts:["fprintf(fp, average);","fprintf(fp, \"%.2f\\n\", average);","printf(fp, \"%.2f\\n\", average);"], a:1, why:"fprintf needs a format string, then the values."},
+      {q:"while ((c = fgetc(fp)) != EOF) — what type should c be?", opts:["char","int","FILE *"], a:1, why:"EOF is outside the range of char values, so int is the safe type."}
+    ]}
+  ]
+});
+
+const TOOLS = {};
+function cellsHTML(items){
+  return `<div class="cells">` + items.map(it => `<div class="c ${it.cls||""}"><div class="b">${esc(it.v)}</div><div class="i">${esc(it.i||"")}</div>${it.x ? `<div class="x">${esc(it.x)}</div>` : ""}</div>`).join("") + `</div>`;
+}
+function chipRow(labels, onPick, start){
+  const row = el("div", {class:"chips", role:"group"});
+  const bs = labels.map((l, i) => {
+    const b = el("button", {class:"chip", type:"button", "aria-pressed": String(i === start)}, esc(l));
+    b.onclick = () => { bs.forEach(x => x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); onPick(i); };
+    row.appendChild(b); return b;
+  });
+  return row;
+}
+function field(label, input){ const l = el("label", {class:"field"}, esc(label)); l.appendChild(input); return l; }
+const showCh = ch => ch === "\n" ? "↵" : ch === " " ? "␣" : ch === "\t" ? "⇥" : ch;
+const quoteCh = ch => ch === "\n" ? "'\\n'" : ch === " " ? "' '" : "'" + ch + "'";
+
+/* ---------- a file as a stream of bytes ---------- */
+TOOLS.streamTool = function(w){
+  const ta = el("textarea", {rows:"3", style:"width:100%;max-width:420px;font:15px var(--mono);padding:8px;border:1.5px solid var(--rule);border-radius:8px", "aria-label":"File contents"});
+  ta.value = "Hi C!\nBye";
+  const f = el("div", {class:"fields"}); f.appendChild(field("Type what the file contains (press Enter for a new line)", ta));
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Each character becomes one Byte, stored in order. ↵ is the newline character, and ␣ is a space."), f, out);
+  function draw(){
+    const s = ta.value.slice(0, 40);
+    const items = [...s].map((ch, i) => ({v: showCh(ch), i: "byte " + i, x: String(ch.charCodeAt(0)), cls: ch === "\n" ? "nul" : ""}));
+    items.push({v:"EOF", i:"end", cls:"over"});
+    const lines = s.length ? s.split("\n").length - (s.endsWith("\n") ? 1 : 0) : 0;
+    out.innerHTML = cellsHTML(items) + `<p class="readout">This file is <b>${s.length} Bytes</b> long. Small numbers under each Byte are its ASCII codes. It holds ${lines} line${lines === 1 ? "" : "s"}, and the newline characters are stored as Bytes too (code 10). Reading always goes left to right until the EOF marker.</p>`;
+  }
+  ta.oninput = draw; draw();
+};
+
+/* ---------- open-mode explorer ---------- */
+TOOLS.modeTool = function(w){
+  const OLD = "Old data\n";
+  let mode = 0, exists = true;
+  const modes = ["r", "w", "a", "r+", "w+", "a+"];
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Pick a mode and whether the file already exists. Then see what fopen does, and what the file contains after writing NEW."),
+    chipRow(modes.map(m => '"' + m + '"'), i => { mode = i; draw(); }, 0),
+    chipRow(["data.txt exists (contains Old data)", "data.txt doesn't exist"], i => { exists = i === 0; draw(); }, 0), out);
+  const vis = s => s === null ? "(no file)" : s === "" ? "(empty)" : s.replace(/\n/g, "↵");
+  function draw(){
+    const m = modes[mode];
+    const canRead = m === "r" || m.endsWith("+");
+    const canWrite = m !== "r";
+    const mustExist = m[0] === "r";
+    let opens = !(mustExist && !exists), after = null, written = null, note = "";
+    if (opens){
+      after = m[0] === "w" ? "" : (exists ? OLD : "");
+      if (canWrite){
+        if (m[0] === "a") written = after + "NEW";
+        else if (m === "r+") written = "NEW" + after.slice(3);
+        else written = after + "NEW";
+      }
+    }
+    if (!opens) note = `<span class="warn">fopen returns NULL:</span> "${m}" needs the file to exist already. Your NULL check must catch this.`;
+    else if (m[0] === "w" && exists) note = `<span class="warn">The old content was destroyed the moment the file opened,</span> before anything was written.`;
+    else if (m === "r") note = `The file is read-only in this mode: fprintf or fputc would fail.`;
+    else if (m === "r+") note = `"r+" starts at the beginning, so writing <b>overwrites</b> the first characters (Old became NEW). Nothing is inserted.`;
+    else if (m[0] === "a") note = `"${m}" always writes at the end, so the old content is kept${exists ? "" : " (here the file was created empty)"}.`;
+    else note = `"${m}" created a new, empty file.`;
+    const row = (k, v) => `<tr><td>${k}</td><td>${v}</td></tr>`;
+    out.innerHTML = `<div class="scroll"><table class="ref">
+      ${row("fopen(\"data.txt\", \"" + m + "\") returns", opens ? `<span class="okc">a FILE pointer</span>` : `<span class="warn">NULL</span>`)}
+      ${row("📄 Content right after opening", opens ? "<code>" + esc(vis(after)) + "</code>" : "–")}
+      ${row("Can read / can write", opens ? (canRead ? "✓ read" : "✗ read") + " &nbsp; " + (canWrite ? "✓ write" : "✗ write") : "–")}
+      ${row("📄 Content after fprintf(fp, \"NEW\")", opens ? (canWrite ? "<code>" + esc(vis(written)) + "</code>" : "unchanged (writing isn't allowed)") : "–")}
+    </table></div><p class="readout">${note}</p>`;
+  }
+  draw();
+};
+
+/* ---------- file position lab ---------- */
+TOOLS.posTool = function(w){
+  const FILES = [["numbers.txt", "12\n7\n-5\n"], ["scores.txt", "Aina 78\nRavi 85\n"], ["hello.txt", "Hi C!\nBye\n"]];
+  let file = 0, pos = 0, log = [];
+  const ops = ["fgetc(fp)", "fscanf(fp, \"%d\", &x)", "fscanf(fp, \"%s\", word)", "fgets(line, 10, fp)", "rewind(fp)"];
+  const view = el("div", {"aria-live":"polite"});
+  const opsRow = el("div", {class:"chips"});
+  ops.forEach((o, k) => { const b = el("button", {class:"chip", type:"button"}, esc(o)); b.onclick = () => { run(k); draw(); }; opsRow.appendChild(b); });
+  w.append(el("p", {class:"hint"}, "Choose a file, then call the functions in any order. ▲ marks the file position: where the next read starts."),
+    chipRow(FILES.map(f => f[0]), i => { file = i; pos = 0; log = []; draw(); }, 0), opsRow, view);
+  const isSpace = ch => ch === " " || ch === "\n" || ch === "\t";
+  function run(k){
+    const t = FILES[file][1];
+    if (k === 0){
+      if (pos >= t.length){ log.unshift({call:ops[0], ret:"EOF (-1)", note:"Nothing left to read."}); return; }
+      const ch = t[pos++]; log.unshift({call:ops[0], ret:quoteCh(ch) + " (" + ch.charCodeAt(0) + ")", note:"Read one character."});
+    } else if (k === 1 || k === 2){
+      let p = pos; while (p < t.length && isSpace(t[p])) p++;
+      if (p >= t.length){ pos = p; log.unshift({call:ops[k], ret:"EOF", note:"Only whitespace was left, so nothing was read."}); return; }
+      if (k === 1){
+        let q = p; if (t[q] === "-" || t[q] === "+") q++;
+        const ds = q; while (q < t.length && t[q] >= "0" && t[q] <= "9") q++;
+        if (q === ds){ pos = p; log.unshift({call:ops[1], ret:"0", note:"The next text, " + quoteCh(t[p]) + ", isn't a number. Nothing was read and the position didn't move past it."}); return; }
+        log.unshift({call:ops[1], ret:"1", note:"Skipped whitespace, then read x = " + t.slice(p, q) + "."}); pos = q;
+      } else {
+        let q = p; while (q < t.length && !isSpace(t[q])) q++;
+        log.unshift({call:ops[2], ret:"1", note:"Skipped whitespace, then read word = \"" + t.slice(p, q) + "\" (it stops at a space or newline)."}); pos = q;
+      }
+    } else if (k === 3){
+      if (pos >= t.length){ log.unshift({call:ops[3], ret:"NULL", note:"End of file: nothing read."}); return; }
+      let q = pos, n = 0; while (q < t.length && n < 9){ n++; if (t[q++] === "\n") break; }
+      log.unshift({call:ops[3], ret:"line", note:"line = \"" + t.slice(pos, q).replace(/\n/g, "\\n") + "\" (up to 9 characters, stopping after a newline)."}); pos = q;
+    } else { pos = 0; log.unshift({call:ops[4], ret:"–", note:"Back to the beginning."}); }
+  }
+  function draw(){
+    const t = FILES[file][1];
+    const items = [...t].map((ch, i) => ({v: showCh(ch), i: i === pos ? "▲ pos" : String(i), cls: (i < pos ? "dim" : "") + (i === pos ? " ptr hot" : "") + (ch === "\n" ? " nul" : "")}));
+    items.push({v:"EOF", i: pos >= t.length ? "▲ pos" : "", cls: "over" + (pos >= t.length ? " ptr" : "")});
+    const last = log[0];
+    view.innerHTML = `<p style="margin:6px 0 0"><b>📄 ${FILES[file][0]}</b> &nbsp;<span class="hint">opened with fopen(\"${FILES[file][0]}\", \"r\")</span></p>` + cellsHTML(items)
+      + (last ? `<p class="readout"><code>${esc(last.call)}</code> returned <b>${esc(last.ret)}</b>. ${esc(last.note)}</p>` : `<p class="readout">The position starts at byte 0.</p>`)
+      + (log.length > 1 ? `<p class="hint">Earlier calls: ${log.slice(1, 6).map(l => "<code>" + esc(l.call) + "</code> → " + esc(l.ret)).join(" · ")}</p>` : "");
+  }
+  draw();
+};
+
+/* ---------- CSV format lab ---------- */
+TOOLS.csvTool = function(w){
+  const inp = el("input", {type:"text", value:"Student name 1,EE01010101,54.5,78", style:"width:100%;max-width:520px;font:15px var(--mono)"});
+  const f = el("div", {class:"fields"}); f.appendChild(field("One line of the CSV file", inp));
+  const FORMATS = ["%[^,],%[^,],%f,%d", "%s,%s,%f,%d", "%[^,],%s"];
+  const VARS = [["name", "SID", "c_mark", "f_mark"], ["name", "SID", "c_mark", "f_mark"], ["name", "rest"]];
+  let k = 0;
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Choose a format and see what fscanf puts into each variable. Try a name with spaces."), f,
+    chipRow(FORMATS.map(x => '"' + x + '"'), i => { k = i; draw(); }, 0), out);
+  function scan(fmt, s){
+    const res = []; let p = 0, i = 0;
+    while (i < fmt.length){
+      if (fmt[i] === "%"){
+        let spec = "";
+        if (fmt.startsWith("%[^,]", i)){ spec = "[^,]"; i += 5; }
+        else { spec = fmt[i + 1]; i += 2; }
+        if (spec !== "[^,]") while (p < s.length && /\s/.test(s[p])) p++;
+        if (p >= s.length){ res.push({fail:"end of the line reached"}); break; }
+        let q = p;
+        if (spec === "[^,]") while (q < s.length && s[q] !== ",") q++;
+        else if (spec === "s") while (q < s.length && !/\s/.test(s[q])) q++;
+        else if (spec === "d"){ if (s[q] === "-" || s[q] === "+") q++; while (q < s.length && /[0-9]/.test(s[q])) q++; }
+        else if (spec === "f"){ if (s[q] === "-" || s[q] === "+") q++; while (q < s.length && /[0-9.]/.test(s[q])) q++; }
+        if (q === p || (spec === "d" || spec === "f") && !/[0-9]/.test(s.slice(p, q))){ res.push({fail:"\"" + s.slice(p, p + 6) + "…\" doesn't match %" + spec}); break; }
+        res.push({spec, val: s.slice(p, q)}); p = q;
+      } else {
+        if (s[p] !== fmt[i]){ res.push({fail:"expected '" + fmt[i] + "' but found " + (p < s.length ? "'" + s[p] + "'" : "the end of the line") + ", so fscanf stops"}); break; }
+        p++; i++;
+      }
+    }
+    return res;
+  }
+  function draw(){
+    const res = scan(FORMATS[k], inp.value);
+    const ok = res.filter(r => !r.fail);
+    const fail = res.find(r => r.fail);
+    let rows = VARS[k].map((v, i) => {
+      const r = ok[i];
+      return `<tr><td><code>${v}</code></td><td>${r ? "<b>" + esc(r.spec === "d" ? String(parseInt(r.val, 10)) : r.spec === "f" ? parseFloat(r.val).toFixed(1) : "\"" + r.val + "\"") + "</b>" : '<span class="warn">not filled</span>'}</td></tr>`;
+    }).join("");
+    out.innerHTML = `<p><code>fscanf(fp, "${esc(FORMATS[k])}", ...)</code></p><div class="scroll"><table class="ref"><tr><th>Variable</th><th>Gets</th></tr>${rows}</table></div>
+      <p class="readout">fscanf returns <b>${ok.length}</b> (the number of values it filled).${fail ? ` <span class="warn">It stopped: ${esc(fail.fail)}.</span>` : ` <span class="okc">Every field was read.</span>`}${k === 1 ? " %s stops at the first space or newline. It doesn't stop at a comma, which is why CSV files need %[^,]." : ""}</p>`;
+  }
+  inp.oninput = draw; draw();
+};
+
+/* ---------- bug hunt ---------- */
+TOOLS.bugTool = function(w){
+  const B = [
+    {c:["FILE *fp = fopen(\"data.txt\", \"r\");", "fscanf(fp, \"%d\", &n);", "printf(\"%d\\n\", n);", "fclose(fp);"], bad:[0, 1],
+     why:"There's no NULL check after fopen. If data.txt is missing, fscanf uses a NULL pointer and the program crashes. Add if (fp == NULL) { ... return 1; } straight after fopen."},
+    {c:["/* add today's reading to the log */", "FILE *fp = fopen(\"log.txt\", \"w\");", "if (fp == NULL) return 1;", "fprintf(fp, \"%d\\n\", reading);", "fclose(fp);"], bad:[1],
+     why:"\"w\" destroys the log each time, so only the latest reading survives. Adding to a file needs \"a\"."},
+    {c:["FILE *fp = fopen(\"out.txt\", \"w\");", "if (fp == NULL) return 1;", "char name[20] = \"Ahmad\";", "fprintf(fp, \"My name is\", name);", "fclose(fp);"], bad:[3],
+     why:"There's no %s in the format, so the name is never written. Use fprintf(fp, \"My name is %s\", name);"},
+    {c:["FILE *fp = fopen(\"marks.txt\", \"r\");", "if (fp == NULL) return 1;", "int mark;", "fscanf(fp, \"%d\", mark);", "fclose(fp);"], bad:[3],
+     why:"mark is an int, so fscanf needs its address: &mark."},
+    {c:["FILE *fp;", "if ((fp = fopen(\"a.txt\", \"r\")) == NULL)", "    printf(\"Cannot open\\n\");", "fclose(fp);"], bad:[3],
+     why:"fclose runs even when fopen failed, and fclose(NULL) can crash. Close the file only in the branch where it opened."},
+    {c:["FILE *fp = fopen(\"new_report.txt\", \"r\");", "if (fp == NULL) return 1;", "fprintf(fp, \"Report\\n\");", "fclose(fp);"], bad:[0],
+     why:"\"r\" can't create a file, and it can't write either. To create the report, open it with \"w\"."},
+    {c:["/* count lines, then read the numbers */", "while ((c = fgetc(fp)) != EOF)", "    if (c == '\\n') count++;", "for (i = 0; i < count; i++)", "    fscanf(fp, \"%d\", &num[i]);"], bad:[3],
+     why:"The counting loop leaves the position at the end of the file, so every fscanf finds nothing. Put rewind(fp); before the for loop."},
+    {c:["FILE *fp = fopen(\"D:\\data\\scores.txt\", \"r\");", "if (fp == NULL) return 1;"], bad:[0],
+     why:"In a C string, a single backslash starts an escape sequence (\\d, \\s), so the path is wrong. Use \"D:/data/scores.txt\" or \"D:\\\\data\\\\scores.txt\"."}
+  ];
+  let k = 0, score = 0, tried = false, solved = false;
+  const box = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Each snippet has one mistake. Click the line where it is."), box);
+  function draw(msg){
+    if (k >= B.length){
+      box.innerHTML = `<p class="readout"><span class="big">${score} / ${B.length}</span> found on the first click.</p>`;
+      const b = el("button", {class:"btn primary", type:"button"}, "Hunt again"); b.onclick = () => { k = 0; score = 0; tried = false; solved = false; draw(); }; box.appendChild(b); return;
+    }
+    const s = B[k];
+    box.innerHTML = `<p class="hint" style="margin:0 0 6px">Bug ${k + 1} of ${B.length}</p>`;
+    const cb = el("div", {class:"codebox", style:"max-width:620px"}), ol = el("ol");
+    s.c.forEach((line, i) => {
+      const li = el("li"), b = el("button", {class:"ln", type:"button"}, hl(line));
+      b.onclick = () => pick(i);
+      if (solved && s.bad.includes(i)) b.classList.add("on");
+      li.appendChild(b); ol.appendChild(li);
+    });
+    cb.appendChild(ol); box.appendChild(cb);
+    if (msg) box.appendChild(el("div", null, msg));
+    if (solved){
+      const nb = el("button", {class:"btn primary", type:"button", style:"margin-top:10px"}, k === B.length - 1 ? "See score" : "Next bug");
+      nb.onclick = () => { k++; tried = false; solved = false; draw(); };
+      box.appendChild(nb); nb.focus();
+    }
+  }
+  function pick(i){
+    if (solved) return;
+    const s = B[k];
+    if (s.bad.includes(i)){ if (!tried) score++; solved = true; draw(`<div class="fb ok"><b>Found it.</b>${esc(s.why)}</div>`); }
+    else { tried = true; draw(`<div class="fb no"><b>This line is fine.</b>Look for the line that would lose data, crash, or do something other than intended.</div>`); }
+  }
+  draw();
+};
+
+/* ---------- progress tracking: SCORM 1.2 (Moodle) with a local fallback ---------- */
+const TRACK = (function(){
+  let api = null;
+  function findAPI(win){
+    let n = 0;
+    try {
+      while (win && !win.API && win.parent && win.parent !== win && n < 10){ win = win.parent; n++; }
+      return win && win.API ? win.API : null;
+    } catch(e){ return null; }
+  }
+  api = findAPI(window);
+  if (!api){ try { if (window.opener) api = findAPI(window.opener); } catch(e){ api = null; } }
+
+  const t0 = Date.now();
+  let name = "", location = "", finished = false;
+  const Q = [];            // flat list of questions: {key, m, i, q, n}
+  const rec = {};          // key -> {t: tries, w: wrong, c: completed, f: first-try correct, v: revealed}
+  let ch = 0, chn = 0, chTotal = 10; // best challenge score, challenge attempts
+  const LS = CONFIG.store + "-rec";
+
+  const get = k => { try { return api ? String(api.LMSGetValue(k)) : ""; } catch(e){ return ""; } };
+  const set = (k, v) => { try { if (api) api.LMSSetValue(k, String(v)); } catch(e){} };
+  const commit = () => { try { if (api) api.LMSCommit(""); } catch(e){} };
+  const clip = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n || 250);
+  const hms = ms => { const s = Math.floor(ms/1000); const p = x => String(x).padStart(2,"0"); return String(Math.floor(s/3600)).padStart(4,"0") + ":" + p(Math.floor(s/60)%60) + ":" + p(s%60); };
+  const clock = () => { const d = new Date(), p = x => String(x).padStart(2,"0"); return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); };
+  const qid = it => CONFIG.code + "-" + it.m.id + "-Q" + (it.i + 1);
+  const answerText = q => q.type === "text" ? q.ans[0] : (typeof q.opts[q.a] === "string" ? q.opts[q.a] : q.opts[q.a].t);
+
+  /* compact save format: "n:t:w:c:f:v;..." | ch | chn */
+  function pack(){
+    const parts = Q.filter(it => rec[it.key]).map(it => { const r = rec[it.key]; return [it.n, r.t, r.w, r.c, r.f, r.v || 0].join(":"); });
+    return "v1|" + parts.join(";") + "|" + ch + "|" + chn;
+  }
+  function unpack(s){
+    if (!s || s.indexOf("v1|") !== 0) return;
+    const [, qs, a, b] = s.split("|");
+    (qs || "").split(";").filter(Boolean).forEach(p => {
+      const [n, t, w, c, f, v] = p.split(":").map(Number);
+      if (Q[n]) rec[Q[n].key] = {t, w, c, f, v};
+    });
+    ch = +a || 0; chn = +b || 0;
+  }
+
+  function modScore(m){
+    const items = Q.filter(it => it.m === m);
+    return items.length ? Math.round(100 * items.filter(it => rec[it.key] && rec[it.key].f).length / items.length) : 0;
+  }
+  function stats(){
+    let done = 0, first = 0, tries = 0, wrong = 0, attempted = 0;
+    Q.forEach(it => { const r = rec[it.key]; if (!r) return; attempted++; tries += r.t; wrong += r.w; if (r.c) done++; if (r.f) first++; });
+    return {total:Q.length, attempted, done, first, tries, wrong, mark: Q.length ? Math.round(100 * first / Q.length) : 0, ch, chn, chTotal};
+  }
+
+  function pushQuestion(it){
+    const r = rec[it.key]; if (!r || !api) return;
+    const base = "cmi.interactions." + it.n + ".";
+    set(base + "id", qid(it));
+    set(base + "student_response", clip((r.last || (r.c ? "correct" : "-")) + " | tries " + r.t + " | wrong " + r.w + (r.v ? " | answer revealed" : "")));
+    set(base + "result", r.c ? "correct" : "wrong");
+    set(base + "time", clock());
+  }
+  function pushObjectives(){
+    if (!api) return;
+    MODULES.forEach((m, k) => {
+      const items = Q.filter(it => it.m === m), any = items.some(it => rec[it.key]);
+      const all = items.length && items.every(it => rec[it.key] && rec[it.key].c);
+      set("cmi.objectives." + k + ".score.raw", modScore(m));
+      set("cmi.objectives." + k + ".status", all ? "completed" : any ? "incomplete" : "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".score.raw", Math.round(100 * ch / chTotal));
+    set("cmi.objectives." + k + ".status", chn ? "completed" : "not attempted");
+  }
+  function save(){
+    const s = stats();
+    if (api){
+      set("cmi.core.score.min", 0); set("cmi.core.score.max", 100);
+      set("cmi.core.score.raw", s.mark);
+      set("cmi.core.lesson_status", s.done === s.total ? "completed" : "incomplete");
+      set("cmi.core.lesson_location", location);
+      set("cmi.suspend_data", pack());
+      pushObjectives();
+      commit();
+    } else {
+      try { localStorage.setItem(LS, pack()); } catch(e){}
+    }
+  }
+  /* SCORM 1.2 in Moodle creates list entries in order, so set every question and topic up once, in sequence */
+  function initLists(){
+    Q.forEach(it => {
+      const base = "cmi.interactions." + it.n + ".";
+      set(base + "id", qid(it));
+      set(base + "type", "fill-in");
+      set(base + "weighting", 1);
+      set(base + "correct_responses.0.pattern", clip(answerText(it.q)));
+    });
+    MODULES.forEach((m, k) => {
+      set("cmi.objectives." + k + ".id", CONFIG.code + "-" + m.id);
+      set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+      set("cmi.objectives." + k + ".status", "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".id", CONFIG.code + "-final-challenge");
+    set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+    set("cmi.objectives." + k + ".status", "not attempted");
+  }
+
+  function init(){
+    MODULES.forEach(m => { const b = m.blocks.find(b => b.type === "quiz"); (b ? b.qs : []).forEach((q, i) => Q.push({key: m.id + ":" + i, m, i, q, n: Q.length})); });
+    if (api){
+      try { api.LMSInitialize(""); } catch(e){}
+      name = get("cmi.core.student_name");
+      location = get("cmi.core.lesson_location");
+      unpack(get("cmi.suspend_data"));
+      const st = get("cmi.core.lesson_status");
+      const icount = parseInt(get("cmi.interactions._count"), 10) || 0;
+      if (icount < Q.length) initLists();
+      if (!st || st === "not attempted") set("cmi.core.lesson_status", "incomplete");
+      set("cmi.core.exit", "suspend");
+      commit();
+    } else {
+      try { unpack(localStorage.getItem(LS)); } catch(e){}
+    }
+  }
+  function finish(){
+    if (finished || !api) return;
+    finished = true;
+    set("cmi.core.session_time", hms(Date.now() - t0));
+    set("cmi.core.exit", "suspend");
+    save();
+    try { api.LMSFinish(""); } catch(e){}
+  }
+  window.addEventListener("pagehide", finish);
+  window.addEventListener("beforeunload", finish);
+
+  return {
+    init, stats, modScore,
+    get connected(){ return !!api; },
+    get name(){ return name; },
+    get location(){ return location; },
+    questions: () => Q,
+    rec: key => rec[key],
+    done: key => !!(rec[key] && rec[key].c),
+    record(key, ok, resp, revealed){
+      const it = Q.find(x => x.key === key); if (!it) return;
+      const r = rec[key] || (rec[key] = {t:0, w:0, c:0, f:0, v:0});
+      if (r.c) return;                       // already completed: further answers are practice
+      r.t++;
+      if (revealed){ r.w++; r.v = 1; }
+      else if (ok){ r.c = 1; if (r.t === 1) r.f = 1; }
+      else r.w++;
+      r.last = resp;
+      pushQuestion(it); save();
+    },
+    challenge(score, of){
+      chTotal = of || 10; chn++; if (score > ch) ch = score; save();
+    },
+    loc(id){ location = id; if (api){ set("cmi.core.lesson_location", id); commit(); } },
+    reset(){ if (api) return; Object.keys(rec).forEach(k => delete rec[k]); ch = 0; chn = 0; save(); }
+  };
+})();
+
+
+/* ---------- utilities ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function el(tag, attrs, html){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === "class") e.className = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ---------- progress (see track.js) ---------- */
+function modQuiz(m){ const b = m.blocks.find(b => b.type === "quiz"); return b ? b.qs : []; }
+function modDone(m){ return modQuiz(m).filter((q,i) => TRACK.done(m.id + ":" + i)).length; }
+
+/* ---------- C syntax highlighting ---------- */
+const KW = new Set("int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default".split(" "));
+const TOK = /(\/\/.*$|\/\*.*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^\s*#\s*\w+(?:\s*<[^>]*>)?|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g;
+function hl(line){
+  let out = "", last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(line))){
+    out += esc(line.slice(last, m.index));
+    const t = m[0]; let c = "";
+    if (t.startsWith("//") || t.startsWith("/*")) c = "c";
+    else if (t[0] === '"' || t[0] === "'") c = "s";
+    else if (/^\s*#/.test(t)) c = "p";
+    else if (KW.has(t)) c = "k";
+    else if (/^\d/.test(t)) c = "n";
+    else if (/^\s*\(/.test(line.slice(m.index + t.length))) c = "f";
+    out += c ? `<span class="tk-${c}">${esc(t)}</span>` : esc(t);
+    last = m.index + t.length;
+    if (t.length === 0) TOK.lastIndex++;
+  }
+  return out + esc(line.slice(last));
+}
+function defaultNote(code){
+  const t = code.trim();
+  if (/^[{}];?\s*(\/\/.*)?$/.test(t)) return "A curly brace marks where a block of statements starts or ends.";
+  if (/^#include\s*<stdio\.h>/.test(t)) return "Includes the standard input/output library, so printf() and scanf() can be used.";
+  if (/^#include\s*<string\.h>/.test(t)) return "Includes the string library (strcpy, strcmp, strlen, ...).";
+  if (/^int main\s*\(/.test(t)) return "main() is where every C program starts running.";
+  if (/^return 0;/.test(t)) return "Ends main() and reports that the program finished normally.";
+  if (/^else$/.test(t)) return "Runs the next statement when the if condition is false.";
+  if (/^printf\(/.test(t)) return "Prints to the screen. Each % placeholder is replaced by the matching value after the comma.";
+  return "Nothing tricky on this line. The lines with a marker on the left have the key explanations.";
+}
+
+/* ---------- code walkthrough component ---------- */
+function codeWalk(ex){
+  const lines = ex.code.split("\n").map(raw => {
+    const i = raw.indexOf(" ## ");
+    let code = i >= 0 ? raw.slice(0, i).replace(/\s+$/, "") : raw;
+    let note = i >= 0 ? raw.slice(i + 4).trim() : "";
+    let id = null;
+    const mm = note.match(/^@(\w+)\s*/);
+    if (mm){ id = mm[1]; note = note.slice(mm[0].length); }
+    return {code, note, id, explicit: !!note};
+  });
+  const wrap = el("div", {class:"block"});
+  wrap.classList.add("walkblock");
+  const titleRow = el("div", {class:"walkhead"});
+  titleRow.appendChild(el("h3", null, esc(ex.title)));
+  const bigBtn = el("button", {class:"btn small enlarge", type:"button", "aria-pressed":"false", title:"Show this code example full size"}, "⤢ Enlarge");
+  bigBtn.onclick = () => toggleBig(wrap, bigBtn);
+  titleRow.appendChild(bigBtn);
+  wrap.appendChild(titleRow);
+  if (ex.hint) wrap.appendChild(el("p", {class:"hint"}, ex.hint));
+  const walk = el("div", {class:"walk"});
+  const box = el("div", {class:"codebox"});
+  const ol = el("ol");
+  const btns = [];
+  lines.forEach((ln, idx) => {
+    const li = el("li");
+    const blank = !ln.code.trim();
+    const b = el(blank ? "span" : "button", {class:"ln" + (blank ? " blank" : "") + (ln.explicit ? " noted" : "")}, hl(ln.code) || " ");
+    if (!blank){
+      b.setAttribute("type","button");
+      b.setAttribute("aria-label", "Line " + (idx+1) + ": " + ln.code.trim());
+      b.addEventListener("click", () => showLine(idx));
+    }
+    btns.push(b); li.appendChild(b); ol.appendChild(li);
+  });
+  box.appendChild(ol); walk.appendChild(box);
+
+  const side = el("div", {class:"side"});
+  const exp = el("div", {class:"explain", "aria-live":"polite"}, `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`);
+  side.appendChild(exp);
+  walk.appendChild(side);
+  wrap.appendChild(walk);
+
+  function setOn(idx){ btns.forEach((b,i) => b.classList && b.classList.toggle("on", i === idx)); }
+  function noteOf(idx){ return lines[idx].note || defaultNote(lines[idx].code); }
+  function showLine(idx){
+    setOn(idx);
+    exp.innerHTML = `<div class="lbl">Line ${idx+1}</div><div class="txt">${noteOf(idx)}</div>`;
+  }
+
+  if (ex.trace || ex.runs){
+    const runs = ex.runs || [{label:"", trace:ex.trace}];
+    let steps = runs[0].trace;
+    let cur = -1;
+    if (ex.runs){
+      const pickRow = el("div", {class:"runpick"}, `<span class="stepc">Input:</span>`);
+      pickRow.appendChild(chipRow(runs.map(r => r.label), i => { steps = runs[i].trace; cur = -1; setOn(-1); markRan(-1); render(); }, 0));
+      side.appendChild(pickRow);
+    }
+    const ctrl = el("div", {class:"ctrl"});
+    const bStart = el("button", {class:"btn primary", type:"button"}, "Run step by step");
+    const bPrev = el("button", {class:"btn small", type:"button", "aria-label":"Previous step"}, "Back");
+    const bNext = el("button", {class:"btn small", type:"button", "aria-label":"Next step"}, "Next");
+    const bReset = el("button", {class:"btn small", type:"button"}, "Reset");
+    const cnt = el("span", {class:"stepc"});
+    ctrl.append(bStart, bPrev, bNext, bReset, cnt);
+    const memWrap = el("div");
+    const con = el("pre", {class:"console", "aria-live":"polite"});
+    side.append(ctrl, memWrap, con,
+      el("div", {class:"legend"}, CONFIG.legend));
+    const lineById = id => lines.findIndex(l => l.id === id);
+    function markRan(upto){
+      const set = new Set();
+      for (let i = 0; i <= upto; i++) set.add(lineById(steps[i].at));
+      btns.forEach((b, i) => b.classList && b.classList.toggle("ran", set.has(i)));
+    }
+    function render(){
+      const running = cur >= 0;
+      bStart.hidden = running; bPrev.hidden = bNext.hidden = bReset.hidden = !running;
+      bPrev.disabled = cur <= 0; bNext.disabled = cur >= steps.length - 1;
+      cnt.textContent = running ? `Step ${cur+1} of ${steps.length}` : "";
+      if (!running){
+        memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><td style="font-family:var(--sans);color:var(--muted)">Press Run step by step to start.</td></tr></table>`;
+        con.innerHTML = `<span class="lbl">Output</span>`;
+        return;
+      }
+      let mem = [], out = "";
+      for (let i = 0; i <= cur; i++){
+        if (steps[i].mem) mem = steps[i].mem;
+        else mem = mem.map(r => Object.assign({}, r, {f:(r.f||"").replace("c","")}));
+        if (steps[i].o) out += steps[i].o;
+      }
+      const s = steps[cur];
+      const li = lineById(s.at);
+      setOn(li); markRan(cur);
+      exp.innerHTML = `<div class="lbl">Step ${cur+1}: line ${li+1}</div><div class="txt">${s.say ? "<p style='margin:0 0 6px'><b>" + s.say + "</b></p>" : ""}${lines[li].note || (s.say ? "" : defaultNote(lines[li].code))}</div>`;
+      let rows = "";
+      const hasA = mem.some(r => r.a);
+      const nc = hasA ? 3 : 2;
+      if (!mem.length) rows = `<tr><td colspan="${nc}" style="font-family:var(--sans);color:var(--muted)">Nothing stored yet.</td></tr>`;
+      mem.forEach(r => {
+        if (r.f.includes("h")) { rows += `<tr class="frame"><td colspan="${nc}">${esc(r.n)}</td></tr>`; return; }
+        const p = r.f.includes("p");
+        rows += `<tr class="${r.f.includes("c") ? "chg" : ""}"><td>${esc(r.n)}</td><td class="v${p ? " p" : ""}">${esc(r.v)}${p && r.to ? ` <span class="to">→ ${esc(r.to)}</span>` : ""}</td>${hasA ? `<td class="a">${esc(r.a)}</td>` : ""}</tr>`;
+      });
+      memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><th>variable</th><th>value</th>${hasA ? "<th>address</th>" : ""}</tr>${rows}</table>`;
+      con.innerHTML = `<span class="lbl">Output</span>` + esc(out);
+    }
+    bStart.onclick = () => { cur = 0; render(); bNext.focus(); };
+    bNext.onclick = () => { if (cur < steps.length - 1){ cur++; render(); } };
+    bPrev.onclick = () => { if (cur > 0){ cur--; render(); } };
+    bReset.onclick = () => { cur = -1; setOn(-1); markRan(-1); exp.innerHTML = `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`; render(); bStart.focus(); };
+    render();
+  } else if (ex.output){
+    const bOut = el("button", {class:"btn", type:"button", "aria-expanded":"false"}, "Show output");
+    const con = el("pre", {class:"console"}); con.hidden = true;
+    con.innerHTML = `<span class="lbl">Output</span>` + esc(ex.output);
+    bOut.onclick = () => { con.hidden = !con.hidden; bOut.textContent = con.hidden ? "Show output" : "Hide output"; bOut.setAttribute("aria-expanded", String(!con.hidden)); };
+    side.append(el("div", {class:"ctrl"}), con);
+    side.children[1].appendChild(bOut);
+  }
+  if (ex.after) wrap.appendChild(el("p", {class:"hint", style:"margin:14px 0 0"}, ex.after));
+  return wrap;
+}
+
+/* ---------- quiz component ---------- */
+function norm(s){ return String(s).trim().replace(/^["']|["']$/g, "").replace(/\s+/g, " ").toLowerCase(); }
+function questionEl(q, key, onResult, oneShot, onAttempt){
+  const att = (ok, resp, rev) => { if (onAttempt) onAttempt(ok, resp, rev); };
+  const d = el("div", {class:"q"});
+  d.appendChild(el("p", {class:"qt"}, esc(q.q)));
+  if (q.code) d.appendChild(el("pre", null, q.code.split("\n").map(hl).join("\n")));
+  const fb = el("div", {"aria-live":"polite"});
+  let settled = false, tries = 0;
+  const done = (ok) => { if (!settled){ settled = true; onResult && onResult(ok, tries); } };
+  if (q.type === "text"){
+    const row = el("div", {class:"textans"});
+    const inp = el("input", {type:"text", "aria-label":"Your answer", autocomplete:"off", spellcheck:"false", placeholder:"Type your answer"});
+    const bt = el("button", {class:"btn", type:"button"}, "Check");
+    const show = el("button", {class:"btn small", type:"button"}, "Show answer"); show.hidden = true;
+    row.append(inp, bt, show); d.appendChild(row);
+    const check = () => {
+      if (settled || !inp.value.trim()) return;
+      tries++;
+      const ok = q.ans.some(a => norm(a) === norm(inp.value));
+      att(ok, inp.value.trim());
+      if (ok){
+        fb.innerHTML = `<div class="fb ok"><b>Correct.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; show.hidden = true; done(true);
+      } else if (oneShot){
+        fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${esc(q.ans[0])}.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; done(false);
+      } else {
+        fb.innerHTML = `<div class="fb no"><b>Not quite.</b>Trace it one line at a time and try again${tries > 1 ? ", or reveal the answer" : ""}.</div>`;
+        if (tries > 1) show.hidden = false;
+      }
+    };
+    bt.onclick = check;
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    show.onclick = () => { att(false, "", true); fb.innerHTML = `<div class="fb no"><b>Answer: ${esc(q.ans[0])}</b>${q.why}</div>`; inp.value = q.ans[0]; inp.disabled = bt.disabled = true; show.hidden = true; settled = true; };
+  } else {
+    const opts = q.opts.map(o => typeof o === "string" ? {t:o} : o);
+    const box = el("div", {class:"opts"});
+    const bs = opts.map((o, i) => {
+      const b = el("button", {class:"opt", type:"button"}, `<span class="k">${"ABCD"[i]}</span><span>${esc(o.t)}</span>`);
+      b.onclick = () => {
+        if (settled) return;
+        tries++;
+        att(i === q.a, "ABCD"[i] + ". " + o.t);
+        if (i === q.a){
+          b.classList.add("right");
+          bs.forEach(x => x.disabled = true);
+          fb.innerHTML = `<div class="fb ok"><b>${tries === 1 ? "Correct." : "Correct — you got there."}</b>${q.why}</div>`;
+          done(true);
+        } else {
+          b.classList.add("wrong"); b.disabled = true;
+          if (oneShot){
+            bs[q.a].classList.add("right"); bs.forEach(x => x.disabled = true);
+            fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${"ABCD"[q.a]}.</b>${o.fb ? o.fb + " " : ""}${q.why}</div>`;
+            done(false);
+          } else {
+            fb.innerHTML = `<div class="fb no"><b>Not quite.</b>${o.fb ? o.fb + " " : ""}Try another option.</div>`;
+          }
+        }
+      };
+      box.appendChild(b); return b;
+    });
+    d.appendChild(box);
+  }
+  d.appendChild(fb);
+  return d;
+}
+function quizBlock(m, qs){
+  const w = el("div", {class:"block"});
+  const head = el("h3", null, "Check your understanding");
+  const sc = el("p", {class:"hint"});
+  const upd = () => { const n = qs.filter((q,i) => TRACK.done(m.id + ":" + i)).length; sc.innerHTML = `<span class="score">${n} of ${qs.length}</span> answered correctly. Wrong answers explain why — keep trying until you get each one.`; };
+  w.append(head, sc);
+  qs.forEach((q, i) => {
+    const key = m.id + ":" + i;
+    const qe = questionEl(q, key, () => { upd(); renderNav(); }, false, (ok, resp, rev) => TRACK.record(key, ok, resp, rev));
+    restoreQuestion(qe, q, TRACK.rec(key));
+    w.appendChild(qe);
+  });
+  upd();
+  return w;
+}
+
+
+/* ---------- show a question in the state the student left it ---------- */
+function restoreQuestion(qe, q, r){
+  if (!r || !r.t) return;
+  const fb = qe.lastElementChild;
+  const tries = r.t + (r.t === 1 ? " try" : " tries");
+  if (r.c || r.v){
+    if (q.type === "text"){
+      const inp = qe.querySelector(".textans input");
+      if (inp){ inp.value = q.ans[0]; inp.disabled = true; }
+      qe.querySelectorAll(".textans button").forEach(b => { b.disabled = true; if (b.textContent === "Show answer") b.hidden = true; });
+    } else {
+      qe.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add("right"); });
+    }
+    fb.innerHTML = r.c
+      ? `<div class="fb ok"><b>✓ Answered correctly earlier${r.f ? " on the first try" : " (" + tries + ")"}.</b>${q.why}</div>`
+      : `<div class="fb no"><b>Answer revealed earlier: ${esc(q.type === "text" ? q.ans[0] : "ABCD"[q.a])}.</b>${q.why}</div>`;
+  } else {
+    qe.insertBefore(el("p", {class:"triedtag"}, `You've tried this ${r.t === 1 ? "once" : r.t + " times"} before and haven't got it yet. Have another go.`), qe.children[1]);
+  }
+}
+
+/* ---------- module rendering ---------- */
+function renderModule(m){
+  const main = $("#main");
+  main.innerHTML = "";
+  const head = el("div", {class:"mod-head"});
+  head.appendChild(el("h2", {tabindex:"-1", id:"modtitle"}, esc(m.title)));
+  head.appendChild(el("p", {class:"lead"}, esc(m.lead)));
+  main.appendChild(head);
+  m.blocks.forEach(b => {
+    if (b.type === "ideas"){
+      const w = el("div", {class:"block"}, `<h3>Key ideas</h3>`);
+      w.appendChild(el("ul", {class:"ideas"}, b.items.map(i => `<li>${i}</li>`).join("")));
+      main.appendChild(w);
+    } else if (b.type === "code") main.appendChild(codeWalk(b));
+    else if (b.type === "tool"){
+      const w = el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>`);
+      TOOLS[b.tool](w); main.appendChild(w);
+    } else if (b.type === "html"){
+      main.appendChild(el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>${b.html}`));
+    } else if (b.type === "pits"){
+      main.appendChild(el("div", {class:"block"}, `<h3>Common mistakes</h3><ul class="pits">${b.items.map(i => `<li>${i}</li>`).join("")}</ul>`));
+    } else if (b.type === "quiz") main.appendChild(quizBlock(m, b.qs));
+  });
+  addFlow(m.id);
+}
+function addFlow(id){
+  const ids = MODULES.map(m => m.id).concat(["challenge", "progress"]);
+  const i = ids.indexOf(id);
+  const f = el("div", {class:"flow"});
+  const title = x => x === "challenge" ? "Final challenge" : x === "progress" ? "My progress" : MODULES.find(m => m.id === x).title;
+  f.appendChild(i > 0 ? el("button", {class:"btn", type:"button", onclick:() => go(ids[i-1])}, "Previous: " + esc(title(ids[i-1]))) : el("span"));
+  if (i < ids.length - 1) f.appendChild(el("button", {class:"btn primary", type:"button", onclick:() => go(ids[i+1])}, "Next: " + esc(title(ids[i+1]))));
+  $("#main").appendChild(f);
+}
+
+/* ---------- final challenge ---------- */
+function renderChallenge(){
+  const main = $("#main"); main.innerHTML = "";
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">Final challenge</h2><p class="lead">Ten random questions from every module. One attempt each — this is how you find out what to revisit.</p>`));
+  const w = el("div", {class:"block"});
+  main.appendChild(w);
+  const start = () => {
+    const pool = [];
+    MODULES.forEach(m => modQuiz(m).forEach(q => pool.push({q, m})));
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const set = pool.slice(0, 10);
+    let idx = 0, score = 0; const missed = [];
+    const show = () => {
+      w.innerHTML = "";
+      if (idx >= set.length){
+        const mods = [...new Set(missed.map(x => x.m.id))];
+        TRACK.challenge(score, set.length);
+        w.innerHTML = `<h3>You scored ${score} out of ${set.length}</h3><p>${score === set.length ? "Every one right. You're ready for the lab test." : score >= 7 ? "Solid. Review the topics below to close the gaps." : "Worth another look at the topics below — step through their code examples again."}</p>`;
+        if (mods.length){
+          w.appendChild(el("p", {class:"hint"}, "Revisit:"));
+          const c = el("div", {class:"chips"});
+          mods.forEach(id => c.appendChild(el("button", {class:"chip", type:"button", onclick:() => go(id)}, esc(MODULES.find(m => m.id === id).title))));
+          w.appendChild(c);
+        }
+        w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Take a new set"));
+        return;
+      }
+      const it = set[idx];
+      w.appendChild(el("p", {class:"hint"}, `Question ${idx+1} of ${set.length} · from <b>${esc(it.m.title)}</b> · score so far ${score}`));
+      const next = el("button", {class:"btn primary", type:"button", style:"margin-top:12px"}, idx === set.length - 1 ? "See my result" : "Next question");
+      next.hidden = true;
+      next.onclick = () => { idx++; show(); };
+      w.appendChild(questionEl(it.q, null, ok => { if (ok) score++; else missed.push(it); next.hidden = false; next.focus(); }, true));
+      w.appendChild(next);
+    };
+    show();
+  };
+  w.innerHTML = `<h3>Ready?</h3><p>You'll see which topic each question comes from. At the end you get a score and links to the modules to revisit.</p>`;
+  w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Start the challenge"));
+  addFlow("challenge");
+}
+
+/* ---------- my progress ---------- */
+function niceName(n){ if (!n) return ""; const p = n.split(","); return p.length === 2 ? (p[1].trim() + " " + p[0].trim()) : n; }
+function renderMyProgress(){
+  const main = $("#main"); main.innerHTML = "";
+  const s = TRACK.stats();
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">My progress</h2><p class="lead">${TRACK.connected ? "Hi " + esc(niceName(TRACK.name)) + ". Your answers are being recorded in Moodle for your lecturer." : "This page isn't connected to Moodle, so this record is only stored in this browser."}</p>`));
+  const sum = el("div", {class:"block"});
+  sum.innerHTML = `<div class="stats">
+    <div><span class="big">${s.mark}%</span><span>Final mark</span></div>
+    <div><span class="big">${s.done}/${s.total}</span><span>Questions completed</span></div>
+    <div><span class="big">${s.tries}</span><span>Total attempts</span></div>
+    <div><span class="big">${s.wrong}</span><span>Wrong attempts</span></div>
+    <div><span class="big">${s.chn ? s.ch + "/" + s.chTotal : "–"}</span><span>Best final challenge${s.chn ? " (" + s.chn + " tr" + (s.chn > 1 ? "ies" : "y") + ")" : ""}</span></div></div>
+    <p class="hint" style="margin:14px 0 0">Final mark = questions answered correctly on the first attempt ÷ all ${s.total} questions. A question counts as completed once you get it right, even after several tries.</p>`;
+  main.appendChild(sum);
+  const tb = el("div", {class:"block"}, `<h3>By topic</h3>`);
+  let rows = "";
+  MODULES.forEach(m => {
+    const its = TRACK.questions().filter(it => it.m === m);
+    let d = 0, f = 0, t = 0, w = 0;
+    its.forEach(it => { const r = TRACK.rec(it.key); if (r){ t += r.t; w += r.w; if (r.c) d++; if (r.f) f++; } });
+    rows += `<tr><td><button class="linkbtn" type="button" data-go="${m.id}">${esc(m.title)}</button></td><td>${d}/${its.length}</td><td>${f}</td><td>${t}</td><td>${w}</td><td><b>${TRACK.modScore(m)}%</b></td></tr>`;
+  });
+  tb.innerHTML += `<div class="scroll"><table class="ref"><tr><th>Topic</th><th>Completed</th><th>First-try correct</th><th>Attempts</th><th>Wrong</th><th>Score</th></tr>${rows}</table></div>`;
+  tb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  main.appendChild(tb);
+  const det = el("div", {class:"block"}, `<details><summary><b>Every question</b></summary><div class="scroll" style="margin-top:10px"><table class="ref"><tr><th>Topic</th><th>#</th><th>Question</th><th>Attempts</th><th>Wrong</th><th>Status</th></tr>${
+    TRACK.questions().map(it => { const r = TRACK.rec(it.key) || {t:0,w:0};
+      const st = r.c ? (r.f ? `<span class="okc">First try</span>` : `<span class="okc">Completed</span>`) : r.v ? `<span class="warn">Answer revealed</span>` : r.t ? `<span class="warn">Not yet correct</span>` : `<span class="muted">Not attempted</span>`;
+      return `<tr><td>${esc(it.m.title)}</td><td>${it.i+1}</td><td>${esc(it.q.q)}</td><td>${r.t}</td><td>${r.w}</td><td>${st}</td></tr>`; }).join("")
+  }</table></div></details>`);
+  main.appendChild(det);
+  const ex = el("div", {class:"block"}, `<h3>Keep a copy</h3><p class="hint">Download your record as a spreadsheet file (CSV).</p>`);
+  ex.appendChild(el("button", {class:"btn primary", type:"button", onclick: downloadRecord}, "Download my record"));
+  main.appendChild(ex);
+  addFlow("progress");
+}
+function downloadRecord(){
+  const s = TRACK.stats(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [["Course topic", CONFIG.title], ["Student", niceName(TRACK.name) || "(not connected to Moodle)"], ["Exported", new Date().toLocaleString()],
+    ["Final mark (%)", s.mark], ["Questions completed", s.done + " of " + s.total], ["Total attempts", s.tries], ["Wrong attempts", s.wrong],
+    ["Best final challenge", s.chn ? s.ch + " of " + s.chTotal : "not taken"], [], ["Topic", "Question no.", "Question", "Attempts", "Wrong", "Completed", "First-try correct", "Answer revealed"]];
+  TRACK.questions().forEach(it => { const r = TRACK.rec(it.key) || {t:0,w:0,c:0,f:0,v:0}; lines.push([it.m.title, it.i + 1, it.q.q, r.t, r.w, r.c ? "Yes" : "No", r.f ? "Yes" : "No", r.v ? "Yes" : "No"]); });
+  const csv = "\ufeff" + lines.map(l => l.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = CONFIG.code + "-my-progress.csv";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- navigation ---------- */
+let current = MODULES[0].id;
+function renderNav(){
+  const nav = $("#nav");
+  let total = 0, got = 0;
+  const items = MODULES.map(m => {
+    const n = modQuiz(m).length, d = modDone(m); total += n; got += d;
+    const tick = d === n && n ? "✓" : d ? `${d}/${n}` : "";
+    return `<li><button type="button" data-id="${m.id}" ${m.id === current ? 'aria-current="true"' : ""}>${esc(m.title)}<span class="tick" aria-label="${d} of ${n} questions done">${tick}</span></button></li>`;
+  }).join("") + `<li class="final"><button type="button" data-id="challenge" ${current === "challenge" ? 'aria-current="true"' : ""}>Final challenge</button></li>`
+     + `<li class="final me"><button type="button" data-id="progress" ${current === "progress" ? 'aria-current="true"' : ""}>My progress</button></li>`;
+  const conn = TRACK.connected ? `<div class="conn on">● Saving to Moodle</div>` : `<div class="conn">○ Not connected to Moodle — saved in this browser only</div>`;
+  nav.innerHTML = `<h2>Topics</h2><ol>${items}</ol><div class="progress">${got} of ${total} questions correct<div class="bar"><i style="width:${total ? got/total*100 : 0}%"></i></div>${conn}</div>` + (TRACK.connected ? "" : `<button class="reset" type="button" id="resetp">Reset my progress</button>`);
+  nav.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
+  if ($("#resetp")) $("#resetp").onclick = () => { if (confirm("Clear all your saved answers?")){ TRACK.reset(); renderNav(); go(current); } };
+}
+function go(id){
+  current = id;
+  try { history.replaceState(null, "", "#" + id); } catch(e){}
+  TRACK.loc(id);
+  if (id === "challenge") renderChallenge();
+  else if (id === "progress") renderMyProgress();
+  else renderModule(MODULES.find(m => m.id === id) || MODULES[0]);
+  renderNav();
+  window.scrollTo(0, 0);
+  const t = $("#modtitle"); if (t) t.focus({preventScroll:true});
+}
+
+/* ---------- hero strip ---------- */
+function renderStrip(){
+  $("#strip").innerHTML = CONFIG.strip.map(c => `<div class="cell" tabindex="0" title="${esc(c.title||"")}"><div class="bits">${esc(c.top)}</div><div class="box">${esc(c.box)}</div><div class="ad">${esc(c.ad)}</div></div>`).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  TRACK.init();
+  renderStrip();
+  const valid = x => MODULES.some(m => m.id === x) || x === "challenge" || x === "progress";
+  const h = (location.hash || "").slice(1);
+  go(valid(h) ? h : valid(TRACK.location) ? TRACK.location : MODULES[0].id);
+});
+
+/* ---------- enlarge a code example to fill the lesson area ---------- */
+let bigOpen = null;
+function toggleBig(wrap, btn){
+  const on = !wrap.classList.contains("big");
+  if (bigOpen && bigOpen.wrap !== wrap) toggleBig(bigOpen.wrap, bigOpen.btn);
+  wrap.classList.toggle("big", on);
+  document.body.classList.toggle("bigopen", on);
+  btn.textContent = on ? "✕ Close" : "⤢ Enlarge";
+  btn.setAttribute("aria-pressed", String(on));
+  bigOpen = on ? {wrap, btn} : null;
+  if (on) { wrap.scrollTop = 0; btn.focus(); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && bigOpen) toggleBig(bigOpen.wrap, bigOpen.btn); });
+
+/* ---------- show / hide the topics sidebar ---------- */
+const NAVKEY = "lesson-nav-hidden";
+function setNav(hidden){
+  document.body.classList.toggle("navhidden", hidden);
+  const b = document.getElementById("navToggle");
+  if (b){ b.textContent = hidden ? "☰ Show topics" : "◂ Hide topics"; b.setAttribute("aria-expanded", String(!hidden)); }
+  try { localStorage.setItem(NAVKEY, hidden ? "1" : "0"); } catch(e){}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const layout = document.querySelector(".layout"); if (!layout) return;
+  const b = el("button", {id:"navToggle", class:"btn small navtoggle", type:"button", "aria-controls":"nav"});
+  b.onclick = () => setNav(!document.body.classList.contains("navhidden"));
+  layout.parentNode.insertBefore(b, layout);
+  let saved = null; try { saved = localStorage.getItem(NAVKEY); } catch(e){}
+  setNav(saved === null ? window.innerWidth < 1150 : saved === "1");
+});
+</script>
+</body>
+</html>

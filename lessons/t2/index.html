@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 2: Functions — interactive notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  --paper:#F4F6F9; --card:#FFFFFF; --ink:#16202C; --muted:#586374; --rule:#D8DEE7;
+  --code:#1A2030; --codeInk:#D8DFEB; --codeRule:#2A3246; --codeHi:#26314A;
+  --addr:#A8650A; --addrBg:#FFF1D6; --val:#146E57; --valBg:#DDF2EA;
+  --bad:#AE3520; --badBg:#FBE6E0; --focus:#2F6FEB; --sel:#2F6FEB;
+  --r:10px;
+  --sans:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:#E9EDF3;padding:.05em .35em;border-radius:4px}
+a{color:var(--focus)}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:28px 24px 26px}
+.hero-inner{max-width:1180px;margin:0 auto;display:flex;gap:32px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between}
+.hero h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:#B9C3D2;max-width:56ch}
+.strip{display:flex;gap:0}
+.cell{width:52px;text-align:center}
+.cell .box{height:52px;border:1.5px solid #5E6B80;margin-left:-1.5px;display:grid;place-items:center;font:600 24px var(--mono);color:#fff;background:#1F2B3B;transition:background .15s}
+.cell:first-child .box{margin-left:0;border-radius:6px 0 0 6px}
+.cell:last-child .box{border-radius:0 6px 6px 0;color:#F3B54A}
+.cell .ad{font:11px var(--mono);color:#F3B54A;margin-top:5px}
+.cell .bits{font:10px var(--mono);color:#8A97AB;height:14px}
+.cell:hover .box,.cell:focus-visible .box{background:#2E3E57}
+.strip-cap{font-size:13px;color:#8A97AB;margin-top:6px}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:28px;padding:24px}
+nav{position:sticky;top:12px;align-self:start}
+nav h2{font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:600}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:m}
+nav li{counter-increment:m}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.3}
+nav li button::before{content:counter(m);font:600 12px var(--mono);color:var(--muted);min-width:18px}
+nav li.final button::before{content:"★";color:var(--addr)}
+nav li button:hover{background:#E8ECF2}
+nav li button[aria-current="true"]{background:var(--ink);color:#fff}
+nav li button[aria-current="true"]::before{color:#F3B54A}
+nav .tick{margin-left:auto;font-size:13px;color:var(--val)}
+nav li button[aria-current="true"] .tick{color:#7FE0BE}
+.progress{margin:14px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:#DDE3EB;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--val);width:0;transition:width .3s}
+.reset{margin:10px;font-size:13px;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
+
+main{min-width:0}
+.mod-head h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px;line-height:1.15}
+.mod-head .lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.block{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px;margin:0 0 20px}
+.block h3{margin:0 0 10px;font-size:20px}
+.block > p,.block li{max-width:72ch}
+.ideas{margin:0;padding-left:1.2em}
+.ideas li{margin:.3em 0}
+.hint{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+
+/* code walkthrough */
+.walk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.codebox{align-self:start;background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 0;overflow-x:auto;font:14px/1.6 var(--mono)}
+.codebox ol{list-style:none;margin:0;padding:0;counter-reset:ln}
+.codebox li{counter-increment:ln;display:flex}
+.codebox li::before{content:counter(ln);min-width:38px;padding-right:12px;text-align:right;color:#5F6B82;user-select:none;flex:none}
+.codebox .ln{all:unset;display:block;white-space:pre;padding:0 14px 0 6px;flex:1;cursor:pointer;border-left:3px solid transparent;font:inherit}
+.codebox .ln.blank{cursor:default}
+.codebox .ln.noted{border-left-color:#3A4A6A}
+.codebox .ln:hover:not(.blank){background:#222A3D}
+.codebox .ln.on{background:var(--codeHi);border-left-color:#F3B54A}
+.codebox .ln:focus-visible{outline:2px solid #8FB4FF;outline-offset:-2px}
+.tk-k{color:#82AAFF}.tk-s{color:#C3E88D}.tk-n{color:#F78C6C}.tk-c{color:#7C879C;font-style:italic}.tk-p{color:#C792EA}.tk-f{color:#FFCB6B}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.explain{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;min-height:92px;background:#FAFBFD}
+.explain .lbl{font-size:13px;color:var(--muted);margin-bottom:4px}
+.explain .txt{font-size:16px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:6px 14px;font-size:15px;font-weight:600}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:3px 10px;font-size:14px}
+.stepc{font:13px var(--mono);color:var(--muted)}
+.mem{width:100%;border-collapse:collapse;font-size:14px}
+.mem caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
+.mem th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rule);padding:4px 6px}
+.mem td{padding:5px 6px;border-bottom:1px solid #EEF1F5;font-family:var(--mono);font-size:13px;vertical-align:top}
+.mem td.v{color:var(--val);font-weight:600}
+.mem td.v.p{color:var(--addr)}
+.mem td.a{color:var(--addr)}
+.mem tr.frame td{font-family:var(--sans);font-size:12px;color:var(--muted);background:#F1F4F8;font-weight:600;padding:3px 6px}
+.mem tr.chg td{background:#FFF8E6}
+.mem tr.chg td.v{animation:pop .5s}
+@keyframes pop{from{background:#FFE3A3}to{background:#FFF8E6}}
+.mem .to{font-family:var(--sans);font-size:12px;color:var(--addr);font-weight:400}
+.console{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:10px 12px;font:13px/1.5 var(--mono);white-space:pre-wrap;min-height:44px;margin:0}
+.console .lbl{display:block;color:#7C879C;font-size:11px;margin-bottom:2px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend b{font-weight:600}
+.legend .la{color:var(--addr)} .legend .lv{color:var(--val)}
+
+/* quiz */
+.q{border-top:1px solid var(--rule);padding:16px 0 4px}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q .qt{font-weight:600;margin:0 0 8px}
+.q pre{background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 14px;font:13.5px/1.55 var(--mono);overflow-x:auto;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{border:1.5px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 12px;text-align:left;font-size:16px;display:flex;gap:10px}
+.opt .k{font:600 13px var(--mono);color:var(--muted);padding-top:2px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--val);background:var(--valBg)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;border-radius:8px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--valBg);color:#0E4B3B}
+.fb.no{background:var(--badBg);color:#6E210F}
+.fb b{display:block;margin-bottom:2px}
+.textans{display:flex;gap:8px;flex-wrap:wrap}
+.textans input,.field input,.field select{font:15px var(--mono);padding:7px 10px;border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+.textans input{flex:1;min-width:200px}
+.score{font-weight:600}
+
+/* tools */
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1.5px solid var(--rule);background:var(--card);border-radius:20px;padding:4px 12px;font:14px var(--mono)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cells{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 4px}
+.c{min-width:56px;text-align:center}
+.c .b{height:44px;border:1.5px solid #9AA6B8;margin-left:-1.5px;display:grid;place-items:center;font:600 16px var(--mono);background:#fff;padding:0 4px}
+.c:first-child .b{margin-left:0}
+.c .i{font:11px var(--mono);color:var(--muted);margin-top:3px}
+.c .x{font:11px var(--mono);color:var(--addr)}
+.c.nul .b{background:var(--addrBg);color:var(--addr)}
+.c.hot .b{background:var(--valBg);border-color:var(--val);position:relative;z-index:1}
+.c.cmp .b{background:#E4ECFF;border-color:var(--sel);position:relative;z-index:1}
+.c.dim .b{color:#B5BDC9;background:#F6F7F9}
+.c.over .b{background:var(--badBg);border-color:var(--bad);color:var(--bad);position:relative;z-index:1}
+.c.ptr .i{color:var(--addr);font-weight:700}
+.byte{width:22px;height:22px;border:1.5px solid var(--addr);background:var(--addrBg);margin-right:3px;border-radius:3px;display:inline-block}
+.readout{font-size:15.5px;margin-top:10px}
+.readout .big{font:600 20px var(--mono)}
+.warn{color:var(--bad);font-weight:600}
+.okc{color:var(--val);font-weight:600}
+.grid2d{display:inline-grid;grid-template-columns:repeat(2,52px);gap:0;margin-right:30px;vertical-align:top}
+.grid2d div{height:44px;border:1.5px solid #9AA6B8;margin:-.75px;display:grid;place-items:center;font:600 16px var(--mono);cursor:pointer;background:#fff}
+.grid2d div.hot{background:var(--valBg);border-color:var(--val);position:relative}
+.twod{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.layoutmem{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.region{border:1.5px solid #9AA6B8;margin-top:-1.5px;padding:10px;text-align:center;font-weight:600;background:#fff;width:100%;display:block}
+.region.code{background:#FFF1D6}.region.glob{background:#E4ECFF}.region.heap{background:#DDF2EA;height:110px}.region.stack{background:#EDE6FA;height:110px;display:flex;align-items:flex-end;justify-content:center}
+.region.gap{height:40px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#F1F4F8 6px,#F1F4F8 12px);font-weight:400;color:var(--muted);font-size:13px;cursor:default}
+.region:hover:not(.gap){filter:brightness(.96)}
+.region.flash-ok{outline:3px solid var(--val)}
+.region.flash-no{outline:3px solid var(--bad)}
+.item-card{border:1.5px dashed var(--ink);border-radius:8px;padding:10px 14px;font:15px var(--mono);background:#fff;margin:6px 0 10px;display:inline-block}
+.flow{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.pits{margin:0;padding-left:1.2em}
+.pits li{margin:.45em 0}
+table.ref{border-collapse:collapse;font-size:14.5px;width:100%}
+table.ref th,table.ref td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+table.ref th{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.sr{position:absolute;left:-9999px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  nav{position:static}
+  nav ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:6px}
+  nav li button{white-space:nowrap}
+  .walk{grid-template-columns:1fr}
+  .layoutmem{grid-template-columns:1fr}
+  .cell{width:40px}.cell .box{height:42px;font-size:19px}
+  .block{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.la{color:var(--addr)}.lv{color:var(--val)}
+.muted{color:var(--muted)}
+
+[hidden]{display:none!important}
+.snip{font:14px/1.6 var(--mono);background:#E9EDF3;border-radius:8px;padding:8px 12px;margin:0 0 10px;overflow-x:auto;white-space:pre}
+
+.codebox .ln.ran{border-left-color:#3FB28F}
+.codebox .ln.ran.on{border-left-color:#F3B54A}
+.runpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.runpick .chips{margin:0}
+.cond{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:15px}
+.cond .st{font:600 13px var(--mono);padding:2px 8px;border-radius:6px;text-align:center}
+.st.t{background:var(--valBg);color:var(--val)}.st.f{background:var(--badBg);color:var(--bad)}.st.s{background:#EEF1F5;color:#8A94A6}
+.cond .skip{color:#9AA4B5}
+.numline{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.numline div{width:36px;text-align:center;border-radius:6px;padding:6px 0;font:600 14px var(--mono)}
+.numline .T{background:var(--valBg);color:var(--val)}.numline .F{background:#F1F3F6;color:#9AA4B5}
+.term{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap;min-height:120px;max-height:300px;overflow:auto}
+.term .in{color:#F3B54A}.term .sys{color:#7C879C}
+.tt{border-collapse:collapse;font:14px var(--mono)}
+.tt th,.tt td{border:1px solid var(--rule);padding:5px 12px;text-align:center}
+.tt tr.hot td{background:var(--valBg);font-weight:600}
+.toggle{display:flex;gap:6px;align-items:center}
+
+.snip{background:var(--code);color:var(--codeInk)}
+
+nav li.me button::before{content:"Σ";color:var(--val)}
+.conn{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.conn.on{color:var(--val);font-weight:600}
+.donetag{font-size:13.5px;color:var(--val);margin:-2px 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats > div{flex:1 1 150px;border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stats .big{font:600 28px var(--mono)}
+.stats span:last-child{font-size:13.5px;color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0;color:var(--focus);text-decoration:underline;text-align:left;font:inherit}
+details summary{cursor:pointer}
+
+.triedtag{font-size:13.5px;color:#8A5A0C;background:#FFF4DD;border-radius:6px;padding:4px 10px;margin:-2px 0 8px;display:inline-block}
+
+/* ---------- wider code: enlarge, hide topics, stacking ---------- */
+.walkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.walkhead h3{margin:0}
+.walkblock{container-type:inline-size}
+.walk{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+@container (max-width: 680px){ .walk{grid-template-columns:1fr} }
+/* long lines wrap with a hanging indent instead of disappearing off the right edge */
+.codebox .ln{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(6px + 4ch);text-indent:-4ch}
+.navtoggle{display:block;margin:14px auto 0;max-width:1180px;width:calc(100% - 48px);text-align:left;border-width:1px}
+body.navhidden .layout{grid-template-columns:1fr}
+body.navhidden nav{display:none}
+.walkblock.big{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow:auto;padding:18px 24px 30px;max-width:none}
+.walkblock.big .walk{grid-template-columns:minmax(0,1fr) 320px}
+.walkblock.big .codebox{font-size:15.5px;line-height:1.65}
+.walkblock.big .explain .txt{font-size:17px}
+.walkblock.big .walkhead{position:sticky;top:-18px;background:var(--card);padding:6px 0;z-index:2}
+body.bigopen{overflow:hidden}
+@media (max-width:760px){ .walkblock.big .walk{grid-template-columns:1fr} }
+</style>
+<style>.sitebar{background:#0E151F;color:#C9D3E0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 24px}
+.sitebar a{color:#fff;text-decoration:none;padding:4px 8px;border-radius:6px}.sitebar a:hover,.sitebar a:focus-visible{background:#26344A;outline:none}
+.sitebar .sp{flex:1}.sitebar .home{font-weight:600}@media print{.sitebar{display:none}}</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="Course"><a class="home" href="../../index.html">← EEEB1014 Programming for Engineers: all topics</a><span>Topic 2 of 8</span><span class="sp"></span><a href="../t1/index.html">‹ Topic 1</a><a href="../t3/index.html">Topic 3 ›</a></nav>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Topic 2: Functions</h1>
+      <p>Standard and user-defined functions; prototypes, definitions and calls; how a call jumps and returns; arguments and return values; and each function's own variables. Click any line of code to have it explained, step through programs to watch the calls happen, and check yourself as you go.</p>
+    </div>
+    <div>
+      <div class="strip" id="strip" aria-label="Program flow between main and two functions"></div>
+      <div class="strip-cap">main() calls fn1(), control returns, then main() calls fn2(), and control returns again.</div>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Topics"></nav>
+  <main id="main"></main>
+</div>
+<script>const CONFIG = {
+  store: "t2-functions-progress-v1",
+  code: "T2",
+  title: "Topic 2: Functions",
+  legend: `<span><b class="lv">green</b> = current values</span><span>grey bands = each function's own variables</span><span><b style="color:#3FB28F">green bar</b> in code = lines that ran</span>`,
+  strip: [["m", "main"], ["f1", "fn1"], ["m", "main"], ["f2", "fn2"], ["m", "main"]].map((c, i) => ({top: "step " + (i + 1), box: c[0], ad: c[1], title: ["main() starts", "main() calls fn1()", "fn1() returns to main()", "main() calls fn2()", "fn2() returns; main() ends"][i]}))
+};
+function R(n, v, a, f, to){ return {n:n, v:v, a:a||"", f:f||"", to:to||""}; }
+function F(label){ return {n:label, f:"h"}; }
+function V(n, v, chg){ return R(n, String(v), "", chg ? "c" : ""); }
+
+const MODULES = [];
+
+/* ============ 1. WHAT IS A FUNCTION ============ */
+MODULES.push({
+  id:"intro", title:"What is a function?",
+  lead:"You've been using functions since your first program: main(), printf() and scanf().",
+  blocks:[
+    {type:"ideas", items:[
+      "A <b>function</b> is a named block of code that performs a specific task when it is <b>called</b>.",
+      "<code>int main (void) { ... }</code> is a function. Every program has exactly one main(), where execution starts.",
+      "<code>printf(...)</code> and <code>scanf(...)</code> are <b>function calls</b>: main() asks those functions to do a job, passing them <b>arguments</b> inside the brackets.",
+      "There are two kinds: <b>standard library functions</b> (built in; include their header file) and <b>user-defined functions</b> (written by you).",
+      "Why write your own? Split a big program into manageable parts (even across a team), avoid repeating the same code, and reuse functions in new programs."
+    ]},
+    {type:"html", title:"Some standard library headers", html:`<div class="scroll"><table class="ref">
+      <tr><th>Header file</th><th>Provides</th><th>Example functions</th></tr>
+      <tr><td><code>stdio.h</code></td><td>Input and output, including files</td><td><code>printf()</code>, <code>scanf()</code>, <code>fopen()</code></td></tr>
+      <tr><td><code>math.h</code></td><td>Mathematical functions</td><td><code>pow()</code>, <code>sqrt()</code>, <code>exp()</code>, <code>log()</code></td></tr>
+      <tr><td><code>string.h</code></td><td>String handling</td><td><code>strcpy()</code>, <code>strcat()</code>, <code>strcmp()</code></td></tr>
+    </table></div>`},
+    {type:"code", title:"Calling a standard library function",
+     hint:"Click each line.",
+     code:String.raw`#include <stdio.h> ## printf() is declared in stdio.h.
+#include <math.h> ## sqrt() and pow() are declared in math.h. (On some systems you also add -lm when building.)
+
+int main (void)
+{
+    double side = 9.0;
+    double root = sqrt(side); ## A function call that RETURNS a value: sqrt(9.0) gives back 3.0, which is stored in root.
+    printf("Square root: %f\n", root); ## Also a function call: printf receives two arguments, the format string and root.
+    printf("Cube: %f\n", pow(side, 3)); ## A function call can be used directly as an argument of another function.
+    return 0;
+}`,
+     output:"Square root: 3.000000\nCube: 729.000000"},
+    {type:"quiz", qs:[
+      {q:"What is a function?", opts:["A variable that stores code","A named block of code that performs a task when called","A header file"], a:1, why:"You define it once, then call it whenever its task is needed."},
+      {q:"printf(\"Hello\"); — what is \"Hello\"?", opts:["The function's name","An argument passed to printf","The return value"], a:1, why:"Values inside the brackets of a call are arguments."},
+      {q:"Which header gives you sqrt() and pow()?", opts:["stdio.h","math.h","string.h"], a:1, why:"math.h holds the mathematical functions."},
+      {q:"Which is NOT a reason to write your own functions?", opts:["Avoid repeating code","Divide work in a team","Make the program run without main()"], a:2, why:"Every program still needs main()."}
+    ]}
+  ]
+});
+
+/* ============ 2. PROTOTYPE, DEFINITION, CALL ============ */
+MODULES.push({
+  id:"parts", title:"Prototype, definition and call",
+  lead:"Three things to write for every function you create.",
+  blocks:[
+    {type:"ideas", items:[
+      "<b>Prototype</b> (declaration), usually above main(): <code>return_type name(param_types);</code>, e.g. <code>int calculate(int, int);</code>. It tells the compiler the return type, the name, and the number, types and order of the parameters. Parameter names are optional here, but often written.",
+      "<b>Definition</b>: the header plus the body containing the actual code. <code>int calculate(int num1, int num2) { int sum; sum = num1 + num2; return sum; }</code>",
+      "<b>Call</b>: <code>name(arguments)</code>. If the function returns a value, store it: <code>sum = calculate(num1, num2);</code>",
+      "A function can return <b>only one</b> value, using <code>return</code>. If it returns nothing, write <code>void</code> as its return type. If it takes nothing, write <code>void</code> in the brackets.",
+      "A call can be used inside another call: <code>printf(\"Input: %d\", GetUserInput());</code>"
+    ]},
+    {type:"code", title:"All three parts in one program",
+     hint:"Click the prototype, the call and the definition.",
+     code:String.raw`#include <stdio.h>
+
+int calculate(int, int); ## PROTOTYPE: calculate returns an int and takes two ints. It must appear before main() uses the function. Note the semicolon.
+void print_message(void); ## PROTOTYPE: returns nothing (void) and takes nothing (void).
+
+int main(void)
+{
+    int num1 = 3, num2 = 4, sum;
+    print_message(); ## CALL with no arguments: the brackets are empty.
+    sum = calculate(num1, num2); ## CALL with two arguments. The returned value is stored in sum. Without "sum =", the result would be thrown away.
+    printf("Sum is %d\n", sum);
+    return 0;
+}
+
+void print_message(void) ## DEFINITION header: it matches the prototype, but with no semicolon.
+{
+    printf("Hello, are you having fun?\n"); ## The BODY: what the function does when called.
+}
+
+int calculate(int num1, int num2) ## DEFINITION header with parameter names. num1 and num2 receive the values passed in the call.
+{
+    int sum;
+    sum = num1 + num2;
+    return sum; ## Send the answer back to the caller. A function returning a value must use return.
+}`,
+     output:"Hello, are you having fun?\nSum is 7"},
+    {type:"tool", tool:"builderTool", title:"Function builder: design a function, get all three parts"},
+    {type:"quiz", qs:[
+      {q:"Which is a correct prototype for a function that takes two doubles and returns their average?", opts:["double average(double, double);","average(double a, double b);","void average(double, double)"], a:0, why:"Return type, name, parameter types, then a semicolon."},
+      {q:"A function returns a value, but the call is written as calculate(a, b); on its own. What happens?", opts:["Compile error","The returned value is thrown away","The value goes into a"], a:1, why:"It's allowed, but the result is lost. Use sum = calculate(a, b); to keep it."},
+      {q:"What does void mean in void show(void)?", opts:["show returns nothing and takes no arguments","show returns 0","show is empty"], a:0, why:"The first void is the return type; the one in the brackets means no parameters."},
+      {q:"How many values can a function return with return?", opts:["One","As many as it has parameters","Two"], a:0, why:"Only one."},
+      {q:"Where is the prototype normally written?", opts:["Inside main()","Before main()","After the definition"], a:1, why:"The compiler must know about the function before main() calls it."}
+    ]}
+  ]
+});
+
+/* ============ 3. PROGRAM FLOW ============ */
+MODULES.push({
+  id:"flow", title:"Program flow: how a call jumps",
+  lead:"Calling a function jumps into it. When it finishes, the program continues right after the call.",
+  blocks:[
+    {type:"ideas", items:[
+      "Execution starts in main() and runs top to bottom.",
+      "At a function call, control <b>jumps</b> to that function's definition and runs its body.",
+      "When the function ends (at <code>}</code> or <code>return</code>), control <b>returns</b> to the statement after the call.",
+      "Where a function's definition sits in the file doesn't change the order. The order of the <b>calls</b> decides it."
+    ]},
+    {type:"code", title:"fn1, then fn2, then back to main",
+     hint:"Step through: watch the highlighted line jump between functions.",
+     code:String.raw`#include <stdio.h>
+//function prototype
+void fn1 (void);
+void fn2 (void);
+
+int main(void) ## @m Execution always starts here.
+{
+    //fn1 call
+    fn1(); ## @c1 Jump to fn1's definition.
+    //fn2 call
+    fn2(); ## @c2 Jump to fn2's definition.
+    printf("End program"); ## @e
+    return 0; ## @r main() ends, and so does the program.
+}
+
+void fn1(void) //fn1 definition ## @d1 Execution jumps here when main() calls fn1().
+{
+    printf("Inside fn1\n"); ## @p1
+} ## @x1 End of fn1: go back to main, to the statement after the call.
+
+void fn2(void) //fn2 definition ## @d2 Execution jumps here when main() calls fn2().
+{
+    printf("Inside fn2\n"); ## @p2
+} ## @x2 End of fn2: go back to main.`,
+     trace:[
+      {at:"m", mem:[F("main() running")]},
+      {at:"c1", say:"1. main() calls fn1(). Control jumps to fn1."},
+      {at:"d1", mem:[F("main() waiting at fn1();"), F("fn1() running")]},
+      {at:"p1", o:"Inside fn1\n"},
+      {at:"x1", mem:[F("main() running")], say:"2. fn1 is finished. Control returns to main, just after fn1();."},
+      {at:"c2", say:"3. main() calls fn2()."},
+      {at:"d2", mem:[F("main() waiting at fn2();"), F("fn2() running")]},
+      {at:"p2", o:"Inside fn2\n"},
+      {at:"x2", mem:[F("main() running")], say:"4. Back in main again."},
+      {at:"e", o:"End program"},
+      {at:"r", mem:[], say:"main() returns, and the program ends."}
+     ]},
+    {type:"quiz", qs:[
+      {q:"In the fn1/fn2 program, what is printed first?", opts:["End program","Inside fn1","Inside fn2"], a:1, why:"main() calls fn1() first."},
+      {q:"fn2's definition is moved above fn1's in the file. Does the output change?", opts:["Yes, fn2 prints first","No, the order of the calls decides"], a:1, why:"Functions run when called, not in the order they're written."},
+      {q:"main() calls fn2() twice. How many times is \"Inside fn2\" printed?", opts:["1","2"], a:1, why:"Each call runs the whole body again."},
+      {q:"When a void function reaches its closing }, where does execution go?", opts:["To the end of the program","Back to the statement after the call","To the next function in the file"], a:1, why:"Control returns to the caller."}
+    ]}
+  ]
+});
+
+/* ============ 4. FOUR KINDS OF FUNCTIONS ============ */
+MODULES.push({
+  id:"kinds", title:"Four kinds of functions",
+  lead:"A function may or may not receive arguments, and may or may not return a value.",
+  blocks:[
+    {type:"html", title:"The four combinations", html:`<div class="scroll"><table class="ref">
+      <tr><th></th><th>Returns nothing (void)</th><th>Returns a value</th></tr>
+      <tr><th>Receives nothing</th><td>Example 1: <code>void print(void)</code></td><td>Example 2: <code>int getInput(void)</code></td></tr>
+      <tr><th>Receives arguments</th><td>Example 3: <code>void output(int)</code></td><td>Example 4: <code>int calSum(int, int)</code></td></tr>
+    </table></div>`},
+    {type:"code", title:"Example 1: receives nothing, returns nothing",
+     code:String.raw`#include <stdio.h>
+void print (void); //function prototype ## Return type void, parameters void.
+
+int main(void)
+{
+    print(); //function call ## Empty brackets: there's nothing to pass.
+    print(); //function call ## Called twice, so it prints twice.
+    return 0;
+}
+
+//function definition
+void print(void)
+{
+    printf("Have fun!! \n"); ## Its whole job: print a message. No return needed, because it's void.
+}`,
+     output:"Have fun!! \nHave fun!! "},
+    {type:"code", title:"Example 2: receives nothing, returns a value",
+     hint:"Pick the input and step through. Watch getInput's variable appear and disappear.",
+     code:String.raw`#include <stdio.h>
+int getInput(void); //function prototype ## Returns an int, takes nothing. (Slide 26 leaves out this semicolon, which is a syntax error.)
+
+int main(void)
+{
+    int num1, num2, sum; ## @a main's variables. num1 and num2 will receive the values that getInput() returns.
+    num1 = getInput(); //function call ## @c1 Call getInput; the value it returns is stored in num1.
+    num2 = getInput(); //function call ## @c2 Call getInput() a second time. Its returned value goes into num2.
+    sum = num1 + num2; ## @s Add the two returned values.
+    printf("Sum is %d\n", sum); ## @p
+    return 0;
+}
+
+int getInput(void) //function definition ## @d getInput() starts running. It receives nothing (void) and will return an int.
+{
+    int number; ## @n A local variable: it exists only while getInput runs.
+    printf("Enter a number:"); ## @q
+    scanf("%d", &number); ## @r Read the user's number into the local variable number.
+    return number; //important! ## @ret Send number back to the caller, and leave the function.
+}`,
+     runs:[
+      {label:"user enters 3 and 4", trace:(function(){
+        const M = (a, b, s) => [F("main()"), V("num1", a), V("num2", b), V("sum", s)];
+        return [
+          {at:"a", mem:[F("main()"), V("num1", "?", 1), V("num2", "?", 1), V("sum", "?", 1)]},
+          {at:"c1", say:"Call getInput()."},
+          {at:"d", mem:M("?", "?", "?").concat([F("getInput()")])},
+          {at:"n", mem:M("?", "?", "?").concat([F("getInput()"), V("number", "?", 1)])},
+          {at:"q", o:"Enter a number:"},
+          {at:"r", mem:M("?", "?", "?").concat([F("getInput()"), V("number", 3, 1)]), o:"3\n"},
+          {at:"ret", say:"return number sends 3 back to main. getInput's variable number disappears."},
+          {at:"c1", mem:[F("main()"), V("num1", 3, 1), V("num2", "?"), V("sum", "?")], say:"num1 = 3."},
+          {at:"c2", say:"Call getInput() again: a fresh number variable."},
+          {at:"d", mem:M(3, "?", "?").concat([F("getInput()")])},
+          {at:"n", mem:M(3, "?", "?").concat([F("getInput()"), V("number", "?", 1)])},
+          {at:"q", o:"Enter a number:"},
+          {at:"r", mem:M(3, "?", "?").concat([F("getInput()"), V("number", 4, 1)]), o:"4\n"},
+          {at:"ret"},
+          {at:"c2", mem:[F("main()"), V("num1", 3), V("num2", 4, 1), V("sum", "?")]},
+          {at:"s", mem:[F("main()"), V("num1", 3), V("num2", 4), V("sum", 7, 1)]},
+          {at:"p", o:"Sum is 7\n"}];
+      })()},
+      {label:"user enters 10 and -2", trace:(function(){
+        const M = (a, b, s) => [F("main()"), V("num1", a), V("num2", b), V("sum", s)];
+        return [
+          {at:"a", mem:[F("main()"), V("num1", "?", 1), V("num2", "?", 1), V("sum", "?", 1)]},
+          {at:"c1"}, {at:"d", mem:M("?", "?", "?").concat([F("getInput()"), V("number", "?", 1)])},
+          {at:"q", o:"Enter a number:"},
+          {at:"r", mem:M("?", "?", "?").concat([F("getInput()"), V("number", 10, 1)]), o:"10\n"},
+          {at:"ret"}, {at:"c1", mem:[F("main()"), V("num1", 10, 1), V("num2", "?"), V("sum", "?")]},
+          {at:"c2"}, {at:"d", mem:M(10, "?", "?").concat([F("getInput()"), V("number", "?", 1)])},
+          {at:"q", o:"Enter a number:"},
+          {at:"r", mem:M(10, "?", "?").concat([F("getInput()"), V("number", -2, 1)]), o:"-2\n"},
+          {at:"ret"}, {at:"c2", mem:[F("main()"), V("num1", 10), V("num2", -2, 1), V("sum", "?")]},
+          {at:"s", mem:[F("main()"), V("num1", 10), V("num2", -2), V("sum", 8, 1)]},
+          {at:"p", o:"Sum is 8\n"}];
+      })()}
+     ]},
+    {type:"code", title:"Example 3: receives an argument, returns nothing",
+     code:String.raw`#include <stdio.h>
+void output(int); ## Returns nothing, receives one int.
+
+int main(void)
+{
+    int num1, num2, sum;
+    printf("Enter a number 1:");
+    scanf("%d", &num1);
+    printf("Enter a number 2:");
+    scanf("%d", &num2);
+    sum = num1 + num2;
+    output(sum); //function call ## The value of sum is passed to output(). Nothing comes back, so there's no "x =".
+    return 0;
+}
+
+void output(int total) ## total receives a copy of main's sum.
+{
+    printf("Sum is %d \n", total); ## No return statement needed: the return type is void.
+}`,
+     output:"Enter a number 1:3\nEnter a number 2:4\nSum is 7 "},
+    {type:"code", title:"Example 4: receives arguments, returns a value",
+     hint:"Step through: val1 and val2 receive copies of num1 and num2.",
+     code:String.raw`#include <stdio.h>
+int calSum(int, int); ## Returns an int, receives two ints.
+
+int main(void)
+{
+    int sum, num1, num2; ## @a main's variables.
+    printf("Enter two numbers:"); ## @q
+    scanf("%d %d", &num1, &num2); ## @r Read two numbers separated by a space.
+    sum = calSum(num1, num2); //func call ## @c num1 goes into val1, num2 into val2, in that order. The returned value goes into main's sum.
+    printf("%d+%d=%d", num1, num2, sum); ## @p
+    return 0;
+}
+
+int calSum(int val1, int val2) ## @d calSum() starts. val1 and val2 receive copies of the arguments, in order.
+{
+    int sum; ## @s This sum belongs to calSum. It's a different variable from main's sum, even with the same name.
+    sum = val1 + val2; ## @add Add the two parameters and store the result in calSum's own sum.
+    return sum; //important!! ## @ret Send the value of sum back to main(). calSum's variables then disappear.
+}`,
+     trace:[
+      {at:"a", mem:[F("main()"), V("sum", "?", 1), V("num1", "?", 1), V("num2", "?", 1)]},
+      {at:"q", o:"Enter two numbers:"},
+      {at:"r", mem:[F("main()"), V("sum", "?"), V("num1", 3, 1), V("num2", 4, 1)], o:"3 4\n"},
+      {at:"c", say:"Call calSum(3, 4)."},
+      {at:"d", mem:[F("main()"), V("sum", "?"), V("num1", 3), V("num2", 4), F("calSum()"), V("val1", 3, 1), V("val2", 4, 1)], say:"val1 = 3 and val2 = 4: copies of num1 and num2."},
+      {at:"s", mem:[F("main()"), V("sum", "?"), V("num1", 3), V("num2", 4), F("calSum()"), V("val1", 3), V("val2", 4), V("sum", "?", 1)], say:"Two variables called sum now exist, one in each function."},
+      {at:"add", mem:[F("main()"), V("sum", "?"), V("num1", 3), V("num2", 4), F("calSum()"), V("val1", 3), V("val2", 4), V("sum", 7, 1)]},
+      {at:"ret", say:"Return 7. calSum's variables disappear."},
+      {at:"c", mem:[F("main()"), V("sum", 7, 1), V("num1", 3), V("num2", 4)], say:"main's sum receives 7."},
+      {at:"p", o:"3+4=7"}
+     ]},
+    {type:"quiz", qs:[
+      {q:"A function asks the user for their age and gives it back to main. Which header fits?", opts:["void getAge(void)","int getAge(void)","void getAge(int)"], a:1, why:"Receives nothing, returns an int: Example 2's pattern."},
+      {q:"A function prints a temperature it is given. Which header fits?", opts:["void showTemp(double)","double showTemp(void)","double showTemp(double)"], a:0, why:"Receives a value, returns nothing: Example 3's pattern."},
+      {type:"text", q:"Using Example 4, what does calSum(10, -4) return?", ans:["6"], why:"10 + (-4) = 6."},
+      {q:"In Example 4, is calSum's sum the same variable as main's sum?", opts:["Yes, same name","No, each function has its own variables"], a:1, why:"Local variables belong to their function."},
+      {q:"Which line is required in a function whose return type is int?", opts:["printf(...)","return value;","void"], a:1, why:"An int function must return an int."}
+    ]}
+  ]
+});
+
+/* ============ 5. VARIABLES AND MEMORY ============ */
+MODULES.push({
+  id:"memory", title:"Function variables and memory",
+  lead:"Each function gets its own variables, so names can repeat without clashing.",
+  blocks:[
+    {type:"ideas", items:[
+      "Variables declared in a function (including its parameters) are <b>local</b>: they belong to that function, in their own place in memory.",
+      "Two functions can both have a variable called <code>a</code>. They are different variables.",
+      "The names in the call don't have to match the names in the definition. Only the <b>number, order and types</b> must match.",
+      "<b>Call by value</b>: the function receives a <b>copy</b> of each argument. Changing the copy doesn't change the caller's variable. (Call by reference, which can change it, comes in Topic 4 with pointers.)"
+    ]},
+    {type:"code", title:"Same names, different variables (slides 31–32)",
+     hint:"Step through: main's a and b and func's a and b sit in separate places.",
+     code:String.raw`#include <stdio.h>
+int func(int, int); /*func prototype*/
+
+int main(void)
+{
+    int a = 4, b = 5, x = 20, y = 30, sum; ## @v main's five variables.
+    sum = func(a, b); //same var. names as in the definition ## @c1 The arguments have the same names as func's parameters. That's allowed, but they're still different variables.
+    printf("\n%d + %d = %d", a, b, sum); ## @p1
+    sum = func(x, y); //different var. names ## @c2 Different names work just as well: x's value goes to func's a, and y's to func's b.
+    printf("\n%d + %d = %d", x, y, sum); ## @p2
+    return 0;
+}
+
+int func(int a, int b) /*func definition*/ ## @d func() starts. Its parameters a and b are NEW variables that receive copies of the arguments.
+{
+    int sum; ## @s func's own sum, separate from main's sum.
+    sum = a + b; ## @add Add func's a and b.
+    return sum; ## @r Send the result back to main(). func's variables disappear.
+}`,
+     trace:(function(){
+       const main = s => [F("main()"), V("a", 4), V("b", 5), V("x", 20), V("y", 30), V("sum", s)];
+       return [
+        {at:"v", mem:[F("main()"), V("a", 4, 1), V("b", 5, 1), V("x", 20, 1), V("y", 30, 1), V("sum", "?", 1)]},
+        {at:"c1", say:"Call func(4, 5)."},
+        {at:"d", mem:main("?").concat([F("func(): first call"), V("a", 4, 1), V("b", 5, 1)]), say:"func gets its OWN a and b, holding copies: 4 and 5."},
+        {at:"s", mem:main("?").concat([F("func(): first call"), V("a", 4), V("b", 5), V("sum", "?", 1)])},
+        {at:"add", mem:main("?").concat([F("func(): first call"), V("a", 4), V("b", 5), V("sum", 9, 1)])},
+        {at:"r", say:"Return 9. func's variables are removed."},
+        {at:"c1", mem:main(9).map((r, i) => i === 5 ? V("sum", 9, 1) : r)},
+        {at:"p1", o:"\n4 + 5 = 9"},
+        {at:"c2", say:"Call func(20, 30)."},
+        {at:"d", mem:main(9).concat([F("func(): second call"), V("a", 20, 1), V("b", 30, 1)]), say:"New copies: func's a = 20 and b = 30. main's a and b are still 4 and 5."},
+        {at:"s", mem:main(9).concat([F("func(): second call"), V("a", 20), V("b", 30), V("sum", "?", 1)])},
+        {at:"add", mem:main(9).concat([F("func(): second call"), V("a", 20), V("b", 30), V("sum", 50, 1)])},
+        {at:"r"},
+        {at:"c2", mem:main(50).map((r, i) => i === 5 ? V("sum", 50, 1) : r)},
+        {at:"p2", o:"\n20 + 30 = 50"}];
+     })()},
+    {type:"code", title:"Call by value: the function changes only its copy",
+     code:String.raw`void addBonus(int mark) ## mark is a copy of the caller's value.
+{
+    mark = mark + 5; ## Changes the copy only.
+}
+
+int main(void)
+{
+    int mark = 60;
+    addBonus(mark);
+    printf("%d", mark); ## Prints 60: main's mark was never changed. To change it, the function would return the new value (mark = addBonus(mark);), or use a pointer (Topic 4).
+    return 0;
+}`,
+     output:"60"},
+    {type:"quiz", qs:[
+      {q:"main has int a = 4; and calls func(a), whose parameter is also named a. func sets a = 100. What is main's a afterwards?", opts:["100","4"], a:1, why:"func's a is a separate copy."},
+      {q:"Must the variable names in a call match the parameter names in the definition?", opts:["Yes","No, only the number, order and types must match"], a:1, why:"func(x, y) works with int func(int a, int b)."},
+      {type:"text", q:"Using func from the example, what does printf(\"%d\", func(7, 8)); print?", ans:["15"], why:"func returns 7 + 8 = 15, which printf prints."},
+      {q:"What does \"call by value\" mean?", opts:["The function receives a copy of each argument","The function can change the caller's variables","The function returns a value"], a:0, why:"Only the value is passed, not the variable itself."}
+    ]}
+  ]
+});
+
+/* ============ 6. ARGUMENTS, HEADER FILES AND COMMON ERRORS ============ */
+MODULES.push({
+  id:"errors", title:"Arguments, header files and common errors",
+  lead:"The rules every call must follow, and the mistakes that break them.",
+  blocks:[
+    {type:"ideas", items:[
+      "The <b>number</b> of arguments in a call must equal the number of parameters.",
+      "The <b>order</b> must match: the first argument goes to the first parameter, the second to the second, and so on.",
+      "The <b>type</b> of each argument must match its parameter.",
+      "Prototypes can go in your own header file (e.g. <code>myfunctions.h</code>), included with quotes: <code>#include \"myfunctions.h\"</code>. Quotes mean \"look in my program's folder\"; <code>&lt; &gt;</code> means \"look in the standard library folder\".",
+      "Common errors: forgetting to store a returned value; invalid function names (the same rules as variable names); the wrong number, order or type of arguments."
+    ]},
+    {type:"tool", tool:"argTool", title:"Try it: does this call match the prototype?"},
+    {type:"tool", tool:"bugTool", title:"Bug hunt: click the line with the mistake"},
+    {type:"quiz", qs:[
+      {q:"Prototype: double area(double, double); Which call is correct?", opts:["area(5.0);","x = area(2.0, 3.5);","x = area(2.0, 3.5, 1.0);"], a:1, why:"Two doubles in, and the result is stored."},
+      {q:"#include \"tools.h\" — where does the compiler look first?", opts:["The standard library folder","The same folder as the program"], a:1, why:"Quotes are for your own header files."},
+      {q:"Which is a valid function name?", opts:["calc-sum","2total","calc_sum"], a:2, why:"The same rules as variables: letters, digits and _, not starting with a digit."},
+      {q:"void show(int n) is called as x = show(5);. What's wrong?", opts:["Nothing","show returns nothing, so there's no value to store","5 should be 5.0"], a:1, why:"A void function has no return value."}
+    ]}
+  ]
+});
+
+const TOOLS = {};
+function chipRow(labels, onPick, start){
+  const row = el("div", {class:"chips", role:"group"});
+  const bs = labels.map((l, i) => {
+    const b = el("button", {class:"chip", type:"button", "aria-pressed": String(i === start)}, esc(l));
+    b.onclick = () => { bs.forEach(x => x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); onPick(i); };
+    row.appendChild(b); return b;
+  });
+  return row;
+}
+function field(label, input){ const l = el("label", {class:"field"}, esc(label)); l.appendChild(input); return l; }
+const KEYWORDS = "auto break case char const continue default do double else enum extern float for goto if int long register return short signed sizeof static struct switch typedef union unsigned void volatile while".split(" ");
+const sample = {int:"7", double:"2.5", char:"'A'", float:"1.5f"};
+
+/* ---------- function builder ---------- */
+TOOLS.builderTool = function(w){
+  const TYPES = ["void", "int", "double", "char"];
+  const ret = el("select", null, TYPES.map(t => `<option${t === "int" ? " selected" : ""}>${t}</option>`).join(""));
+  const name = el("input", {type:"text", value:"calSum", style:"width:170px;font:15px var(--mono)"});
+  const params = [0, 1, 2].map(i => {
+    const t = el("select", null, ["(none)", "int", "double", "char"].map((x, k) => `<option${(i < 2 && x === "int") ? " selected" : ""}>${x}</option>`).join(""));
+    const n = el("input", {type:"text", value:["val1", "val2", "c"][i], style:"width:90px;font:14px var(--mono)"});
+    return {t, n};
+  });
+  const f = el("div", {class:"fields"});
+  f.append(field("Returns", ret), field("Function name", name));
+  params.forEach((p, i) => { const box = el("div", {class:"field"}, "Parameter " + (i + 1)); const r = el("div", {style:"display:flex;gap:6px"}); r.append(p.t, p.n); box.appendChild(r); f.appendChild(box); });
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Choose what the function returns, its name and its parameters. You get the prototype, the definition and a correct call."), f, out);
+  function valid(n){ return /^[A-Za-z_][A-Za-z0-9_]*$/.test(n) && !KEYWORDS.includes(n); }
+  function draw(){
+    const r = ret.value, n = name.value.trim();
+    const ps = params.filter(p => p.t.value !== "(none)").map(p => ({t:p.t.value, n:p.n.value.trim() || "x"}));
+    if (!valid(n)){ out.innerHTML = `<p class="readout warn">"${esc(n)}" isn't a valid function name: use letters, digits and _, don't start with a digit, and don't use a keyword.</p>`; return; }
+    const bad = ps.find(p => !valid(p.n)); if (bad){ out.innerHTML = `<p class="readout warn">Parameter name "${esc(bad.n)}" isn't valid.</p>`; return; }
+    const proto = `${r} ${n}(${ps.length ? ps.map(p => p.t).join(", ") : "void"});`;
+    const header = `${r} ${n}(${ps.length ? ps.map(p => p.t + " " + p.n).join(", ") : "void"})`;
+    const body = r === "void" ? "    /* do the task, e.g. printf(...) */" : `    ${r} result = ${r === "char" ? "'?'" : "0"};\n    /* work out result */\n    return result;`;
+    const args = ps.map(p => sample[p.t]).join(", ");
+    const call = r === "void" ? `${n}(${args});` : `${r} answer;\nanswer = ${n}(${args});`;
+    out.innerHTML = `<div class="scroll"><table class="ref">
+      <tr><th style="width:150px">Part</th><th>Code</th></tr>
+      <tr><td><b>1. Prototype</b><br><span class="hint">before main()</span></td><td><pre class="snip" style="margin:0">${hl(proto)}</pre></td></tr>
+      <tr><td><b>2. Definition</b><br><span class="hint">after main()</span></td><td><pre class="snip" style="margin:0">${[header, "{", ...body.split("\n"), "}"].map(hl).join("\n")}</pre></td></tr>
+      <tr><td><b>3. Call</b><br><span class="hint">inside main()</span></td><td><pre class="snip" style="margin:0">${call.split("\n").map(hl).join("\n")}</pre></td></tr></table></div>
+      <p class="readout">${r === "void" ? "A void function returns nothing, so the call stands alone and there's no return statement." : "It returns " + (r === "int" ? "an " : "a ") + r + ", so the definition needs return, and the call stores the result in a variable."} ${ps.length ? "The call passes " + ps.length + " argument" + (ps.length > 1 ? "s" : "") + " in the same order and types as the parameters." : "It takes no arguments, so the prototype says void and the call has empty brackets."}</p>`;
+  }
+  [ret, name].concat(params.flatMap(p => [p.t, p.n])).forEach(e => e.oninput = draw); draw();
+};
+
+/* ---------- does the call match? ---------- */
+TOOLS.argTool = function(w){
+  const proto = "double payment(int units, double rate, char tariff);";
+  const CALLS = [
+    {c:"bill = payment(350, 0.218, 'A');", ok:true, why:"3 arguments, in order: int, double, char. The result is stored."},
+    {c:"bill = payment(0.218, 350, 'A');", ok:false, why:"Wrong order: the first parameter is an int (units), but 0.218 is passed. The values land in the wrong parameters (0.218 becomes 0 units)."},
+    {c:"bill = payment(350, 0.218);", ok:false, why:"Too few arguments: the prototype needs 3. The compiler reports an error."},
+    {c:"payment(350, 0.218, 'A');", ok:"warn", why:"It compiles, but the returned payment is thrown away. Store it: bill = payment(...);"},
+    {c:"bill = payment(350, 0.218, 'A', 2);", ok:false, why:"Too many arguments: the compiler reports an error."},
+    {c:"bill = payment(units, rate, tariff);", ok:true, why:"Variables can be passed too. Their names may match the parameter names or not; only the number, order and types matter."}
+  ];
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "The prototype is fixed. Pick a call and see whether it's correct."),
+    el("pre", {class:"snip"}, hl(proto)), chipRow(CALLS.map((c, i) => "Call " + (i + 1)), k => draw(k), 0), out);
+  function draw(k){
+    const c = CALLS[k];
+    out.innerHTML = `<pre class="snip">${hl(c.c)}</pre><p class="readout">${c.ok === true ? '<span class="big okc">✓ Correct</span>' : c.ok === "warn" ? '<span class="big" style="color:var(--mid)">⚠ Allowed, but probably a mistake</span>' : '<span class="big warn">✗ Wrong</span>'}<br>${esc(c.why)}</p>`;
+  }
+  draw(0);
+};
+
+/* ---------- bug hunt ---------- */
+TOOLS.bugTool = function(w){
+  const B = [
+    {c:["#include <stdio.h>", "int getInput(void)", "", "int main(void)", "{"], bad:[1], why:"A prototype must end with a semicolon: int getInput(void); (slide 26 has this mistake)."},
+    {c:["int square(int n)", "{", "    int result = n * n;", "}"], bad:[3, 2], why:"The function promises an int but never returns one. Add return result; before the }."},
+    {c:["int calSum(int, int);", "int main(void)", "{", "    int a = 2, b = 3, sum;", "    calSum(a, b);", "    printf(\"%d\", sum);", "}"], bad:[4], why:"The returned value is thrown away, so sum is never set. Write sum = calSum(a, b);"},
+    {c:["void show(int n);", "int main(void)", "{", "    int x;", "    x = show(5);", "}"], bad:[4], why:"show is void, so it returns nothing that could be stored in x. Call it as show(5); on its own."},
+    {c:["double average(double, double);", "int main(void)", "{", "    double avg = average(4.0);", "}"], bad:[3], why:"average needs two arguments, but only one is passed."},
+    {c:["int 2nd_max(int a, int b);"], bad:[0], why:"A function name can't start with a digit. Use second_max."},
+    {c:["void greet(void);", "int main(void)", "{", "    greet;", "    return 0;", "}"], bad:[3], why:"Without brackets, the function isn't called. Write greet();"},
+    {c:["int main(void)", "{", "    printf(\"%d\", twice(4));", "    return 0;", "}", "int twice(int n) { return 2 * n; }"], bad:[0, 2], why:"There's no prototype for twice() before main() uses it. Add int twice(int); above main()."}
+  ];
+  let k = 0, score = 0, tried = false, solved = false;
+  const box = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Each snippet has one mistake. Click the line where it is."), box);
+  function draw(msg){
+    if (k >= B.length){
+      box.innerHTML = `<p class="readout"><span class="big">${score} / ${B.length}</span> found on the first click.</p>`;
+      const b = el("button", {class:"btn primary", type:"button"}, "Hunt again"); b.onclick = () => { k = 0; score = 0; tried = false; solved = false; draw(); }; box.appendChild(b); return;
+    }
+    const s = B[k];
+    box.innerHTML = `<p class="hint" style="margin:0 0 6px">Bug ${k + 1} of ${B.length}</p>`;
+    const cb = el("div", {class:"codebox", style:"max-width:560px"}), ol = el("ol");
+    s.c.forEach((line, i) => {
+      const li = el("li"), b = el("button", {class:"ln", type:"button"}, hl(line) || " ");
+      b.onclick = () => pick(i);
+      if (solved && s.bad.includes(i)) b.classList.add("on");
+      li.appendChild(b); ol.appendChild(li);
+    });
+    cb.appendChild(ol); box.appendChild(cb);
+    if (msg) box.appendChild(el("div", null, msg));
+    if (solved){
+      const nb = el("button", {class:"btn primary", type:"button", style:"margin-top:10px"}, k === B.length - 1 ? "See score" : "Next bug");
+      nb.onclick = () => { k++; tried = false; solved = false; draw(); };
+      box.appendChild(nb); nb.focus();
+    }
+  }
+  function pick(i){
+    if (solved) return;
+    const s = B[k];
+    if (s.bad.includes(i)){ if (!tried) score++; solved = true; draw(`<div class="fb ok"><b>Found it.</b>${esc(s.why)}</div>`); }
+    else { tried = true; draw(`<div class="fb no"><b>This line is fine.</b>Check the prototype, the return value, and the number of arguments.</div>`); }
+  }
+  draw();
+};
+
+/* ---------- progress tracking: SCORM 1.2 (Moodle) with a local fallback ---------- */
+const TRACK = (function(){
+  let api = null;
+  function findAPI(win){
+    let n = 0;
+    try {
+      while (win && !win.API && win.parent && win.parent !== win && n < 10){ win = win.parent; n++; }
+      return win && win.API ? win.API : null;
+    } catch(e){ return null; }
+  }
+  api = findAPI(window);
+  if (!api){ try { if (window.opener) api = findAPI(window.opener); } catch(e){ api = null; } }
+
+  const t0 = Date.now();
+  let name = "", location = "", finished = false;
+  const Q = [];            // flat list of questions: {key, m, i, q, n}
+  const rec = {};          // key -> {t: tries, w: wrong, c: completed, f: first-try correct, v: revealed}
+  let ch = 0, chn = 0, chTotal = 10; // best challenge score, challenge attempts
+  const LS = CONFIG.store + "-rec";
+
+  const get = k => { try { return api ? String(api.LMSGetValue(k)) : ""; } catch(e){ return ""; } };
+  const set = (k, v) => { try { if (api) api.LMSSetValue(k, String(v)); } catch(e){} };
+  const commit = () => { try { if (api) api.LMSCommit(""); } catch(e){} };
+  const clip = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n || 250);
+  const hms = ms => { const s = Math.floor(ms/1000); const p = x => String(x).padStart(2,"0"); return String(Math.floor(s/3600)).padStart(4,"0") + ":" + p(Math.floor(s/60)%60) + ":" + p(s%60); };
+  const clock = () => { const d = new Date(), p = x => String(x).padStart(2,"0"); return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); };
+  const qid = it => CONFIG.code + "-" + it.m.id + "-Q" + (it.i + 1);
+  const answerText = q => q.type === "text" ? q.ans[0] : (typeof q.opts[q.a] === "string" ? q.opts[q.a] : q.opts[q.a].t);
+
+  /* compact save format: "n:t:w:c:f:v;..." | ch | chn */
+  function pack(){
+    const parts = Q.filter(it => rec[it.key]).map(it => { const r = rec[it.key]; return [it.n, r.t, r.w, r.c, r.f, r.v || 0].join(":"); });
+    return "v1|" + parts.join(";") + "|" + ch + "|" + chn;
+  }
+  function unpack(s){
+    if (!s || s.indexOf("v1|") !== 0) return;
+    const [, qs, a, b] = s.split("|");
+    (qs || "").split(";").filter(Boolean).forEach(p => {
+      const [n, t, w, c, f, v] = p.split(":").map(Number);
+      if (Q[n]) rec[Q[n].key] = {t, w, c, f, v};
+    });
+    ch = +a || 0; chn = +b || 0;
+  }
+
+  function modScore(m){
+    const items = Q.filter(it => it.m === m);
+    return items.length ? Math.round(100 * items.filter(it => rec[it.key] && rec[it.key].f).length / items.length) : 0;
+  }
+  function stats(){
+    let done = 0, first = 0, tries = 0, wrong = 0, attempted = 0;
+    Q.forEach(it => { const r = rec[it.key]; if (!r) return; attempted++; tries += r.t; wrong += r.w; if (r.c) done++; if (r.f) first++; });
+    return {total:Q.length, attempted, done, first, tries, wrong, mark: Q.length ? Math.round(100 * first / Q.length) : 0, ch, chn, chTotal};
+  }
+
+  function pushQuestion(it){
+    const r = rec[it.key]; if (!r || !api) return;
+    const base = "cmi.interactions." + it.n + ".";
+    set(base + "id", qid(it));
+    set(base + "student_response", clip((r.last || (r.c ? "correct" : "-")) + " | tries " + r.t + " | wrong " + r.w + (r.v ? " | answer revealed" : "")));
+    set(base + "result", r.c ? "correct" : "wrong");
+    set(base + "time", clock());
+  }
+  function pushObjectives(){
+    if (!api) return;
+    MODULES.forEach((m, k) => {
+      const items = Q.filter(it => it.m === m), any = items.some(it => rec[it.key]);
+      const all = items.length && items.every(it => rec[it.key] && rec[it.key].c);
+      set("cmi.objectives." + k + ".score.raw", modScore(m));
+      set("cmi.objectives." + k + ".status", all ? "completed" : any ? "incomplete" : "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".score.raw", Math.round(100 * ch / chTotal));
+    set("cmi.objectives." + k + ".status", chn ? "completed" : "not attempted");
+  }
+  function save(){
+    const s = stats();
+    if (api){
+      set("cmi.core.score.min", 0); set("cmi.core.score.max", 100);
+      set("cmi.core.score.raw", s.mark);
+      set("cmi.core.lesson_status", s.done === s.total ? "completed" : "incomplete");
+      set("cmi.core.lesson_location", location);
+      set("cmi.suspend_data", pack());
+      pushObjectives();
+      commit();
+    } else {
+      try { localStorage.setItem(LS, pack()); } catch(e){}
+    }
+  }
+  /* SCORM 1.2 in Moodle creates list entries in order, so set every question and topic up once, in sequence */
+  function initLists(){
+    Q.forEach(it => {
+      const base = "cmi.interactions." + it.n + ".";
+      set(base + "id", qid(it));
+      set(base + "type", "fill-in");
+      set(base + "weighting", 1);
+      set(base + "correct_responses.0.pattern", clip(answerText(it.q)));
+    });
+    MODULES.forEach((m, k) => {
+      set("cmi.objectives." + k + ".id", CONFIG.code + "-" + m.id);
+      set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+      set("cmi.objectives." + k + ".status", "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".id", CONFIG.code + "-final-challenge");
+    set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+    set("cmi.objectives." + k + ".status", "not attempted");
+  }
+
+  function init(){
+    MODULES.forEach(m => { const b = m.blocks.find(b => b.type === "quiz"); (b ? b.qs : []).forEach((q, i) => Q.push({key: m.id + ":" + i, m, i, q, n: Q.length})); });
+    if (api){
+      try { api.LMSInitialize(""); } catch(e){}
+      name = get("cmi.core.student_name");
+      location = get("cmi.core.lesson_location");
+      unpack(get("cmi.suspend_data"));
+      const st = get("cmi.core.lesson_status");
+      const icount = parseInt(get("cmi.interactions._count"), 10) || 0;
+      if (icount < Q.length) initLists();
+      if (!st || st === "not attempted") set("cmi.core.lesson_status", "incomplete");
+      set("cmi.core.exit", "suspend");
+      commit();
+    } else {
+      try { unpack(localStorage.getItem(LS)); } catch(e){}
+    }
+  }
+  function finish(){
+    if (finished || !api) return;
+    finished = true;
+    set("cmi.core.session_time", hms(Date.now() - t0));
+    set("cmi.core.exit", "suspend");
+    save();
+    try { api.LMSFinish(""); } catch(e){}
+  }
+  window.addEventListener("pagehide", finish);
+  window.addEventListener("beforeunload", finish);
+
+  return {
+    init, stats, modScore,
+    get connected(){ return !!api; },
+    get name(){ return name; },
+    get location(){ return location; },
+    questions: () => Q,
+    rec: key => rec[key],
+    done: key => !!(rec[key] && rec[key].c),
+    record(key, ok, resp, revealed){
+      const it = Q.find(x => x.key === key); if (!it) return;
+      const r = rec[key] || (rec[key] = {t:0, w:0, c:0, f:0, v:0});
+      if (r.c) return;                       // already completed: further answers are practice
+      r.t++;
+      if (revealed){ r.w++; r.v = 1; }
+      else if (ok){ r.c = 1; if (r.t === 1) r.f = 1; }
+      else r.w++;
+      r.last = resp;
+      pushQuestion(it); save();
+    },
+    challenge(score, of){
+      chTotal = of || 10; chn++; if (score > ch) ch = score; save();
+    },
+    loc(id){ location = id; if (api){ set("cmi.core.lesson_location", id); commit(); } },
+    reset(){ if (api) return; Object.keys(rec).forEach(k => delete rec[k]); ch = 0; chn = 0; save(); }
+  };
+})();
+
+
+/* ---------- utilities ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function el(tag, attrs, html){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === "class") e.className = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ---------- progress (see track.js) ---------- */
+function modQuiz(m){ const b = m.blocks.find(b => b.type === "quiz"); return b ? b.qs : []; }
+function modDone(m){ return modQuiz(m).filter((q,i) => TRACK.done(m.id + ":" + i)).length; }
+
+/* ---------- C syntax highlighting ---------- */
+const KW = new Set("int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default".split(" "));
+const TOK = /(\/\/.*$|\/\*.*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^\s*#\s*\w+(?:\s*<[^>]*>)?|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g;
+function hl(line){
+  let out = "", last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(line))){
+    out += esc(line.slice(last, m.index));
+    const t = m[0]; let c = "";
+    if (t.startsWith("//") || t.startsWith("/*")) c = "c";
+    else if (t[0] === '"' || t[0] === "'") c = "s";
+    else if (/^\s*#/.test(t)) c = "p";
+    else if (KW.has(t)) c = "k";
+    else if (/^\d/.test(t)) c = "n";
+    else if (/^\s*\(/.test(line.slice(m.index + t.length))) c = "f";
+    out += c ? `<span class="tk-${c}">${esc(t)}</span>` : esc(t);
+    last = m.index + t.length;
+    if (t.length === 0) TOK.lastIndex++;
+  }
+  return out + esc(line.slice(last));
+}
+function defaultNote(code){
+  const t = code.trim();
+  if (/^[{}];?\s*(\/\/.*)?$/.test(t)) return "A curly brace marks where a block of statements starts or ends.";
+  if (/^#include\s*<stdio\.h>/.test(t)) return "Includes the standard input/output library, so printf() and scanf() can be used.";
+  if (/^#include\s*<string\.h>/.test(t)) return "Includes the string library (strcpy, strcmp, strlen, ...).";
+  if (/^int main\s*\(/.test(t)) return "main() is where every C program starts running.";
+  if (/^return 0;/.test(t)) return "Ends main() and reports that the program finished normally.";
+  if (/^else$/.test(t)) return "Runs the next statement when the if condition is false.";
+  if (/^printf\(/.test(t)) return "Prints to the screen. Each % placeholder is replaced by the matching value after the comma.";
+  return "Nothing tricky on this line. The lines with a marker on the left have the key explanations.";
+}
+
+/* ---------- code walkthrough component ---------- */
+function codeWalk(ex){
+  const lines = ex.code.split("\n").map(raw => {
+    const i = raw.indexOf(" ## ");
+    let code = i >= 0 ? raw.slice(0, i).replace(/\s+$/, "") : raw;
+    let note = i >= 0 ? raw.slice(i + 4).trim() : "";
+    let id = null;
+    const mm = note.match(/^@(\w+)\s*/);
+    if (mm){ id = mm[1]; note = note.slice(mm[0].length); }
+    return {code, note, id, explicit: !!note};
+  });
+  const wrap = el("div", {class:"block"});
+  wrap.classList.add("walkblock");
+  const titleRow = el("div", {class:"walkhead"});
+  titleRow.appendChild(el("h3", null, esc(ex.title)));
+  const bigBtn = el("button", {class:"btn small enlarge", type:"button", "aria-pressed":"false", title:"Show this code example full size"}, "⤢ Enlarge");
+  bigBtn.onclick = () => toggleBig(wrap, bigBtn);
+  titleRow.appendChild(bigBtn);
+  wrap.appendChild(titleRow);
+  if (ex.hint) wrap.appendChild(el("p", {class:"hint"}, ex.hint));
+  const walk = el("div", {class:"walk"});
+  const box = el("div", {class:"codebox"});
+  const ol = el("ol");
+  const btns = [];
+  lines.forEach((ln, idx) => {
+    const li = el("li");
+    const blank = !ln.code.trim();
+    const b = el(blank ? "span" : "button", {class:"ln" + (blank ? " blank" : "") + (ln.explicit ? " noted" : "")}, hl(ln.code) || " ");
+    if (!blank){
+      b.setAttribute("type","button");
+      b.setAttribute("aria-label", "Line " + (idx+1) + ": " + ln.code.trim());
+      b.addEventListener("click", () => showLine(idx));
+    }
+    btns.push(b); li.appendChild(b); ol.appendChild(li);
+  });
+  box.appendChild(ol); walk.appendChild(box);
+
+  const side = el("div", {class:"side"});
+  const exp = el("div", {class:"explain", "aria-live":"polite"}, `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`);
+  side.appendChild(exp);
+  walk.appendChild(side);
+  wrap.appendChild(walk);
+
+  function setOn(idx){ btns.forEach((b,i) => b.classList && b.classList.toggle("on", i === idx)); }
+  function noteOf(idx){ return lines[idx].note || defaultNote(lines[idx].code); }
+  function showLine(idx){
+    setOn(idx);
+    exp.innerHTML = `<div class="lbl">Line ${idx+1}</div><div class="txt">${noteOf(idx)}</div>`;
+  }
+
+  if (ex.trace || ex.runs){
+    const runs = ex.runs || [{label:"", trace:ex.trace}];
+    let steps = runs[0].trace;
+    let cur = -1;
+    if (ex.runs){
+      const pickRow = el("div", {class:"runpick"}, `<span class="stepc">Input:</span>`);
+      pickRow.appendChild(chipRow(runs.map(r => r.label), i => { steps = runs[i].trace; cur = -1; setOn(-1); markRan(-1); render(); }, 0));
+      side.appendChild(pickRow);
+    }
+    const ctrl = el("div", {class:"ctrl"});
+    const bStart = el("button", {class:"btn primary", type:"button"}, "Run step by step");
+    const bPrev = el("button", {class:"btn small", type:"button", "aria-label":"Previous step"}, "Back");
+    const bNext = el("button", {class:"btn small", type:"button", "aria-label":"Next step"}, "Next");
+    const bReset = el("button", {class:"btn small", type:"button"}, "Reset");
+    const cnt = el("span", {class:"stepc"});
+    ctrl.append(bStart, bPrev, bNext, bReset, cnt);
+    const memWrap = el("div");
+    const con = el("pre", {class:"console", "aria-live":"polite"});
+    side.append(ctrl, memWrap, con,
+      el("div", {class:"legend"}, CONFIG.legend));
+    const lineById = id => lines.findIndex(l => l.id === id);
+    function markRan(upto){
+      const set = new Set();
+      for (let i = 0; i <= upto; i++) set.add(lineById(steps[i].at));
+      btns.forEach((b, i) => b.classList && b.classList.toggle("ran", set.has(i)));
+    }
+    function render(){
+      const running = cur >= 0;
+      bStart.hidden = running; bPrev.hidden = bNext.hidden = bReset.hidden = !running;
+      bPrev.disabled = cur <= 0; bNext.disabled = cur >= steps.length - 1;
+      cnt.textContent = running ? `Step ${cur+1} of ${steps.length}` : "";
+      if (!running){
+        memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><td style="font-family:var(--sans);color:var(--muted)">Press Run step by step to start.</td></tr></table>`;
+        con.innerHTML = `<span class="lbl">Output</span>`;
+        return;
+      }
+      let mem = [], out = "";
+      for (let i = 0; i <= cur; i++){
+        if (steps[i].mem) mem = steps[i].mem;
+        else mem = mem.map(r => Object.assign({}, r, {f:(r.f||"").replace("c","")}));
+        if (steps[i].o) out += steps[i].o;
+      }
+      const s = steps[cur];
+      const li = lineById(s.at);
+      setOn(li); markRan(cur);
+      exp.innerHTML = `<div class="lbl">Step ${cur+1}: line ${li+1}</div><div class="txt">${s.say ? "<p style='margin:0 0 6px'><b>" + s.say + "</b></p>" : ""}${lines[li].note || (s.say ? "" : defaultNote(lines[li].code))}</div>`;
+      let rows = "";
+      const hasA = mem.some(r => r.a);
+      const nc = hasA ? 3 : 2;
+      if (!mem.length) rows = `<tr><td colspan="${nc}" style="font-family:var(--sans);color:var(--muted)">Nothing stored yet.</td></tr>`;
+      mem.forEach(r => {
+        if (r.f.includes("h")) { rows += `<tr class="frame"><td colspan="${nc}">${esc(r.n)}</td></tr>`; return; }
+        const p = r.f.includes("p");
+        rows += `<tr class="${r.f.includes("c") ? "chg" : ""}"><td>${esc(r.n)}</td><td class="v${p ? " p" : ""}">${esc(r.v)}${p && r.to ? ` <span class="to">→ ${esc(r.to)}</span>` : ""}</td>${hasA ? `<td class="a">${esc(r.a)}</td>` : ""}</tr>`;
+      });
+      memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><th>variable</th><th>value</th>${hasA ? "<th>address</th>" : ""}</tr>${rows}</table>`;
+      con.innerHTML = `<span class="lbl">Output</span>` + esc(out);
+    }
+    bStart.onclick = () => { cur = 0; render(); bNext.focus(); };
+    bNext.onclick = () => { if (cur < steps.length - 1){ cur++; render(); } };
+    bPrev.onclick = () => { if (cur > 0){ cur--; render(); } };
+    bReset.onclick = () => { cur = -1; setOn(-1); markRan(-1); exp.innerHTML = `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`; render(); bStart.focus(); };
+    render();
+  } else if (ex.output){
+    const bOut = el("button", {class:"btn", type:"button", "aria-expanded":"false"}, "Show output");
+    const con = el("pre", {class:"console"}); con.hidden = true;
+    con.innerHTML = `<span class="lbl">Output</span>` + esc(ex.output);
+    bOut.onclick = () => { con.hidden = !con.hidden; bOut.textContent = con.hidden ? "Show output" : "Hide output"; bOut.setAttribute("aria-expanded", String(!con.hidden)); };
+    side.append(el("div", {class:"ctrl"}), con);
+    side.children[1].appendChild(bOut);
+  }
+  if (ex.after) wrap.appendChild(el("p", {class:"hint", style:"margin:14px 0 0"}, ex.after));
+  return wrap;
+}
+
+/* ---------- quiz component ---------- */
+function norm(s){ return String(s).trim().replace(/^["']|["']$/g, "").replace(/\s+/g, " ").toLowerCase(); }
+function questionEl(q, key, onResult, oneShot, onAttempt){
+  const att = (ok, resp, rev) => { if (onAttempt) onAttempt(ok, resp, rev); };
+  const d = el("div", {class:"q"});
+  d.appendChild(el("p", {class:"qt"}, esc(q.q)));
+  if (q.code) d.appendChild(el("pre", null, q.code.split("\n").map(hl).join("\n")));
+  const fb = el("div", {"aria-live":"polite"});
+  let settled = false, tries = 0;
+  const done = (ok) => { if (!settled){ settled = true; onResult && onResult(ok, tries); } };
+  if (q.type === "text"){
+    const row = el("div", {class:"textans"});
+    const inp = el("input", {type:"text", "aria-label":"Your answer", autocomplete:"off", spellcheck:"false", placeholder:"Type your answer"});
+    const bt = el("button", {class:"btn", type:"button"}, "Check");
+    const show = el("button", {class:"btn small", type:"button"}, "Show answer"); show.hidden = true;
+    row.append(inp, bt, show); d.appendChild(row);
+    const check = () => {
+      if (settled || !inp.value.trim()) return;
+      tries++;
+      const ok = q.ans.some(a => norm(a) === norm(inp.value));
+      att(ok, inp.value.trim());
+      if (ok){
+        fb.innerHTML = `<div class="fb ok"><b>Correct.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; show.hidden = true; done(true);
+      } else if (oneShot){
+        fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${esc(q.ans[0])}.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; done(false);
+      } else {
+        fb.innerHTML = `<div class="fb no"><b>Not quite.</b>Trace it one line at a time and try again${tries > 1 ? ", or reveal the answer" : ""}.</div>`;
+        if (tries > 1) show.hidden = false;
+      }
+    };
+    bt.onclick = check;
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    show.onclick = () => { att(false, "", true); fb.innerHTML = `<div class="fb no"><b>Answer: ${esc(q.ans[0])}</b>${q.why}</div>`; inp.value = q.ans[0]; inp.disabled = bt.disabled = true; show.hidden = true; settled = true; };
+  } else {
+    const opts = q.opts.map(o => typeof o === "string" ? {t:o} : o);
+    const box = el("div", {class:"opts"});
+    const bs = opts.map((o, i) => {
+      const b = el("button", {class:"opt", type:"button"}, `<span class="k">${"ABCD"[i]}</span><span>${esc(o.t)}</span>`);
+      b.onclick = () => {
+        if (settled) return;
+        tries++;
+        att(i === q.a, "ABCD"[i] + ". " + o.t);
+        if (i === q.a){
+          b.classList.add("right");
+          bs.forEach(x => x.disabled = true);
+          fb.innerHTML = `<div class="fb ok"><b>${tries === 1 ? "Correct." : "Correct — you got there."}</b>${q.why}</div>`;
+          done(true);
+        } else {
+          b.classList.add("wrong"); b.disabled = true;
+          if (oneShot){
+            bs[q.a].classList.add("right"); bs.forEach(x => x.disabled = true);
+            fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${"ABCD"[q.a]}.</b>${o.fb ? o.fb + " " : ""}${q.why}</div>`;
+            done(false);
+          } else {
+            fb.innerHTML = `<div class="fb no"><b>Not quite.</b>${o.fb ? o.fb + " " : ""}Try another option.</div>`;
+          }
+        }
+      };
+      box.appendChild(b); return b;
+    });
+    d.appendChild(box);
+  }
+  d.appendChild(fb);
+  return d;
+}
+function quizBlock(m, qs){
+  const w = el("div", {class:"block"});
+  const head = el("h3", null, "Check your understanding");
+  const sc = el("p", {class:"hint"});
+  const upd = () => { const n = qs.filter((q,i) => TRACK.done(m.id + ":" + i)).length; sc.innerHTML = `<span class="score">${n} of ${qs.length}</span> answered correctly. Wrong answers explain why — keep trying until you get each one.`; };
+  w.append(head, sc);
+  qs.forEach((q, i) => {
+    const key = m.id + ":" + i;
+    const qe = questionEl(q, key, () => { upd(); renderNav(); }, false, (ok, resp, rev) => TRACK.record(key, ok, resp, rev));
+    restoreQuestion(qe, q, TRACK.rec(key));
+    w.appendChild(qe);
+  });
+  upd();
+  return w;
+}
+
+
+/* ---------- show a question in the state the student left it ---------- */
+function restoreQuestion(qe, q, r){
+  if (!r || !r.t) return;
+  const fb = qe.lastElementChild;
+  const tries = r.t + (r.t === 1 ? " try" : " tries");
+  if (r.c || r.v){
+    if (q.type === "text"){
+      const inp = qe.querySelector(".textans input");
+      if (inp){ inp.value = q.ans[0]; inp.disabled = true; }
+      qe.querySelectorAll(".textans button").forEach(b => { b.disabled = true; if (b.textContent === "Show answer") b.hidden = true; });
+    } else {
+      qe.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add("right"); });
+    }
+    fb.innerHTML = r.c
+      ? `<div class="fb ok"><b>✓ Answered correctly earlier${r.f ? " on the first try" : " (" + tries + ")"}.</b>${q.why}</div>`
+      : `<div class="fb no"><b>Answer revealed earlier: ${esc(q.type === "text" ? q.ans[0] : "ABCD"[q.a])}.</b>${q.why}</div>`;
+  } else {
+    qe.insertBefore(el("p", {class:"triedtag"}, `You've tried this ${r.t === 1 ? "once" : r.t + " times"} before and haven't got it yet. Have another go.`), qe.children[1]);
+  }
+}
+
+/* ---------- module rendering ---------- */
+function renderModule(m){
+  const main = $("#main");
+  main.innerHTML = "";
+  const head = el("div", {class:"mod-head"});
+  head.appendChild(el("h2", {tabindex:"-1", id:"modtitle"}, esc(m.title)));
+  head.appendChild(el("p", {class:"lead"}, esc(m.lead)));
+  main.appendChild(head);
+  m.blocks.forEach(b => {
+    if (b.type === "ideas"){
+      const w = el("div", {class:"block"}, `<h3>Key ideas</h3>`);
+      w.appendChild(el("ul", {class:"ideas"}, b.items.map(i => `<li>${i}</li>`).join("")));
+      main.appendChild(w);
+    } else if (b.type === "code") main.appendChild(codeWalk(b));
+    else if (b.type === "tool"){
+      const w = el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>`);
+      TOOLS[b.tool](w); main.appendChild(w);
+    } else if (b.type === "html"){
+      main.appendChild(el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>${b.html}`));
+    } else if (b.type === "pits"){
+      main.appendChild(el("div", {class:"block"}, `<h3>Common mistakes</h3><ul class="pits">${b.items.map(i => `<li>${i}</li>`).join("")}</ul>`));
+    } else if (b.type === "quiz") main.appendChild(quizBlock(m, b.qs));
+  });
+  addFlow(m.id);
+}
+function addFlow(id){
+  const ids = MODULES.map(m => m.id).concat(["challenge", "progress"]);
+  const i = ids.indexOf(id);
+  const f = el("div", {class:"flow"});
+  const title = x => x === "challenge" ? "Final challenge" : x === "progress" ? "My progress" : MODULES.find(m => m.id === x).title;
+  f.appendChild(i > 0 ? el("button", {class:"btn", type:"button", onclick:() => go(ids[i-1])}, "Previous: " + esc(title(ids[i-1]))) : el("span"));
+  if (i < ids.length - 1) f.appendChild(el("button", {class:"btn primary", type:"button", onclick:() => go(ids[i+1])}, "Next: " + esc(title(ids[i+1]))));
+  $("#main").appendChild(f);
+}
+
+/* ---------- final challenge ---------- */
+function renderChallenge(){
+  const main = $("#main"); main.innerHTML = "";
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">Final challenge</h2><p class="lead">Ten random questions from every module. One attempt each — this is how you find out what to revisit.</p>`));
+  const w = el("div", {class:"block"});
+  main.appendChild(w);
+  const start = () => {
+    const pool = [];
+    MODULES.forEach(m => modQuiz(m).forEach(q => pool.push({q, m})));
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const set = pool.slice(0, 10);
+    let idx = 0, score = 0; const missed = [];
+    const show = () => {
+      w.innerHTML = "";
+      if (idx >= set.length){
+        const mods = [...new Set(missed.map(x => x.m.id))];
+        TRACK.challenge(score, set.length);
+        w.innerHTML = `<h3>You scored ${score} out of ${set.length}</h3><p>${score === set.length ? "Every one right. You're ready for the lab test." : score >= 7 ? "Solid. Review the topics below to close the gaps." : "Worth another look at the topics below — step through their code examples again."}</p>`;
+        if (mods.length){
+          w.appendChild(el("p", {class:"hint"}, "Revisit:"));
+          const c = el("div", {class:"chips"});
+          mods.forEach(id => c.appendChild(el("button", {class:"chip", type:"button", onclick:() => go(id)}, esc(MODULES.find(m => m.id === id).title))));
+          w.appendChild(c);
+        }
+        w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Take a new set"));
+        return;
+      }
+      const it = set[idx];
+      w.appendChild(el("p", {class:"hint"}, `Question ${idx+1} of ${set.length} · from <b>${esc(it.m.title)}</b> · score so far ${score}`));
+      const next = el("button", {class:"btn primary", type:"button", style:"margin-top:12px"}, idx === set.length - 1 ? "See my result" : "Next question");
+      next.hidden = true;
+      next.onclick = () => { idx++; show(); };
+      w.appendChild(questionEl(it.q, null, ok => { if (ok) score++; else missed.push(it); next.hidden = false; next.focus(); }, true));
+      w.appendChild(next);
+    };
+    show();
+  };
+  w.innerHTML = `<h3>Ready?</h3><p>You'll see which topic each question comes from. At the end you get a score and links to the modules to revisit.</p>`;
+  w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Start the challenge"));
+  addFlow("challenge");
+}
+
+/* ---------- my progress ---------- */
+function niceName(n){ if (!n) return ""; const p = n.split(","); return p.length === 2 ? (p[1].trim() + " " + p[0].trim()) : n; }
+function renderMyProgress(){
+  const main = $("#main"); main.innerHTML = "";
+  const s = TRACK.stats();
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">My progress</h2><p class="lead">${TRACK.connected ? "Hi " + esc(niceName(TRACK.name)) + ". Your answers are being recorded in Moodle for your lecturer." : "This page isn't connected to Moodle, so this record is only stored in this browser."}</p>`));
+  const sum = el("div", {class:"block"});
+  sum.innerHTML = `<div class="stats">
+    <div><span class="big">${s.mark}%</span><span>Final mark</span></div>
+    <div><span class="big">${s.done}/${s.total}</span><span>Questions completed</span></div>
+    <div><span class="big">${s.tries}</span><span>Total attempts</span></div>
+    <div><span class="big">${s.wrong}</span><span>Wrong attempts</span></div>
+    <div><span class="big">${s.chn ? s.ch + "/" + s.chTotal : "–"}</span><span>Best final challenge${s.chn ? " (" + s.chn + " tr" + (s.chn > 1 ? "ies" : "y") + ")" : ""}</span></div></div>
+    <p class="hint" style="margin:14px 0 0">Final mark = questions answered correctly on the first attempt ÷ all ${s.total} questions. A question counts as completed once you get it right, even after several tries.</p>`;
+  main.appendChild(sum);
+  const tb = el("div", {class:"block"}, `<h3>By topic</h3>`);
+  let rows = "";
+  MODULES.forEach(m => {
+    const its = TRACK.questions().filter(it => it.m === m);
+    let d = 0, f = 0, t = 0, w = 0;
+    its.forEach(it => { const r = TRACK.rec(it.key); if (r){ t += r.t; w += r.w; if (r.c) d++; if (r.f) f++; } });
+    rows += `<tr><td><button class="linkbtn" type="button" data-go="${m.id}">${esc(m.title)}</button></td><td>${d}/${its.length}</td><td>${f}</td><td>${t}</td><td>${w}</td><td><b>${TRACK.modScore(m)}%</b></td></tr>`;
+  });
+  tb.innerHTML += `<div class="scroll"><table class="ref"><tr><th>Topic</th><th>Completed</th><th>First-try correct</th><th>Attempts</th><th>Wrong</th><th>Score</th></tr>${rows}</table></div>`;
+  tb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  main.appendChild(tb);
+  const det = el("div", {class:"block"}, `<details><summary><b>Every question</b></summary><div class="scroll" style="margin-top:10px"><table class="ref"><tr><th>Topic</th><th>#</th><th>Question</th><th>Attempts</th><th>Wrong</th><th>Status</th></tr>${
+    TRACK.questions().map(it => { const r = TRACK.rec(it.key) || {t:0,w:0};
+      const st = r.c ? (r.f ? `<span class="okc">First try</span>` : `<span class="okc">Completed</span>`) : r.v ? `<span class="warn">Answer revealed</span>` : r.t ? `<span class="warn">Not yet correct</span>` : `<span class="muted">Not attempted</span>`;
+      return `<tr><td>${esc(it.m.title)}</td><td>${it.i+1}</td><td>${esc(it.q.q)}</td><td>${r.t}</td><td>${r.w}</td><td>${st}</td></tr>`; }).join("")
+  }</table></div></details>`);
+  main.appendChild(det);
+  const ex = el("div", {class:"block"}, `<h3>Keep a copy</h3><p class="hint">Download your record as a spreadsheet file (CSV).</p>`);
+  ex.appendChild(el("button", {class:"btn primary", type:"button", onclick: downloadRecord}, "Download my record"));
+  main.appendChild(ex);
+  addFlow("progress");
+}
+function downloadRecord(){
+  const s = TRACK.stats(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [["Course topic", CONFIG.title], ["Student", niceName(TRACK.name) || "(not connected to Moodle)"], ["Exported", new Date().toLocaleString()],
+    ["Final mark (%)", s.mark], ["Questions completed", s.done + " of " + s.total], ["Total attempts", s.tries], ["Wrong attempts", s.wrong],
+    ["Best final challenge", s.chn ? s.ch + " of " + s.chTotal : "not taken"], [], ["Topic", "Question no.", "Question", "Attempts", "Wrong", "Completed", "First-try correct", "Answer revealed"]];
+  TRACK.questions().forEach(it => { const r = TRACK.rec(it.key) || {t:0,w:0,c:0,f:0,v:0}; lines.push([it.m.title, it.i + 1, it.q.q, r.t, r.w, r.c ? "Yes" : "No", r.f ? "Yes" : "No", r.v ? "Yes" : "No"]); });
+  const csv = "\ufeff" + lines.map(l => l.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = CONFIG.code + "-my-progress.csv";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- navigation ---------- */
+let current = MODULES[0].id;
+function renderNav(){
+  const nav = $("#nav");
+  let total = 0, got = 0;
+  const items = MODULES.map(m => {
+    const n = modQuiz(m).length, d = modDone(m); total += n; got += d;
+    const tick = d === n && n ? "✓" : d ? `${d}/${n}` : "";
+    return `<li><button type="button" data-id="${m.id}" ${m.id === current ? 'aria-current="true"' : ""}>${esc(m.title)}<span class="tick" aria-label="${d} of ${n} questions done">${tick}</span></button></li>`;
+  }).join("") + `<li class="final"><button type="button" data-id="challenge" ${current === "challenge" ? 'aria-current="true"' : ""}>Final challenge</button></li>`
+     + `<li class="final me"><button type="button" data-id="progress" ${current === "progress" ? 'aria-current="true"' : ""}>My progress</button></li>`;
+  const conn = TRACK.connected ? `<div class="conn on">● Saving to Moodle</div>` : `<div class="conn">○ Not connected to Moodle — saved in this browser only</div>`;
+  nav.innerHTML = `<h2>Topics</h2><ol>${items}</ol><div class="progress">${got} of ${total} questions correct<div class="bar"><i style="width:${total ? got/total*100 : 0}%"></i></div>${conn}</div>` + (TRACK.connected ? "" : `<button class="reset" type="button" id="resetp">Reset my progress</button>`);
+  nav.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
+  if ($("#resetp")) $("#resetp").onclick = () => { if (confirm("Clear all your saved answers?")){ TRACK.reset(); renderNav(); go(current); } };
+}
+function go(id){
+  current = id;
+  try { history.replaceState(null, "", "#" + id); } catch(e){}
+  TRACK.loc(id);
+  if (id === "challenge") renderChallenge();
+  else if (id === "progress") renderMyProgress();
+  else renderModule(MODULES.find(m => m.id === id) || MODULES[0]);
+  renderNav();
+  window.scrollTo(0, 0);
+  const t = $("#modtitle"); if (t) t.focus({preventScroll:true});
+}
+
+/* ---------- hero strip ---------- */
+function renderStrip(){
+  $("#strip").innerHTML = CONFIG.strip.map(c => `<div class="cell" tabindex="0" title="${esc(c.title||"")}"><div class="bits">${esc(c.top)}</div><div class="box">${esc(c.box)}</div><div class="ad">${esc(c.ad)}</div></div>`).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  TRACK.init();
+  renderStrip();
+  const valid = x => MODULES.some(m => m.id === x) || x === "challenge" || x === "progress";
+  const h = (location.hash || "").slice(1);
+  go(valid(h) ? h : valid(TRACK.location) ? TRACK.location : MODULES[0].id);
+});
+
+/* ---------- enlarge a code example to fill the lesson area ---------- */
+let bigOpen = null;
+function toggleBig(wrap, btn){
+  const on = !wrap.classList.contains("big");
+  if (bigOpen && bigOpen.wrap !== wrap) toggleBig(bigOpen.wrap, bigOpen.btn);
+  wrap.classList.toggle("big", on);
+  document.body.classList.toggle("bigopen", on);
+  btn.textContent = on ? "✕ Close" : "⤢ Enlarge";
+  btn.setAttribute("aria-pressed", String(on));
+  bigOpen = on ? {wrap, btn} : null;
+  if (on) { wrap.scrollTop = 0; btn.focus(); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && bigOpen) toggleBig(bigOpen.wrap, bigOpen.btn); });
+
+/* ---------- show / hide the topics sidebar ---------- */
+const NAVKEY = "lesson-nav-hidden";
+function setNav(hidden){
+  document.body.classList.toggle("navhidden", hidden);
+  const b = document.getElementById("navToggle");
+  if (b){ b.textContent = hidden ? "☰ Show topics" : "◂ Hide topics"; b.setAttribute("aria-expanded", String(!hidden)); }
+  try { localStorage.setItem(NAVKEY, hidden ? "1" : "0"); } catch(e){}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const layout = document.querySelector(".layout"); if (!layout) return;
+  const b = el("button", {id:"navToggle", class:"btn small navtoggle", type:"button", "aria-controls":"nav"});
+  b.onclick = () => setNav(!document.body.classList.contains("navhidden"));
+  layout.parentNode.insertBefore(b, layout);
+  let saved = null; try { saved = localStorage.getItem(NAVKEY); } catch(e){}
+  setNav(saved === null ? window.innerWidth < 1150 : saved === "1");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 7: Python — interactive notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  --paper:#F4F6F9; --card:#FFFFFF; --ink:#16202C; --muted:#586374; --rule:#D8DEE7;
+  --code:#1A2030; --codeInk:#D8DFEB; --codeRule:#2A3246; --codeHi:#26314A;
+  --addr:#A8650A; --addrBg:#FFF1D6; --val:#146E57; --valBg:#DDF2EA;
+  --bad:#AE3520; --badBg:#FBE6E0; --focus:#2F6FEB; --sel:#2F6FEB;
+  --r:10px;
+  --sans:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:#E9EDF3;padding:.05em .35em;border-radius:4px}
+a{color:var(--focus)}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:28px 24px 26px}
+.hero-inner{max-width:1180px;margin:0 auto;display:flex;gap:32px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between}
+.hero h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:#B9C3D2;max-width:56ch}
+.strip{display:flex;gap:0}
+.cell{width:52px;text-align:center}
+.cell .box{height:52px;border:1.5px solid #5E6B80;margin-left:-1.5px;display:grid;place-items:center;font:600 24px var(--mono);color:#fff;background:#1F2B3B;transition:background .15s}
+.cell:first-child .box{margin-left:0;border-radius:6px 0 0 6px}
+.cell:last-child .box{border-radius:0 6px 6px 0;color:#F3B54A}
+.cell .ad{font:11px var(--mono);color:#F3B54A;margin-top:5px}
+.cell .bits{font:10px var(--mono);color:#8A97AB;height:14px}
+.cell:hover .box,.cell:focus-visible .box{background:#2E3E57}
+.strip-cap{font-size:13px;color:#8A97AB;margin-top:6px}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:28px;padding:24px}
+nav{position:sticky;top:12px;align-self:start}
+nav h2{font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:600}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:m}
+nav li{counter-increment:m}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.3}
+nav li button::before{content:counter(m);font:600 12px var(--mono);color:var(--muted);min-width:18px}
+nav li.final button::before{content:"★";color:var(--addr)}
+nav li button:hover{background:#E8ECF2}
+nav li button[aria-current="true"]{background:var(--ink);color:#fff}
+nav li button[aria-current="true"]::before{color:#F3B54A}
+nav .tick{margin-left:auto;font-size:13px;color:var(--val)}
+nav li button[aria-current="true"] .tick{color:#7FE0BE}
+.progress{margin:14px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:#DDE3EB;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--val);width:0;transition:width .3s}
+.reset{margin:10px;font-size:13px;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
+
+main{min-width:0}
+.mod-head h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px;line-height:1.15}
+.mod-head .lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.block{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px;margin:0 0 20px}
+.block h3{margin:0 0 10px;font-size:20px}
+.block > p,.block li{max-width:72ch}
+.ideas{margin:0;padding-left:1.2em}
+.ideas li{margin:.3em 0}
+.hint{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+
+/* code walkthrough */
+.walk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.codebox{align-self:start;background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 0;overflow-x:auto;font:14px/1.6 var(--mono)}
+.codebox ol{list-style:none;margin:0;padding:0;counter-reset:ln}
+.codebox li{counter-increment:ln;display:flex}
+.codebox li::before{content:counter(ln);min-width:38px;padding-right:12px;text-align:right;color:#5F6B82;user-select:none;flex:none}
+.codebox .ln{all:unset;display:block;white-space:pre;padding:0 14px 0 6px;flex:1;cursor:pointer;border-left:3px solid transparent;font:inherit}
+.codebox .ln.blank{cursor:default}
+.codebox .ln.noted{border-left-color:#3A4A6A}
+.codebox .ln:hover:not(.blank){background:#222A3D}
+.codebox .ln.on{background:var(--codeHi);border-left-color:#F3B54A}
+.codebox .ln:focus-visible{outline:2px solid #8FB4FF;outline-offset:-2px}
+.tk-k{color:#82AAFF}.tk-s{color:#C3E88D}.tk-n{color:#F78C6C}.tk-c{color:#7C879C;font-style:italic}.tk-p{color:#C792EA}.tk-f{color:#FFCB6B}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.explain{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;min-height:92px;background:#FAFBFD}
+.explain .lbl{font-size:13px;color:var(--muted);margin-bottom:4px}
+.explain .txt{font-size:16px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:6px 14px;font-size:15px;font-weight:600}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:3px 10px;font-size:14px}
+.stepc{font:13px var(--mono);color:var(--muted)}
+.mem{width:100%;border-collapse:collapse;font-size:14px}
+.mem caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
+.mem th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rule);padding:4px 6px}
+.mem td{padding:5px 6px;border-bottom:1px solid #EEF1F5;font-family:var(--mono);font-size:13px;vertical-align:top}
+.mem td.v{color:var(--val);font-weight:600}
+.mem td.v.p{color:var(--addr)}
+.mem td.a{color:var(--addr)}
+.mem tr.frame td{font-family:var(--sans);font-size:12px;color:var(--muted);background:#F1F4F8;font-weight:600;padding:3px 6px}
+.mem tr.chg td{background:#FFF8E6}
+.mem tr.chg td.v{animation:pop .5s}
+@keyframes pop{from{background:#FFE3A3}to{background:#FFF8E6}}
+.mem .to{font-family:var(--sans);font-size:12px;color:var(--addr);font-weight:400}
+.console{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:10px 12px;font:13px/1.5 var(--mono);white-space:pre-wrap;min-height:44px;margin:0}
+.console .lbl{display:block;color:#7C879C;font-size:11px;margin-bottom:2px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend b{font-weight:600}
+.legend .la{color:var(--addr)} .legend .lv{color:var(--val)}
+
+/* quiz */
+.q{border-top:1px solid var(--rule);padding:16px 0 4px}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q .qt{font-weight:600;margin:0 0 8px}
+.q pre{background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 14px;font:13.5px/1.55 var(--mono);overflow-x:auto;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{border:1.5px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 12px;text-align:left;font-size:16px;display:flex;gap:10px}
+.opt .k{font:600 13px var(--mono);color:var(--muted);padding-top:2px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--val);background:var(--valBg)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;border-radius:8px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--valBg);color:#0E4B3B}
+.fb.no{background:var(--badBg);color:#6E210F}
+.fb b{display:block;margin-bottom:2px}
+.textans{display:flex;gap:8px;flex-wrap:wrap}
+.textans input,.field input,.field select{font:15px var(--mono);padding:7px 10px;border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+.textans input{flex:1;min-width:200px}
+.score{font-weight:600}
+
+/* tools */
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1.5px solid var(--rule);background:var(--card);border-radius:20px;padding:4px 12px;font:14px var(--mono)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cells{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 4px}
+.c{min-width:56px;text-align:center}
+.c .b{height:44px;border:1.5px solid #9AA6B8;margin-left:-1.5px;display:grid;place-items:center;font:600 16px var(--mono);background:#fff;padding:0 4px}
+.c:first-child .b{margin-left:0}
+.c .i{font:11px var(--mono);color:var(--muted);margin-top:3px}
+.c .x{font:11px var(--mono);color:var(--addr)}
+.c.nul .b{background:var(--addrBg);color:var(--addr)}
+.c.hot .b{background:var(--valBg);border-color:var(--val);position:relative;z-index:1}
+.c.cmp .b{background:#E4ECFF;border-color:var(--sel);position:relative;z-index:1}
+.c.dim .b{color:#B5BDC9;background:#F6F7F9}
+.c.over .b{background:var(--badBg);border-color:var(--bad);color:var(--bad);position:relative;z-index:1}
+.c.ptr .i{color:var(--addr);font-weight:700}
+.byte{width:22px;height:22px;border:1.5px solid var(--addr);background:var(--addrBg);margin-right:3px;border-radius:3px;display:inline-block}
+.readout{font-size:15.5px;margin-top:10px}
+.readout .big{font:600 20px var(--mono)}
+.warn{color:var(--bad);font-weight:600}
+.okc{color:var(--val);font-weight:600}
+.grid2d{display:inline-grid;grid-template-columns:repeat(2,52px);gap:0;margin-right:30px;vertical-align:top}
+.grid2d div{height:44px;border:1.5px solid #9AA6B8;margin:-.75px;display:grid;place-items:center;font:600 16px var(--mono);cursor:pointer;background:#fff}
+.grid2d div.hot{background:var(--valBg);border-color:var(--val);position:relative}
+.twod{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.layoutmem{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.region{border:1.5px solid #9AA6B8;margin-top:-1.5px;padding:10px;text-align:center;font-weight:600;background:#fff;width:100%;display:block}
+.region.code{background:#FFF1D6}.region.glob{background:#E4ECFF}.region.heap{background:#DDF2EA;height:110px}.region.stack{background:#EDE6FA;height:110px;display:flex;align-items:flex-end;justify-content:center}
+.region.gap{height:40px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#F1F4F8 6px,#F1F4F8 12px);font-weight:400;color:var(--muted);font-size:13px;cursor:default}
+.region:hover:not(.gap){filter:brightness(.96)}
+.region.flash-ok{outline:3px solid var(--val)}
+.region.flash-no{outline:3px solid var(--bad)}
+.item-card{border:1.5px dashed var(--ink);border-radius:8px;padding:10px 14px;font:15px var(--mono);background:#fff;margin:6px 0 10px;display:inline-block}
+.flow{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.pits{margin:0;padding-left:1.2em}
+.pits li{margin:.45em 0}
+table.ref{border-collapse:collapse;font-size:14.5px;width:100%}
+table.ref th,table.ref td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+table.ref th{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.sr{position:absolute;left:-9999px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  nav{position:static}
+  nav ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:6px}
+  nav li button{white-space:nowrap}
+  .walk{grid-template-columns:1fr}
+  .layoutmem{grid-template-columns:1fr}
+  .cell{width:40px}.cell .box{height:42px;font-size:19px}
+  .block{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.la{color:var(--addr)}.lv{color:var(--val)}
+.muted{color:var(--muted)}
+
+[hidden]{display:none!important}
+.snip{font:14px/1.6 var(--mono);background:#E9EDF3;border-radius:8px;padding:8px 12px;margin:0 0 10px;overflow-x:auto;white-space:pre}
+
+.codebox .ln.ran{border-left-color:#3FB28F}
+.codebox .ln.ran.on{border-left-color:#F3B54A}
+.runpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.runpick .chips{margin:0}
+.cond{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:15px}
+.cond .st{font:600 13px var(--mono);padding:2px 8px;border-radius:6px;text-align:center}
+.st.t{background:var(--valBg);color:var(--val)}.st.f{background:var(--badBg);color:var(--bad)}.st.s{background:#EEF1F5;color:#8A94A6}
+.cond .skip{color:#9AA4B5}
+.numline{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.numline div{width:36px;text-align:center;border-radius:6px;padding:6px 0;font:600 14px var(--mono)}
+.numline .T{background:var(--valBg);color:var(--val)}.numline .F{background:#F1F3F6;color:#9AA4B5}
+.term{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap;min-height:120px;max-height:300px;overflow:auto}
+.term .in{color:#F3B54A}.term .sys{color:#7C879C}
+.tt{border-collapse:collapse;font:14px var(--mono)}
+.tt th,.tt td{border:1px solid var(--rule);padding:5px 12px;text-align:center}
+.tt tr.hot td{background:var(--valBg);font-weight:600}
+.toggle{display:flex;gap:6px;align-items:center}
+
+.snip{background:var(--code);color:var(--codeInk)}
+
+nav li.me button::before{content:"Σ";color:var(--val)}
+.conn{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.conn.on{color:var(--val);font-weight:600}
+.donetag{font-size:13.5px;color:var(--val);margin:-2px 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats > div{flex:1 1 150px;border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stats .big{font:600 28px var(--mono)}
+.stats span:last-child{font-size:13.5px;color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0;color:var(--focus);text-decoration:underline;text-align:left;font:inherit}
+details summary{cursor:pointer}
+
+.triedtag{font-size:13.5px;color:#8A5A0C;background:#FFF4DD;border-radius:6px;padding:4px 10px;margin:-2px 0 8px;display:inline-block}
+
+/* ---------- wider code: enlarge, hide topics, stacking ---------- */
+.walkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.walkhead h3{margin:0}
+.walkblock{container-type:inline-size}
+.walk{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+@container (max-width: 680px){ .walk{grid-template-columns:1fr} }
+/* long lines wrap with a hanging indent instead of disappearing off the right edge */
+.codebox .ln{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(6px + 4ch);text-indent:-4ch}
+.navtoggle{display:block;margin:14px auto 0;max-width:1180px;width:calc(100% - 48px);text-align:left;border-width:1px}
+body.navhidden .layout{grid-template-columns:1fr}
+body.navhidden nav{display:none}
+.walkblock.big{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow:auto;padding:18px 24px 30px;max-width:none}
+.walkblock.big .walk{grid-template-columns:minmax(0,1fr) 320px}
+.walkblock.big .codebox{font-size:15.5px;line-height:1.65}
+.walkblock.big .explain .txt{font-size:17px}
+.walkblock.big .walkhead{position:sticky;top:-18px;background:var(--card);padding:6px 0;z-index:2}
+body.bigopen{overflow:hidden}
+@media (max-width:760px){ .walkblock.big .walk{grid-template-columns:1fr} }
+</style>
+<style>.sitebar{background:#0E151F;color:#C9D3E0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 24px}
+.sitebar a{color:#fff;text-decoration:none;padding:4px 8px;border-radius:6px}.sitebar a:hover,.sitebar a:focus-visible{background:#26344A;outline:none}
+.sitebar .sp{flex:1}.sitebar .home{font-weight:600}@media print{.sitebar{display:none}}</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="Course"><a class="home" href="../../index.html">← EEEB1014 Programming for Engineers: all topics</a><span>Topic 7 of 8</span><span class="sp"></span><a href="../t6/index.html">‹ Topic 6</a><a href="../t8/index.html">Topic 8 ›</a></nav>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Topic 7: Python</h1>
+      <p>Python for C programmers: print and input, dynamic types, indentation, if/elif, while and for with range, functions with def, modules and packages, string methods and files. Click any line of code to have it explained, step through programs, compare with C, and check yourself as you go.</p>
+    </div>
+    <div>
+      <div class="strip" id="strip" aria-label="From C to Python: interpreted, colons and indentation"></div>
+      <div class="strip-cap">Coming from C: no main(), no semicolons, no braces. A colon starts a block and indentation marks it.</div>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Topics"></nav>
+  <main id="main"></main>
+</div>
+<script>const CONFIG = {
+  store: "t7-python-progress-v1",
+  code: "T7",
+  lang: "python",
+  title: "Topic 7: Python",
+  legend: `<span><b class="lv">green</b> = current values (with their type)</span><span>highlight = just changed</span><span><b style="color:#3FB28F">green bar</b> in code = lines that ran</span>`,
+  strip: [["C", "compiled"], ["→", ""], ["py", "interpreted"], [":", "colon"], ["⇥", "indent"]].map((c, i) => ({top: ["you know", "", "now learn", "blocks start", "blocks are"][i], box: c[0], ad: c[1], title: ["C: compiled, braces and semicolons", "", "Python: interpreted line by line", "A colon starts every block", "Indentation, not braces, marks the block"][i]}))
+};
+function R(n, v, a, f, to){ return {n:n, v:v, a:a||"", f:f||"", to:to||""}; }
+function F(label){ return {n:label, f:"h"}; }
+function V(n, v, chg){ return R(n, String(v), "", chg ? "c" : ""); }
+
+const MODULES = [];
+
+/* ============ 1. C vs PYTHON ============ */
+MODULES.push({
+  id:"intro", title:"From C to Python",
+  lead:"Same programming ideas, much less ceremony. Here's what changes when you move from C to Python.",
+  blocks:[
+    {type:"ideas", items:[
+      "Python is a popular <b>high-level</b> language. It's <b>interpreted</b>: a program called the interpreter reads your code <b>line by line</b> and runs it. There's no separate build step.",
+      "No <code>main()</code> is needed: the code runs from top to bottom. Statements <b>don't</b> end with semicolons.",
+      "<b>Dynamic typing:</b> variables aren't declared; their type comes from the value you store.",
+      "Simple, English-like syntax, a large standard library, it runs on Windows, macOS and Linux, and has a huge community.",
+      "Save Python programs with the <code>.py</code> extension. VS Code works for Python too.",
+      "<b>The trade-off is speed.</b> Because the interpreter works line by line, Python is generally much slower than C for heavy number-crunching (a C program can count to a billion many times faster)."
+    ]},
+    {type:"tool", tool:"compareTool", title:"C vs Python side by side"},
+    {type:"quiz", qs:[
+      {q:"What does it mean that Python is interpreted?", opts:["It must be compiled into an .exe first","An interpreter reads and runs the code line by line","It only runs on Windows"], a:1, why:"There's no separate build step."},
+      {q:"Does a Python program need a main() function?", opts:["Yes, always","No"], a:1, why:"Python runs the file from top to bottom."},
+      {q:"Which line is valid Python?", opts:["int x = 5;","x = 5","int x = 5"], a:1, why:"No type and no semicolon: the type comes from the value."},
+      {q:"Generally, which runs faster for heavy calculations?", opts:["C","Python"], a:0, why:"Compiled C avoids the line-by-line interpreter overhead."},
+      {q:"Which file extension is used for Python programs?", opts:[".c",".py",".pyc"], a:1, why:"Save them as name.py."}
+    ]}
+  ]
+});
+
+/* ============ 2. INPUT AND OUTPUT ============ */
+MODULES.push({
+  id:"io", title:"print(), input() and f-strings",
+  lead:"Input and output need no #include, but input() always gives you text.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>print(...)</code> displays values and <b>adds a new line automatically</b> (unlike C's printf).",
+      "<code>input(\"prompt\")</code> shows the prompt and reads what the user types. The prompt is optional.",
+      "<b>input() always returns a string</b> (<code>str</code>). For a number, convert it (typecast): <code>int(input(...))</code> or <code>float(input(...))</code>.",
+      "<b>f-strings</b> put values inside text: <code>f\"You entered {n1}\"</code>. Write <code>f</code> before the quotes and the variable in <code>{ }</code>, much like a placeholder in C.",
+      "<code>+</code> joins strings together (concatenation): <code>\"Hello \" + name</code>.",
+      "Comments start with <code>#</code>. Python ignores the rest of the line."
+    ]},
+    {type:"code", title:"Strings vs numbers from input() (slide 8)",
+     hint:"Step through: watch the types. The same + gives very different results.",
+     code:String.raw`n1 = input("n1: ") ## @a input() returns what the user typed as a STRING, even if they typed digits.
+n2 = input("n2: ") ## @b
+print(n1+n2) ## @c + on two strings JOINS them: "20" + "30" gives "2030".
+n3 = int(input("n3: ")) ## @d int(...) converts the typed text to an integer (typecasting).
+n4 = int(input("n4: ")) ## @e
+print(n3+n4) ## @f + on two ints ADDS them: 20 + 30 gives 50.`,
+     trace:[
+      {at:"a", mem:[V("n1", "'20'   (str)", 1)], o:"n1: 20\n"},
+      {at:"b", mem:[V("n1", "'20'   (str)"), V("n2", "'30'   (str)", 1)], o:"n2: 30\n"},
+      {at:"c", o:"2030\n", say:"Two strings: + glues the text together."},
+      {at:"d", mem:[V("n1", "'20'   (str)"), V("n2", "'30'   (str)"), V("n3", "20   (int)", 1)], o:"n3: 20\n"},
+      {at:"e", mem:[V("n1", "'20'   (str)"), V("n2", "'30'   (str)"), V("n3", "20   (int)"), V("n4", "30   (int)", 1)], o:"n4: 30\n"},
+      {at:"f", o:"50\n", say:"Two ints: + adds them."}
+     ]},
+    {type:"code", title:"f-strings and joining text (slides 9–10)",
+     hint:"Click each line.",
+     code:String.raw`n1 = float(input("n1: ")) ## float() converts the text to a decimal number, so 56 becomes 56.0.
+print(f"You entered {n1}") ## An f-string: {n1} is replaced by the value of n1.
+
+name = input("Name: ") ## name stays a string, which is what we want here.
+year = int(input("Year born: ")) ## The year is converted to int, so we can do arithmetic with it.
+age = 2024 - year
+print("Hello " + name + f". You are {age} years old.") ## Strings joined with +, with an f-string at the end that inserts age. (This uses 2024, as on the slide.)`,
+     output:"n1: 56\nYou entered 56.0\nName: Jack Sparrow\nYear born: 1690\nHello Jack Sparrow. You are 334 years old."},
+    {type:"code", title:"Comments (slide 11)",
+     code:String.raw`print("hello") ## Runs normally.
+#print("comments start with # and are ignored") ## # turns the whole line into a comment, so this print never runs.`,
+     output:"hello"},
+    {type:"quiz", qs:[
+      {q:"What type does input() return?", opts:["int","str (string)","It depends on what the user types"], a:1, why:"Always a string. Convert it with int() or float()."},
+      {type:"text", q:"The user types 4 and then 5. What does this print?", code:"a = input()\nb = input()\nprint(a + b)", ans:["45"], why:"Two strings joined together: \"4\" + \"5\" gives \"45\"."},
+      {type:"text", q:"The user types 4 and then 5. What does this print?", code:"a = int(input())\nb = int(input())\nprint(a + b)", ans:["9"], why:"Converted to ints, so + adds them."},
+      {q:"Which prints Total: 12 when total holds 12?", opts:["print(\"Total: {total}\")","print(f\"Total: {total}\")","print(\"Total: %d\")"], a:1, why:"Only an f-string replaces {total} with its value."},
+      {q:"Does print() add a new line at the end?", opts:["Yes, by default","No, you must write \\n"], a:0, why:"Unlike printf in C, print moves to a new line automatically."}
+    ]}
+  ]
+});
+
+/* ============ 3. VARIABLES, TYPES AND OPERATORS ============ */
+MODULES.push({
+  id:"variables", title:"Variables, types and operators",
+  lead:"No declarations: a variable is created the moment you assign to it.",
+  blocks:[
+    {type:"ideas", items:[
+      "Python is <b>dynamically typed</b>: <code>x = 8</code> makes an int, <code>y = 8.0</code> a float. <code>type(x)</code> tells you the type.",
+      "Strings can use single or double quotes: <code>'hello'</code> or <code>\"hello's hello\"</code>. Double quotes make apostrophes easy. There's no separate char type: one character is just a short string.",
+      "Assign several variables at once: <code>x, y, z, word = 1, 2, 3.0, \"hello\"</code>",
+      "Most operators are the same as in C, but there's <b>no ++ or --</b> (use <code>i += 1</code>). <b>/ always gives a float</b> (7/2 is 3.5); use <code>//</code> for whole-number division (7//2 is 3). <code>**</code> is power.",
+      "Logical operators are words: <code>and</code>, <code>or</code>, <code>not</code> (instead of &&, || and !)."
+    ]},
+    {type:"code", title:"Types appear by themselves (slides 13–15)",
+     code:String.raw`x = 8 ## An int: no declaration needed.
+y = 8.0 ## The decimal point makes this a float.
+print(type(x)) ## type() reports the type: <class 'int'>.
+print(type(y))
+print(x)
+print(y)
+x, y, z, word = 1, 2, 3.0, "hello" ## Multiple assignment: values are matched to names in order.
+print(word)`,
+     output:"<class 'int'>\n<class 'float'>\n8\n8.0\nhello"},
+    {type:"tool", tool:"typeTool", title:"Type explorer: what does Python make of this?"},
+    {type:"quiz", qs:[
+      {type:"text", q:"What does print(7/2) show?", ans:["3.5"], why:"In Python, / always gives a float. Use // for 3."},
+      {type:"text", q:"What does print(7//2) show?", ans:["3"], why:"// is whole-number (floor) division."},
+      {q:"Which is the Python way to add 1 to i?", opts:["i++","i += 1","++i"], a:1, why:"Python has no ++ or -- operators."},
+      {q:"Which is Python's logical AND?", opts:["&&","and","&"], a:1, why:"Python uses the words and, or and not."},
+      {q:"x, y = 5, \"5\" — what is type(y)?", opts:["int","str","float"], a:1, why:"Quotes make a string."}
+    ]}
+  ]
+});
+
+/* ============ 4. CONTROL FLOW ============ */
+MODULES.push({
+  id:"control", title:"Indentation, if/elif/else and loops",
+  lead:"A colon starts a block, and indentation (not braces) shows what belongs in it.",
+  blocks:[
+    {type:"ideas", items:[
+      "Python is <b>indentation sensitive</b>: the spaces at the start of a line decide which block it belongs to. That replaces C's <code>{ }</code>.",
+      "<b>End if, elif, else, while, for and def lines with a colon</b> <code>:</code>. (The slides say \"semi-colon\" here, but it's a colon; a semicolon is a syntax error.)",
+      "Selection: <code>if</code>, <code>elif</code> (Python's else if) and <code>else</code>. Conditions don't need brackets.",
+      "Loops: <code>while</code> and <code>for</code>. There's <b>no do-while</b> in Python.",
+      "<code>for</code> goes through a <b>list</b>, like an array created with square brackets: <code>[1, 2, 8, 6, 5]</code>. <code>range(5)</code> gives 0, 1, 2, 3, 4: up to, but <b>not including</b>, 5."
+    ]},
+    {type:"code", title:"if / elif / else (slide 19)",
+     hint:"Try each input.",
+     code:String.raw`x = 1 ## @a
+y = 1 ## @b
+
+if x == y: ## @i No brackets needed around the condition. The line ends with a colon.
+    print("x equal y") ## @p1 Indented, so it belongs to the if.
+elif x < y: ## @e elif means "else if". It needs its own condition.
+    print("x less than y") ## @p2
+    print("multiple lines") ## @p3 The same indentation means the same block.
+else: ## @l
+    print("x more than y") ## @p4`,
+     runs:[
+      {label:"x = 1, y = 1", trace:[{at:"a", mem:[V("x", 1, 1)]}, {at:"b", mem:[V("x", 1), V("y", 1, 1)]}, {at:"i", say:"1 == 1 is True."}, {at:"p1", o:"x equal y\n", say:"The elif and else blocks are skipped."}]},
+      {label:"x = 0, y = 1", trace:[{at:"a", mem:[V("x", 0, 1)]}, {at:"b", mem:[V("x", 0), V("y", 1, 1)]}, {at:"i", say:"0 == 1 is False."}, {at:"e", say:"0 < 1 is True."}, {at:"p2", o:"x less than y\n"}, {at:"p3", o:"multiple lines\n", say:"Both indented lines run."}]},
+      {label:"x = 5, y = 1", trace:[{at:"a", mem:[V("x", 5, 1)]}, {at:"b", mem:[V("x", 5), V("y", 1, 1)]}, {at:"i", say:"5 == 1 is False."}, {at:"e", say:"5 < 1 is False."}, {at:"l"}, {at:"p4", o:"x more than y\n"}]}
+     ]},
+    {type:"code", title:"while and for (slides 21–25)",
+     hint:"Step through: three loops that count.",
+     code:String.raw`i = 0 ## @a
+while i < 6: ## @w Repeats while the condition is True. Note the colon.
+    print(i) ## @p
+    i+=1 ## @inc i++ doesn't exist in Python. Use i += 1.
+print("end of program") ## @e Not indented, so it's after the loop.
+for i in range(5): ## @f range(5) gives 0, 1, 2, 3, 4. i takes each value in turn.
+    print(i) ## @fp
+print("end of program") ## @e2`,
+     trace:(function(){
+       const st = [{at:"a", mem:[V("i", 0, 1)]}];
+       for (let i = 0; i < 6; i++){ st.push({at:"w", say:i + " < 6 is True."}); st.push({at:"p", o:i + "\n"}); st.push({at:"inc", mem:[V("i", i + 1, 1)]}); }
+       st.push({at:"w", say:"6 < 6 is False, so the loop ends."}); st.push({at:"e", o:"end of program\n"});
+       for (let i = 0; i < 5; i++){ st.push({at:"f", mem:[V("i", i, 1)], say:"i takes the next value from range(5): " + i + "."}); st.push({at:"fp", o:i + "\n"}); }
+       st.push({at:"f", say:"range(5) has no more values. 5 itself is NOT included."}); st.push({at:"e2", o:"end of program\n"});
+       return st;
+     })()},
+    {type:"code", title:"Looping over a list (slide 23)",
+     code:String.raw`number = [1,2,8,6,5] ## A list: like a C array, written with square brackets.
+for i in number: ## i becomes each element in turn: 1, then 2, then 8, ...
+    print(i)
+print("end of program")`,
+     output:"1\n2\n8\n6\n5\nend of program"},
+    {type:"tool", tool:"rangeTool", title:"range() explorer: Python vs C"},
+    {type:"quiz", qs:[
+      {q:"What marks the body of an if in Python?", opts:["Curly braces","Indentation","Semicolons"], a:1, why:"Lines with the same indentation after the colon form the block."},
+      {q:"Which line is correct Python?", opts:["if x > 3;","if (x > 3) {","if x > 3:"], a:2, why:"A colon ends the if line. Brackets are optional, and braces aren't used."},
+      {q:"What values does range(4) produce?", opts:["1, 2, 3, 4","0, 1, 2, 3","0, 1, 2, 3, 4"], a:1, why:"It starts at 0 and stops before 4."},
+      {q:"Which loop does Python NOT have?", opts:["while","for","do-while"], a:2, why:"Python has only while and for."},
+      {type:"text", q:"How many times does this print hi?", code:"for k in range(2, 8, 2):\n    print(\"hi\")", ans:["3"], why:"k = 2, 4, 6. 8 isn't included."}
+    ]}
+  ]
+});
+
+/* ============ 5. FUNCTIONS ============ */
+MODULES.push({
+  id:"functions", title:"Functions with def",
+  lead:"No prototypes and no return types: def, a name, parameters, a colon and an indented body.",
+  blocks:[
+    {type:"ideas", items:[
+      "Define a function with <code>def name(arg1, arg2):</code>, then indent its body. <code>return value</code> sends a value back.",
+      "There are no types in the header and no prototype. Instead, <b>the definition must come before the call</b>, so functions usually go at the top of the file.",
+      "Calling works as in C: <code>hello()</code>, <code>hello(name, YOB)</code>, <code>YOB = read_year()</code>.",
+      "Lists can be passed to functions. <code>len(list)</code> gives the number of elements, and <code>range(len(name))</code> loops over the positions."
+    ]},
+    {type:"code", title:"Arguments and a return value (slides 28–29)",
+     hint:"Step through: Jack Sparrow, born 1690.",
+     code:String.raw`def hello(name, born): #function defn ## @d Two parameters, no types. The colon starts the body.
+    print("\nHello, " + name) ## @h1 \n inside the string adds an empty line first.
+    age = 2024 - born ## @h2
+    print(f"You are {age} years old") ## @h3
+
+def read_year(): #func with return ## @r A function with no parameters...
+    year = int(input("Year born: ")) ## @r1
+    return year ## @r2 ...that sends a value back to the caller.
+
+name = input("Name: ") ## @m1 Execution starts here: the def blocks above only DEFINE functions.
+YOB = read_year() ## @m2 Call read_year() and store what it returns.
+hello(name, YOB) #function call ## @m3 Call hello() with two arguments: "Jack Sparrow" goes to name, 1690 to born.`,
+     trace:[
+      {at:"d", say:"Python reads the definition and remembers hello. Nothing runs yet."},
+      {at:"r", say:"read_year is defined too."},
+      {at:"m1", mem:[V("name", "'Jack Sparrow'", 1)], o:"Name: Jack Sparrow\n"},
+      {at:"m2", say:"Jump into read_year()."},
+      {at:"r1", mem:[V("name", "'Jack Sparrow'"), F("read_year()"), V("year", "1690   (int)", 1)], o:"Year born: 1690\n"},
+      {at:"r2", say:"Return 1690."},
+      {at:"m2", mem:[V("name", "'Jack Sparrow'"), V("YOB", 1690, 1)]},
+      {at:"m3", say:"Jump into hello('Jack Sparrow', 1690)."},
+      {at:"h1", mem:[V("name", "'Jack Sparrow'"), V("YOB", 1690), F("hello()"), V("name", "'Jack Sparrow'", 1), V("born", 1690, 1)], o:"\nHello, Jack Sparrow\n"},
+      {at:"h2", mem:[V("name", "'Jack Sparrow'"), V("YOB", 1690), F("hello()"), V("name", "'Jack Sparrow'"), V("born", 1690), V("age", 334, 1)]},
+      {at:"h3", o:"You are 334 years old\n"}
+     ]},
+    {type:"code", title:"Passing lists to a function (slide 30)",
+     code:String.raw`def header():
+    print("Name\tMark") ## \t is a tab, just like in C.
+
+def data(name, mark): ## Receives two lists.
+    for i in range(len(name)): ## len(name) is 4, so i = 0, 1, 2, 3.
+        print(f"{name[i]}\t{mark[i]}") ## Index a list like a C array: name[0] is "Aiman".
+
+name = ["Aiman","Ismail","Ammar","Rayyan"]
+mark = [80,67,89,75]
+header()
+data(name, mark)`,
+     output:"Name\tMark\nAiman\t80\nIsmail\t67\nAmmar\t89\nRayyan\t75"},
+    {type:"quiz", qs:[
+      {q:"Which line defines a function correctly?", opts:["int add(a, b):","def add(a, b):","def add(int a, int b);"], a:1, why:"def, the name, untyped parameters, then a colon."},
+      {q:"Where must a Python function's definition be?", opts:["Before the first call","Anywhere: a prototype handles it","Only in another file"], a:0, why:"Python has no prototypes, so the def must already have run when the call happens."},
+      {type:"text", q:"What does this print?", code:"def twice(n):\n    return n * 2\n\nprint(twice(21))", ans:["42"], why:"twice returns 42, and print shows it."},
+      {q:"len([3, 6, 9]) returns…", opts:["3","9","2"], a:0, why:"The list has 3 elements."}
+    ]}
+  ]
+});
+
+/* ============ 6. MODULES AND PACKAGES ============ */
+MODULES.push({
+  id:"modules", title:"Modules and packages",
+  lead:"Python's equivalent of C's standard library, and then some.",
+  blocks:[
+    {type:"ideas", items:[
+      "<b>Built-in modules</b> are pre-installed libraries, e.g. <code>math</code>, <code>os</code>, <code>json</code>, <code>datetime</code>. Load one with <code>import math</code>, then use <code>math.sin(x)</code>.",
+      "Rename a module: <code>import math as m</code>, then write <code>m.sin(x)</code>.",
+      "Import only what you need: <code>from math import degrees, sin</code>, then write <code>sin(x)</code> with no prefix.",
+      "<b>Packages</b> are collections of modules, e.g. <b>NumPy</b> (arrays and maths), <b>Pandas</b> (data tables) and <b>Matplotlib</b> (plots). Install one in the terminal with <code>pip install package_name</code>, then import it.",
+      "In an f-string, <code>{deg:.5}</code> limits how many significant digits are shown."
+    ]},
+    {type:"code", title:"Three ways to import (slides 32–34)",
+     hint:"Click the import lines.",
+     code:String.raw`import math #import math package ## Load the whole math module. Its functions are used as math.name().
+
+rad = 1.5708
+deg = math.degrees(rad) ## module_name.function_name: radians to degrees.
+print(f"{rad} in degree: {deg:.5}") ## :.5 shows up to 5 significant digits, giving 90.0.
+print(f"sin({deg:.5}) = {math.sin(rad):.3}")
+
+import math as m ## The same module, renamed. Now write m.degrees() and m.sin().
+from math import degrees, sin ## Import just two functions. Now write degrees() and sin() with no prefix.`,
+     output:"1.5708 in degree: 90.0\nsin(90.0) = 1.0"},
+    {type:"code", title:"A sine wave with NumPy and Matplotlib (slide 36)",
+     code:String.raw`# Import necessary packages
+import numpy as np ## NumPy, usually renamed np. Install it first with: pip install numpy
+import matplotlib.pyplot as plt ## The plotting part of Matplotlib, usually renamed plt.
+
+# Generate some data using NumPy
+x = np.linspace(0, 10, 100) # 100 points between 0 and 10 ## linspace makes 100 evenly spaced numbers from 0 to 10.
+y = np.sin(x) # Calculate the sine of each point ## np.sin works on the whole array at once: no loop needed.
+
+# Plot the data using Matplotlib
+plt.plot(x, y, label="sin(x)")
+plt.xlabel("x")
+plt.ylabel("sin(x)")
+plt.title("Sine Wave")
+plt.legend()
+plt.show() ## Opens a window showing the plot.`},
+    {type:"html", title:"What plt.show() displays", html:`<svg viewBox="0 0 420 210" width="100%" style="max-width:520px;background:#fff;border:1px solid var(--rule);border-radius:8px" role="img" aria-label="Plot of sin(x) from 0 to 10">
+      <text x="210" y="18" text-anchor="middle" font-size="13" font-family="sans-serif">Sine Wave</text>
+      <line x1="40" y1="110" x2="400" y2="110" stroke="#CBD5E1"/><line x1="40" y1="30" x2="40" y2="190" stroke="#94A3B8"/><line x1="40" y1="190" x2="400" y2="190" stroke="#94A3B8"/>
+      <polyline fill="none" stroke="#1F77B4" stroke-width="2" points="${Array.from({length:101}, (_, i) => { const x = i / 10; return (40 + x * 36).toFixed(1) + "," + (110 - Math.sin(x) * 75).toFixed(1); }).join(" ")}"/>
+      <text x="220" y="206" text-anchor="middle" font-size="11" font-family="sans-serif">x</text><text x="14" y="110" font-size="11" font-family="sans-serif" transform="rotate(-90 14 110)" text-anchor="middle">sin(x)</text>
+      <text x="36" y="36" text-anchor="end" font-size="10" font-family="sans-serif">1</text><text x="36" y="188" text-anchor="end" font-size="10" font-family="sans-serif">-1</text>
+      <rect x="320" y="34" width="70" height="20" fill="#fff" stroke="#CBD5E1"/><line x1="326" y1="44" x2="344" y2="44" stroke="#1F77B4" stroke-width="2"/><text x="348" y="48" font-size="10" font-family="sans-serif">sin(x)</text></svg>`},
+    {type:"quiz", qs:[
+      {q:"After import math as m, how do you call sqrt?", opts:["math.sqrt(9)","m.sqrt(9)","sqrt(9)"], a:1, why:"The module is now known as m."},
+      {q:"After from math import sqrt, how do you call it?", opts:["math.sqrt(9)","sqrt(9)","m.sqrt(9)"], a:1, why:"Only sqrt was imported, directly into your program."},
+      {q:"How do you install a package such as numpy?", opts:["import install numpy","pip install numpy (in the terminal)","#include <numpy>"], a:1, why:"pip downloads and installs packages."},
+      {q:"Which package is used for plotting?", opts:["math","matplotlib","csv"], a:1, why:"matplotlib.pyplot draws graphs."}
+    ]}
+  ]
+});
+
+/* ============ 7. STRINGS AND FILES ============ */
+MODULES.push({
+  id:"strfiles", title:"String methods and file handling",
+  lead:"In Python almost everything is an object, with its own built-in methods.",
+  blocks:[
+    {type:"ideas", items:[
+      "Python is <b>object-oriented</b>: an object bundles data with <b>methods</b> that work on it. Call a method with a dot: <code>name.upper()</code>.",
+      "Strings have dozens of methods: <code>upper()</code>, <code>lower()</code>, <code>swapcase()</code>, <code>replace()</code>, <code>split()</code>, <code>strip()</code> and more. They <b>return a new string</b>, so store the result: <code>name = name.upper()</code>.",
+      "Files are objects too: <code>f = open(\"data.txt\", \"w\")</code>, then <code>f.write(...)</code> and <code>f.close()</code>. The modes \"r\", \"w\" and \"a\" mean the same as in C's fopen.",
+      "<code>with open(...) as f:</code> closes the file automatically when the indented block ends. That's the recommended style.",
+      "The <code>csv</code> module reads CSV files row by row. Each row is a list of strings, so convert numbers with <code>int()</code>."
+    ]},
+    {type:"code", title:"String methods (slide 39)",
+     code:String.raw`name = "JaCK SpaRRow" ## A string object.
+
+print("ori: " + name)
+name = name.swapcase() ## Upper becomes lower, and lower becomes upper. The result is stored back in name.
+print("swapcase: " + name)
+name = name.upper() ## Everything uppercase.
+print("upper: " + name)
+name = name.lower() ## Everything lowercase.
+print("lower: " + name)`,
+     output:"ori: JaCK SpaRRow\nswapcase: jAck sPArrOW\nupper: JACK SPARROW\nlower: jack sparrow"},
+    {type:"tool", tool:"strTool", title:"String method lab"},
+    {type:"code", title:"Writing a file, two ways (slides 41–42)",
+     code:String.raw`f = open("data.txt","w") ## Like fopen(..., "w"): creates or empties data.txt and returns a file object f.
+
+f.write("Hello, world") ## write() is a method of the file object. Unlike print, it doesn't add a new line.
+f.close() ## Like fclose().
+
+with open("data.txt","w") as f: ## with: the file closes automatically when the indented block ends.
+    f.write("Hello, hello\n") ## \n starts a new line in the file.
+    f.write("Next line\n")`,
+     output:"data.txt after the with block:\nHello, hello\nNext line"},
+    {type:"code", title:"Reading a CSV file (slide 43)",
+     code:String.raw`import csv
+total = 0
+nos = 0
+with open("grade.csv") as f:
+    data = csv.reader(f, delimiter=",") ## Splits each line at the commas.
+    next(data) #skip data header ## Skip the first row (Name,Points).
+    print("Student name\t\tMark")
+    for row in data: ## Each row is a list of strings, e.g. ['Aiman Ismail', '89'].
+        print(f"{row[0]}\t\t{row[1]}")
+        total += int(row[1]) ## Convert the mark from a string before adding it.
+        nos += 1
+
+print(f"Average: {total/nos}") ## / gives a float: 288 / 4 = 72.0.`,
+     output:"Student name\t\tMark\nAiman Ismail\t\t89\nJack Sparrow\t\t67\nGandalf Olorin\t\t76\nOptimus Prime\t\t56\nAverage: 72.0"},
+    {type:"quiz", qs:[
+      {type:"text", q:"What does this print?", code:"s = \"Hello\"\nprint(s.upper())", ans:["HELLO"], why:"upper() returns an all-capitals copy."},
+      {q:"s = \"abc\"; s.upper(); print(s) — what is printed?", opts:["ABC","abc"], a:1, why:"String methods return a NEW string. Without s = s.upper(), s is unchanged."},
+      {q:"What is the main benefit of with open(...) as f:?", opts:["Faster reading","The file is closed automatically","It can open two files at once"], a:1, why:"The with block takes care of closing the file."},
+      {q:"In the CSV example, why int(row[1])?", opts:["CSV values arrive as strings","int() reads the file","To skip the header"], a:0, why:"Each field is text, so convert it before doing arithmetic."}
+    ]}
+  ]
+});
+
+const TOOLS = {};
+function chipRow(labels, onPick, start){
+  const row = el("div", {class:"chips", role:"group"});
+  const bs = labels.map((l, i) => {
+    const b = el("button", {class:"chip", type:"button", "aria-pressed": String(i === start)}, esc(l));
+    b.onclick = () => { bs.forEach(x => x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); onPick(i); };
+    row.appendChild(b); return b;
+  });
+  return row;
+}
+function field(label, input){ const l = el("label", {class:"field"}, esc(label)); l.appendChild(input); return l; }
+/* highlight C code even though this lesson's language is Python */
+function hlC(line){
+  const KC = new Set("int float double char void return if else for while do include printf scanf main".split(" "));
+  return esc(line).replace(/(\/\/.*$)|("(?:[^"\\]|\\.)*")|\b([A-Za-z_]\w*)\b|\b(\d+(?:\.\d+)?)\b/g, (m, c, s, id, n) =>
+    c ? `<span class="tk-c">${c}</span>` : s ? `<span class="tk-s">${s}</span>` : id ? (KC.has(id) ? `<span class="tk-k">${id}</span>` : id) : `<span class="tk-n">${n}</span>`);
+}
+
+/* ---------- C vs Python ---------- */
+TOOLS.compareTool = function(w){
+  const C = [
+    ["Hello", '#include <stdio.h>\n\nint main(void)\n{\n    printf("Hello, world.\\n");\n    return 0;\n}', 'print("Hello, world.")', "No #include, no main(), no semicolon. print() adds the new line itself."],
+    ["Variables", 'int x = 8;\ndouble y = 8.0;\nchar name[] = "Ali";', 'x = 8\ny = 8.0\nname = "Ali"', "No types to declare: Python works out the type from the value."],
+    ["Input", 'int n;\nprintf("n: ");\nscanf("%d", &n);', 'n = int(input("n: "))', "input() shows the prompt and returns a string. int() converts it. No & needed."],
+    ["Output a value", 'printf("Age: %d\\n", age);', 'print(f"Age: {age}")', "An f-string puts the value inside { }."],
+    ["if / else if", 'if (x == y) {\n    printf("equal\\n");\n} else if (x < y) {\n    printf("less\\n");\n} else {\n    printf("more\\n");\n}', 'if x == y:\n    print("equal")\nelif x < y:\n    print("less")\nelse:\n    print("more")', "Colons and indentation replace braces. else if becomes elif."],
+    ["while", 'int i = 0;\nwhile (i < 6) {\n    printf("%d\\n", i);\n    i++;\n}', 'i = 0\nwhile i < 6:\n    print(i)\n    i += 1', "No ++ in Python: use i += 1."],
+    ["for", 'for (int i = 0; i < 5; i++) {\n    printf("%d\\n", i);\n}', 'for i in range(5):\n    print(i)', "range(5) gives 0 to 4, like the C loop's i < 5."],
+    ["Function", 'int add(int a, int b);   /* prototype */\n\nint add(int a, int b)\n{\n    return a + b;\n}', 'def add(a, b):\n    return a + b', "def, no types, no prototype. The definition must come before the call."],
+    ["Logic", 'if (x > 0 && !(y == 3) || z)', 'if x > 0 and not (y == 3) or z:', "&&, ! and || become and, not and or."],
+    ["Comments", '// one line\n/* several\n   lines */', '# one line\n# use # on each line', "Python comments start with #."]
+  ];
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Pick a concept to see the same code in both languages."), chipRow(C.map(c => c[0]), i => draw(i), 0), out);
+  function draw(k){
+    const [, c, p, note] = C[k];
+    out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0"><div><p class="hint" style="margin:0 0 4px"><b>C</b></p><pre class="snip">${c.split("\n").map(hlC).join("\n")}</pre></div>
+      <div><p class="hint" style="margin:0 0 4px"><b>Python</b></p><pre class="snip">${p.split("\n").map(hl).join("\n")}</pre></div></div><p class="readout">${esc(note)}</p>`;
+  }
+  draw(0);
+};
+
+/* ---------- type explorer (results checked against Python 3) ---------- */
+TOOLS.typeTool = function(w){
+  const E = [
+    ["8", "8", "int", "A whole number is an int."],
+    ["8.0", "8.0", "float", "A decimal point makes it a float."],
+    ["'8'", "'8'", "str", "Anything in quotes is a string, even digits."],
+    ["'2' + '3'", "'23'", "str", "+ on two strings joins them."],
+    ["int('2') + int('3')", "5", "int", "Convert first, then + adds."],
+    ["7 / 2", "3.5", "float", "/ always gives a float in Python (in C, 7/2 is 3)."],
+    ["7 // 2", "3", "int", "// is whole-number division, like C's int division."],
+    ["7 % 2", "1", "int", "% is the remainder, as in C."],
+    ["2 ** 3", "8", "int", "** is power (2³). C has no power operator."],
+    ["10 / 5", "2.0", "float", "Even when it divides exactly, / gives a float."],
+    ["'ha' * 3", "'hahaha'", "str", "* repeats a string."],
+    ["not True", "False", "bool", "not is Python's !. True and False are capitalised."],
+    ["5 > 3 and 2 > 4", "False", "bool", "and needs both sides True."],
+    ["[1, 2, 3]", "[1, 2, 3]", "list", "Square brackets make a list (like an array)."],
+    ["len(\"hello\")", "5", "int", "len() counts characters."],
+    ["float('2.5') * 2", "5.0", "float", "Text converted to a float, then multiplied."]
+  ];
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Pick an expression. Predict the value and its type before you look."), chipRow(E.map(e => e[0]), i => draw(i), 0), out);
+  function draw(k){
+    const [e, v, t, why] = E[k];
+    out.innerHTML = `<pre class="snip">${hl(">>> " + e)}\n${esc(v)}\n${hl(">>> type(" + e + ")")}\n&lt;class '${t}'&gt;</pre><p class="readout">${esc(why)}</p>`;
+  }
+  draw(0);
+};
+
+/* ---------- range() explorer ---------- */
+TOOLS.rangeTool = function(w){
+  const a = el("input", {type:"number", value:"0", style:"width:80px"}), b = el("input", {type:"number", value:"5", style:"width:80px"}), c = el("input", {type:"number", value:"1", style:"width:80px"});
+  const f = el("div", {class:"fields"}); f.append(field("start", a), field("stop", b), field("step", c));
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "range(start, stop, step) counts from start up to, but not including, stop."), f, out);
+  function draw(){
+    const s = parseInt(a.value, 10), e = parseInt(b.value, 10), st = parseInt(c.value, 10);
+    if ([s, e, st].some(isNaN)){ out.innerHTML = '<p class="readout warn">Enter whole numbers.</p>'; return; }
+    if (st === 0){ out.innerHTML = '<p class="readout warn">ValueError: range() arg 3 must not be zero</p>'; return; }
+    const vals = []; for (let i = s; st > 0 ? i < e : i > e; i += st){ vals.push(i); if (vals.length > 40) break; }
+    const call = st === 1 ? (s === 0 ? `range(${e})` : `range(${s}, ${e})`) : `range(${s}, ${e}, ${st})`;
+    const cmp = st > 0 ? "<" : ">";
+    out.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0"><div><p class="hint" style="margin:0 0 4px"><b>Python</b></p><pre class="snip">${hl("for i in " + call + ":")}\n${hl("    print(i)")}</pre></div>
+      <div><p class="hint" style="margin:0 0 4px"><b>C equivalent</b></p><pre class="snip">${hlC(`for (i = ${s}; i ${cmp} ${e}; i += ${st})`)}\n${hlC('    printf("%d\\n", i);')}</pre></div></div>
+      <div class="numline">${vals.slice(0, 40).map(v => `<div class="T">${v}</div>`).join("")}<div class="F" title="stop value: not included">${e}</div></div>
+      <p class="readout">${vals.length ? `<b>${vals.length > 40 ? "40+" : vals.length}</b> value${vals.length === 1 ? "" : "s"}. The grey ${e} is the stop value: it is <b>not</b> included.` : "No values at all: the start is already past the stop."}</p>`;
+  }
+  [a, b, c].forEach(x => x.oninput = draw); draw();
+};
+
+/* ---------- string method lab ---------- */
+TOOLS.strTool = function(w){
+  const s = el("input", {type:"text", value:"  JaCK SpaRRow  ", style:"width:260px;font:15px var(--mono)"});
+  const f = el("div", {class:"fields"}); f.appendChild(field("name =", s));
+  const swap = t => [...t].map(c => c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()).join("");
+  const title = t => t.toLowerCase().replace(/(^|[^A-Za-z])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+  const M = [
+    ["name.upper()", t => "'" + t.toUpperCase() + "'"], ["name.lower()", t => "'" + t.toLowerCase() + "'"],
+    ["name.swapcase()", t => "'" + swap(t) + "'"], ["name.title()", t => "'" + title(t) + "'"],
+    ["name.strip()", t => "'" + t.trim() + "'"], ["name.split()", t => "[" + t.trim().split(/\s+/).filter(Boolean).map(x => "'" + x + "'").join(", ") + "]"],
+    ["name.replace('R', 'r')", t => "'" + t.split("R").join("r") + "'"], ["len(name)", t => String(t.length)],
+    ["name.count('a')", t => String(t.split("a").length - 1)], ["name.find('Sp')", t => String(t.indexOf("Sp"))]
+  ];
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Type any text. Each method returns a NEW value; name itself doesn't change."), f, out);
+  function draw(){
+    const t = s.value;
+    out.innerHTML = `<div class="scroll"><table class="ref"><tr><th>Expression</th><th>Result</th></tr>${M.map(([e, fn]) => `<tr><td><code>${esc(e)}</code></td><td><code>${esc(fn(t))}</code></td></tr>`).join("")}</table></div>
+      <p class="readout">The spaces at the start and end count in len(), and strip() removes them. find() returns the position of the first match (counting from 0), or -1 if there's none.</p>`;
+  }
+  s.oninput = draw; draw();
+};
+
+/* ---------- progress tracking: SCORM 1.2 (Moodle) with a local fallback ---------- */
+const TRACK = (function(){
+  let api = null;
+  function findAPI(win){
+    let n = 0;
+    try {
+      while (win && !win.API && win.parent && win.parent !== win && n < 10){ win = win.parent; n++; }
+      return win && win.API ? win.API : null;
+    } catch(e){ return null; }
+  }
+  api = findAPI(window);
+  if (!api){ try { if (window.opener) api = findAPI(window.opener); } catch(e){ api = null; } }
+
+  const t0 = Date.now();
+  let name = "", location = "", finished = false;
+  const Q = [];            // flat list of questions: {key, m, i, q, n}
+  const rec = {};          // key -> {t: tries, w: wrong, c: completed, f: first-try correct, v: revealed}
+  let ch = 0, chn = 0, chTotal = 10; // best challenge score, challenge attempts
+  const LS = CONFIG.store + "-rec";
+
+  const get = k => { try { return api ? String(api.LMSGetValue(k)) : ""; } catch(e){ return ""; } };
+  const set = (k, v) => { try { if (api) api.LMSSetValue(k, String(v)); } catch(e){} };
+  const commit = () => { try { if (api) api.LMSCommit(""); } catch(e){} };
+  const clip = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n || 250);
+  const hms = ms => { const s = Math.floor(ms/1000); const p = x => String(x).padStart(2,"0"); return String(Math.floor(s/3600)).padStart(4,"0") + ":" + p(Math.floor(s/60)%60) + ":" + p(s%60); };
+  const clock = () => { const d = new Date(), p = x => String(x).padStart(2,"0"); return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); };
+  const qid = it => CONFIG.code + "-" + it.m.id + "-Q" + (it.i + 1);
+  const answerText = q => q.type === "text" ? q.ans[0] : (typeof q.opts[q.a] === "string" ? q.opts[q.a] : q.opts[q.a].t);
+
+  /* compact save format: "n:t:w:c:f:v;..." | ch | chn */
+  function pack(){
+    const parts = Q.filter(it => rec[it.key]).map(it => { const r = rec[it.key]; return [it.n, r.t, r.w, r.c, r.f, r.v || 0].join(":"); });
+    return "v1|" + parts.join(";") + "|" + ch + "|" + chn;
+  }
+  function unpack(s){
+    if (!s || s.indexOf("v1|") !== 0) return;
+    const [, qs, a, b] = s.split("|");
+    (qs || "").split(";").filter(Boolean).forEach(p => {
+      const [n, t, w, c, f, v] = p.split(":").map(Number);
+      if (Q[n]) rec[Q[n].key] = {t, w, c, f, v};
+    });
+    ch = +a || 0; chn = +b || 0;
+  }
+
+  function modScore(m){
+    const items = Q.filter(it => it.m === m);
+    return items.length ? Math.round(100 * items.filter(it => rec[it.key] && rec[it.key].f).length / items.length) : 0;
+  }
+  function stats(){
+    let done = 0, first = 0, tries = 0, wrong = 0, attempted = 0;
+    Q.forEach(it => { const r = rec[it.key]; if (!r) return; attempted++; tries += r.t; wrong += r.w; if (r.c) done++; if (r.f) first++; });
+    return {total:Q.length, attempted, done, first, tries, wrong, mark: Q.length ? Math.round(100 * first / Q.length) : 0, ch, chn, chTotal};
+  }
+
+  function pushQuestion(it){
+    const r = rec[it.key]; if (!r || !api) return;
+    const base = "cmi.interactions." + it.n + ".";
+    set(base + "id", qid(it));
+    set(base + "student_response", clip((r.last || (r.c ? "correct" : "-")) + " | tries " + r.t + " | wrong " + r.w + (r.v ? " | answer revealed" : "")));
+    set(base + "result", r.c ? "correct" : "wrong");
+    set(base + "time", clock());
+  }
+  function pushObjectives(){
+    if (!api) return;
+    MODULES.forEach((m, k) => {
+      const items = Q.filter(it => it.m === m), any = items.some(it => rec[it.key]);
+      const all = items.length && items.every(it => rec[it.key] && rec[it.key].c);
+      set("cmi.objectives." + k + ".score.raw", modScore(m));
+      set("cmi.objectives." + k + ".status", all ? "completed" : any ? "incomplete" : "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".score.raw", Math.round(100 * ch / chTotal));
+    set("cmi.objectives." + k + ".status", chn ? "completed" : "not attempted");
+  }
+  function save(){
+    const s = stats();
+    if (api){
+      set("cmi.core.score.min", 0); set("cmi.core.score.max", 100);
+      set("cmi.core.score.raw", s.mark);
+      set("cmi.core.lesson_status", s.done === s.total ? "completed" : "incomplete");
+      set("cmi.core.lesson_location", location);
+      set("cmi.suspend_data", pack());
+      pushObjectives();
+      commit();
+    } else {
+      try { localStorage.setItem(LS, pack()); } catch(e){}
+    }
+  }
+  /* SCORM 1.2 in Moodle creates list entries in order, so set every question and topic up once, in sequence */
+  function initLists(){
+    Q.forEach(it => {
+      const base = "cmi.interactions." + it.n + ".";
+      set(base + "id", qid(it));
+      set(base + "type", "fill-in");
+      set(base + "weighting", 1);
+      set(base + "correct_responses.0.pattern", clip(answerText(it.q)));
+    });
+    MODULES.forEach((m, k) => {
+      set("cmi.objectives." + k + ".id", CONFIG.code + "-" + m.id);
+      set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+      set("cmi.objectives." + k + ".status", "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".id", CONFIG.code + "-final-challenge");
+    set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+    set("cmi.objectives." + k + ".status", "not attempted");
+  }
+
+  function init(){
+    MODULES.forEach(m => { const b = m.blocks.find(b => b.type === "quiz"); (b ? b.qs : []).forEach((q, i) => Q.push({key: m.id + ":" + i, m, i, q, n: Q.length})); });
+    if (api){
+      try { api.LMSInitialize(""); } catch(e){}
+      name = get("cmi.core.student_name");
+      location = get("cmi.core.lesson_location");
+      unpack(get("cmi.suspend_data"));
+      const st = get("cmi.core.lesson_status");
+      const icount = parseInt(get("cmi.interactions._count"), 10) || 0;
+      if (icount < Q.length) initLists();
+      if (!st || st === "not attempted") set("cmi.core.lesson_status", "incomplete");
+      set("cmi.core.exit", "suspend");
+      commit();
+    } else {
+      try { unpack(localStorage.getItem(LS)); } catch(e){}
+    }
+  }
+  function finish(){
+    if (finished || !api) return;
+    finished = true;
+    set("cmi.core.session_time", hms(Date.now() - t0));
+    set("cmi.core.exit", "suspend");
+    save();
+    try { api.LMSFinish(""); } catch(e){}
+  }
+  window.addEventListener("pagehide", finish);
+  window.addEventListener("beforeunload", finish);
+
+  return {
+    init, stats, modScore,
+    get connected(){ return !!api; },
+    get name(){ return name; },
+    get location(){ return location; },
+    questions: () => Q,
+    rec: key => rec[key],
+    done: key => !!(rec[key] && rec[key].c),
+    record(key, ok, resp, revealed){
+      const it = Q.find(x => x.key === key); if (!it) return;
+      const r = rec[key] || (rec[key] = {t:0, w:0, c:0, f:0, v:0});
+      if (r.c) return;                       // already completed: further answers are practice
+      r.t++;
+      if (revealed){ r.w++; r.v = 1; }
+      else if (ok){ r.c = 1; if (r.t === 1) r.f = 1; }
+      else r.w++;
+      r.last = resp;
+      pushQuestion(it); save();
+    },
+    challenge(score, of){
+      chTotal = of || 10; chn++; if (score > ch) ch = score; save();
+    },
+    loc(id){ location = id; if (api){ set("cmi.core.lesson_location", id); commit(); } },
+    reset(){ if (api) return; Object.keys(rec).forEach(k => delete rec[k]); ch = 0; chn = 0; save(); }
+  };
+})();
+
+
+/* ---------- utilities ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function el(tag, attrs, html){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === "class") e.className = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ---------- progress (see track.js) ---------- */
+function modQuiz(m){ const b = m.blocks.find(b => b.type === "quiz"); return b ? b.qs : []; }
+function modDone(m){ return modQuiz(m).filter((q,i) => TRACK.done(m.id + ":" + i)).length; }
+
+/* ---------- C syntax highlighting ---------- */
+/* ---------- syntax highlighting: C (default), Arduino, Python, MATLAB ---------- */
+const LANG = (typeof CONFIG !== "undefined" && CONFIG.lang) || "c";
+const KWS = {
+  c: "int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default",
+  arduino: "int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default bool byte HIGH LOW INPUT OUTPUT INPUT_PULLUP true false",
+  python: "def return if elif else for while in range import from as with and or not True False None pass break continue print input int float str len open lambda class",
+  matlab: "function end if elseif else for while switch case otherwise return break continue true false"
+};
+const KW = new Set(KWS[LANG].split(" "));
+const TOKS = {
+  c: /(\/\/.*$|\/\*.*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^\s*#\s*\w+(?:\s*<[^>]*>)?|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g,
+  python: /(#.*$|[fF]?"(?:\\.|[^"\\])*"|[fF]?'(?:\\.|[^'\\])*'|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g,
+  matlab: /(%.*$|"(?:[^"])*"|(?<![\w)\]}'.])'(?:[^']|'')*'|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?(?:e-?\d+)?\b)/g
+};
+const TOK = TOKS[LANG === "arduino" ? "c" : LANG] || TOKS.c;
+function hl(line){
+  let out = "", last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(line))){
+    out += esc(line.slice(last, m.index));
+    const t = m[0]; let c = "";
+    if (t.startsWith("//") || t.startsWith("/*") || (LANG === "python" && t[0] === "#") || (LANG === "matlab" && t[0] === "%")) c = "c";
+    else if (/^[fF]?["']/.test(t)) c = "s";
+    else if (/^\s*#/.test(t)) c = "p";
+    else if (KW.has(t)) c = "k";
+    else if (/^\d/.test(t)) c = "n";
+    else if (/^\s*\(/.test(line.slice(m.index + t.length))) c = "f";
+    out += c ? `<span class="tk-${c}">${esc(t)}</span>` : esc(t);
+    last = m.index + t.length;
+    if (t.length === 0) TOK.lastIndex++;
+  }
+  return out + esc(line.slice(last));
+}
+function defaultNote(code){
+  const t = code.trim();
+  const generic = "Nothing tricky on this line. The lines with a marker on the left have the key explanations.";
+  if (LANG === "python"){
+    if (/^print\(/.test(t)) return "print() shows the value on the screen and moves to a new line.";
+    if (/^#/.test(t)) return "A comment: Python ignores everything after #.";
+    return generic;
+  }
+  if (LANG === "matlab"){
+    if (/^end\b/.test(t)) return "end closes the block that was opened by function, if, for or while.";
+    if (/^%/.test(t)) return "A comment: MATLAB ignores everything after %.";
+    if (/^disp\(/.test(t)) return "disp() shows a value in the Command Window, without the variable's name.";
+    return generic;
+  }
+  if (/^[{}];?\s*(\/\/.*)?$/.test(t)) return "A curly brace marks where a block of statements starts or ends.";
+  if (/^#include\s*<stdio\.h>/.test(t)) return "Includes the standard input/output library, so printf() and scanf() can be used.";
+  if (/^#include\s*<string\.h>/.test(t)) return "Includes the string library (strcpy, strcmp, strlen, ...).";
+  if (/^int main\s*\(/.test(t)) return "main() is where every C program starts running.";
+  if (/^return 0;/.test(t)) return "Ends main() and reports that the program finished normally.";
+  if (/^else$/.test(t)) return "Runs the next statement when the if condition is false.";
+  if (/^printf\(/.test(t)) return "Prints to the screen. Each % placeholder is replaced by the matching value after the comma.";
+  return generic;
+}
+
+/* ---------- code walkthrough component ---------- */
+function codeWalk(ex){
+  const lines = ex.code.split("\n").map(raw => {
+    const i = raw.indexOf(" ## ");
+    let code = i >= 0 ? raw.slice(0, i).replace(/\s+$/, "") : raw;
+    let note = i >= 0 ? raw.slice(i + 4).trim() : "";
+    let id = null;
+    const mm = note.match(/^@(\w+)\s*/);
+    if (mm){ id = mm[1]; note = note.slice(mm[0].length); }
+    return {code, note, id, explicit: !!note};
+  });
+  const wrap = el("div", {class:"block"});
+  wrap.classList.add("walkblock");
+  const titleRow = el("div", {class:"walkhead"});
+  titleRow.appendChild(el("h3", null, esc(ex.title)));
+  const bigBtn = el("button", {class:"btn small enlarge", type:"button", "aria-pressed":"false", title:"Show this code example full size"}, "⤢ Enlarge");
+  bigBtn.onclick = () => toggleBig(wrap, bigBtn);
+  titleRow.appendChild(bigBtn);
+  wrap.appendChild(titleRow);
+  if (ex.hint) wrap.appendChild(el("p", {class:"hint"}, ex.hint));
+  const walk = el("div", {class:"walk"});
+  const box = el("div", {class:"codebox"});
+  const ol = el("ol");
+  const btns = [];
+  lines.forEach((ln, idx) => {
+    const li = el("li");
+    const blank = !ln.code.trim();
+    const b = el(blank ? "span" : "button", {class:"ln" + (blank ? " blank" : "") + (ln.explicit ? " noted" : "")}, hl(ln.code) || " ");
+    if (!blank){
+      b.setAttribute("type","button");
+      b.setAttribute("aria-label", "Line " + (idx+1) + ": " + ln.code.trim());
+      b.addEventListener("click", () => showLine(idx));
+    }
+    btns.push(b); li.appendChild(b); ol.appendChild(li);
+  });
+  box.appendChild(ol); walk.appendChild(box);
+
+  const side = el("div", {class:"side"});
+  const exp = el("div", {class:"explain", "aria-live":"polite"}, `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`);
+  side.appendChild(exp);
+  walk.appendChild(side);
+  wrap.appendChild(walk);
+
+  function setOn(idx){ btns.forEach((b,i) => b.classList && b.classList.toggle("on", i === idx)); }
+  function noteOf(idx){ return lines[idx].note || defaultNote(lines[idx].code); }
+  function showLine(idx){
+    setOn(idx);
+    exp.innerHTML = `<div class="lbl">Line ${idx+1}</div><div class="txt">${noteOf(idx)}</div>`;
+  }
+
+  if (ex.trace || ex.runs){
+    const runs = ex.runs || [{label:"", trace:ex.trace}];
+    let steps = runs[0].trace;
+    let cur = -1;
+    if (ex.runs){
+      const pickRow = el("div", {class:"runpick"}, `<span class="stepc">Input:</span>`);
+      pickRow.appendChild(chipRow(runs.map(r => r.label), i => { steps = runs[i].trace; cur = -1; setOn(-1); markRan(-1); render(); }, 0));
+      side.appendChild(pickRow);
+    }
+    const ctrl = el("div", {class:"ctrl"});
+    const bStart = el("button", {class:"btn primary", type:"button"}, "Run step by step");
+    const bPrev = el("button", {class:"btn small", type:"button", "aria-label":"Previous step"}, "Back");
+    const bNext = el("button", {class:"btn small", type:"button", "aria-label":"Next step"}, "Next");
+    const bReset = el("button", {class:"btn small", type:"button"}, "Reset");
+    const cnt = el("span", {class:"stepc"});
+    ctrl.append(bStart, bPrev, bNext, bReset, cnt);
+    const memWrap = el("div");
+    const con = el("pre", {class:"console", "aria-live":"polite"});
+    side.append(ctrl, memWrap, con,
+      el("div", {class:"legend"}, CONFIG.legend));
+    const lineById = id => lines.findIndex(l => l.id === id);
+    function markRan(upto){
+      const set = new Set();
+      for (let i = 0; i <= upto; i++) set.add(lineById(steps[i].at));
+      btns.forEach((b, i) => b.classList && b.classList.toggle("ran", set.has(i)));
+    }
+    function render(){
+      const running = cur >= 0;
+      bStart.hidden = running; bPrev.hidden = bNext.hidden = bReset.hidden = !running;
+      bPrev.disabled = cur <= 0; bNext.disabled = cur >= steps.length - 1;
+      cnt.textContent = running ? `Step ${cur+1} of ${steps.length}` : "";
+      if (!running){
+        memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><td style="font-family:var(--sans);color:var(--muted)">Press Run step by step to start.</td></tr></table>`;
+        con.innerHTML = `<span class="lbl">Output</span>`;
+        return;
+      }
+      let mem = [], out = "";
+      for (let i = 0; i <= cur; i++){
+        if (steps[i].mem) mem = steps[i].mem;
+        else mem = mem.map(r => Object.assign({}, r, {f:(r.f||"").replace("c","")}));
+        if (steps[i].o) out += steps[i].o;
+      }
+      const s = steps[cur];
+      const li = lineById(s.at);
+      setOn(li); markRan(cur);
+      exp.innerHTML = `<div class="lbl">Step ${cur+1}: line ${li+1}</div><div class="txt">${s.say ? "<p style='margin:0 0 6px'><b>" + s.say + "</b></p>" : ""}${lines[li].note || (s.say ? "" : defaultNote(lines[li].code))}</div>`;
+      let rows = "";
+      const hasA = mem.some(r => r.a);
+      const nc = hasA ? 3 : 2;
+      if (!mem.length) rows = `<tr><td colspan="${nc}" style="font-family:var(--sans);color:var(--muted)">Nothing stored yet.</td></tr>`;
+      mem.forEach(r => {
+        if (r.f.includes("h")) { rows += `<tr class="frame"><td colspan="${nc}">${esc(r.n)}</td></tr>`; return; }
+        const p = r.f.includes("p");
+        rows += `<tr class="${r.f.includes("c") ? "chg" : ""}"><td>${esc(r.n)}</td><td class="v${p ? " p" : ""}">${esc(r.v)}${p && r.to ? ` <span class="to">→ ${esc(r.to)}</span>` : ""}</td>${hasA ? `<td class="a">${esc(r.a)}</td>` : ""}</tr>`;
+      });
+      memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><th>variable</th><th>value</th>${hasA ? "<th>address</th>" : ""}</tr>${rows}</table>`;
+      con.innerHTML = `<span class="lbl">Output</span>` + esc(out);
+    }
+    bStart.onclick = () => { cur = 0; render(); bNext.focus(); };
+    bNext.onclick = () => { if (cur < steps.length - 1){ cur++; render(); } };
+    bPrev.onclick = () => { if (cur > 0){ cur--; render(); } };
+    bReset.onclick = () => { cur = -1; setOn(-1); markRan(-1); exp.innerHTML = `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`; render(); bStart.focus(); };
+    render();
+  } else if (ex.output){
+    const bOut = el("button", {class:"btn", type:"button", "aria-expanded":"false"}, "Show output");
+    const con = el("pre", {class:"console"}); con.hidden = true;
+    con.innerHTML = `<span class="lbl">Output</span>` + esc(ex.output);
+    bOut.onclick = () => { con.hidden = !con.hidden; bOut.textContent = con.hidden ? "Show output" : "Hide output"; bOut.setAttribute("aria-expanded", String(!con.hidden)); };
+    side.append(el("div", {class:"ctrl"}), con);
+    side.children[1].appendChild(bOut);
+  }
+  if (ex.after) wrap.appendChild(el("p", {class:"hint", style:"margin:14px 0 0"}, ex.after));
+  return wrap;
+}
+
+/* ---------- quiz component ---------- */
+function norm(s){ return String(s).trim().replace(/^["']|["']$/g, "").replace(/\s+/g, " ").toLowerCase(); }
+function questionEl(q, key, onResult, oneShot, onAttempt){
+  const att = (ok, resp, rev) => { if (onAttempt) onAttempt(ok, resp, rev); };
+  const d = el("div", {class:"q"});
+  d.appendChild(el("p", {class:"qt"}, esc(q.q)));
+  if (q.code) d.appendChild(el("pre", null, q.code.split("\n").map(hl).join("\n")));
+  const fb = el("div", {"aria-live":"polite"});
+  let settled = false, tries = 0;
+  const done = (ok) => { if (!settled){ settled = true; onResult && onResult(ok, tries); } };
+  if (q.type === "text"){
+    const row = el("div", {class:"textans"});
+    const inp = el("input", {type:"text", "aria-label":"Your answer", autocomplete:"off", spellcheck:"false", placeholder:"Type your answer"});
+    const bt = el("button", {class:"btn", type:"button"}, "Check");
+    const show = el("button", {class:"btn small", type:"button"}, "Show answer"); show.hidden = true;
+    row.append(inp, bt, show); d.appendChild(row);
+    const check = () => {
+      if (settled || !inp.value.trim()) return;
+      tries++;
+      const ok = q.ans.some(a => norm(a) === norm(inp.value));
+      att(ok, inp.value.trim());
+      if (ok){
+        fb.innerHTML = `<div class="fb ok"><b>Correct.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; show.hidden = true; done(true);
+      } else if (oneShot){
+        fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${esc(q.ans[0])}.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; done(false);
+      } else {
+        fb.innerHTML = `<div class="fb no"><b>Not quite.</b>Trace it one line at a time and try again${tries > 1 ? ", or reveal the answer" : ""}.</div>`;
+        if (tries > 1) show.hidden = false;
+      }
+    };
+    bt.onclick = check;
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    show.onclick = () => { att(false, "", true); fb.innerHTML = `<div class="fb no"><b>Answer: ${esc(q.ans[0])}</b>${q.why}</div>`; inp.value = q.ans[0]; inp.disabled = bt.disabled = true; show.hidden = true; settled = true; };
+  } else {
+    const opts = q.opts.map(o => typeof o === "string" ? {t:o} : o);
+    const box = el("div", {class:"opts"});
+    const bs = opts.map((o, i) => {
+      const b = el("button", {class:"opt", type:"button"}, `<span class="k">${"ABCD"[i]}</span><span>${esc(o.t)}</span>`);
+      b.onclick = () => {
+        if (settled) return;
+        tries++;
+        att(i === q.a, "ABCD"[i] + ". " + o.t);
+        if (i === q.a){
+          b.classList.add("right");
+          bs.forEach(x => x.disabled = true);
+          fb.innerHTML = `<div class="fb ok"><b>${tries === 1 ? "Correct." : "Correct — you got there."}</b>${q.why}</div>`;
+          done(true);
+        } else {
+          b.classList.add("wrong"); b.disabled = true;
+          if (oneShot){
+            bs[q.a].classList.add("right"); bs.forEach(x => x.disabled = true);
+            fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${"ABCD"[q.a]}.</b>${o.fb ? o.fb + " " : ""}${q.why}</div>`;
+            done(false);
+          } else {
+            fb.innerHTML = `<div class="fb no"><b>Not quite.</b>${o.fb ? o.fb + " " : ""}Try another option.</div>`;
+          }
+        }
+      };
+      box.appendChild(b); return b;
+    });
+    d.appendChild(box);
+  }
+  d.appendChild(fb);
+  return d;
+}
+function quizBlock(m, qs){
+  const w = el("div", {class:"block"});
+  const head = el("h3", null, "Check your understanding");
+  const sc = el("p", {class:"hint"});
+  const upd = () => { const n = qs.filter((q,i) => TRACK.done(m.id + ":" + i)).length; sc.innerHTML = `<span class="score">${n} of ${qs.length}</span> answered correctly. Wrong answers explain why — keep trying until you get each one.`; };
+  w.append(head, sc);
+  qs.forEach((q, i) => {
+    const key = m.id + ":" + i;
+    const qe = questionEl(q, key, () => { upd(); renderNav(); }, false, (ok, resp, rev) => TRACK.record(key, ok, resp, rev));
+    restoreQuestion(qe, q, TRACK.rec(key));
+    w.appendChild(qe);
+  });
+  upd();
+  return w;
+}
+
+
+/* ---------- show a question in the state the student left it ---------- */
+function restoreQuestion(qe, q, r){
+  if (!r || !r.t) return;
+  const fb = qe.lastElementChild;
+  const tries = r.t + (r.t === 1 ? " try" : " tries");
+  if (r.c || r.v){
+    if (q.type === "text"){
+      const inp = qe.querySelector(".textans input");
+      if (inp){ inp.value = q.ans[0]; inp.disabled = true; }
+      qe.querySelectorAll(".textans button").forEach(b => { b.disabled = true; if (b.textContent === "Show answer") b.hidden = true; });
+    } else {
+      qe.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add("right"); });
+    }
+    fb.innerHTML = r.c
+      ? `<div class="fb ok"><b>✓ Answered correctly earlier${r.f ? " on the first try" : " (" + tries + ")"}.</b>${q.why}</div>`
+      : `<div class="fb no"><b>Answer revealed earlier: ${esc(q.type === "text" ? q.ans[0] : "ABCD"[q.a])}.</b>${q.why}</div>`;
+  } else {
+    qe.insertBefore(el("p", {class:"triedtag"}, `You've tried this ${r.t === 1 ? "once" : r.t + " times"} before and haven't got it yet. Have another go.`), qe.children[1]);
+  }
+}
+
+/* ---------- module rendering ---------- */
+function renderModule(m){
+  const main = $("#main");
+  main.innerHTML = "";
+  const head = el("div", {class:"mod-head"});
+  head.appendChild(el("h2", {tabindex:"-1", id:"modtitle"}, esc(m.title)));
+  head.appendChild(el("p", {class:"lead"}, esc(m.lead)));
+  main.appendChild(head);
+  m.blocks.forEach(b => {
+    if (b.type === "ideas"){
+      const w = el("div", {class:"block"}, `<h3>Key ideas</h3>`);
+      w.appendChild(el("ul", {class:"ideas"}, b.items.map(i => `<li>${i}</li>`).join("")));
+      main.appendChild(w);
+    } else if (b.type === "code") main.appendChild(codeWalk(b));
+    else if (b.type === "tool"){
+      const w = el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>`);
+      TOOLS[b.tool](w); main.appendChild(w);
+    } else if (b.type === "html"){
+      main.appendChild(el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>${b.html}`));
+    } else if (b.type === "pits"){
+      main.appendChild(el("div", {class:"block"}, `<h3>Common mistakes</h3><ul class="pits">${b.items.map(i => `<li>${i}</li>`).join("")}</ul>`));
+    } else if (b.type === "quiz") main.appendChild(quizBlock(m, b.qs));
+  });
+  addFlow(m.id);
+}
+function addFlow(id){
+  const ids = MODULES.map(m => m.id).concat(["challenge", "progress"]);
+  const i = ids.indexOf(id);
+  const f = el("div", {class:"flow"});
+  const title = x => x === "challenge" ? "Final challenge" : x === "progress" ? "My progress" : MODULES.find(m => m.id === x).title;
+  f.appendChild(i > 0 ? el("button", {class:"btn", type:"button", onclick:() => go(ids[i-1])}, "Previous: " + esc(title(ids[i-1]))) : el("span"));
+  if (i < ids.length - 1) f.appendChild(el("button", {class:"btn primary", type:"button", onclick:() => go(ids[i+1])}, "Next: " + esc(title(ids[i+1]))));
+  $("#main").appendChild(f);
+}
+
+/* ---------- final challenge ---------- */
+function renderChallenge(){
+  const main = $("#main"); main.innerHTML = "";
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">Final challenge</h2><p class="lead">Ten random questions from every module. One attempt each — this is how you find out what to revisit.</p>`));
+  const w = el("div", {class:"block"});
+  main.appendChild(w);
+  const start = () => {
+    const pool = [];
+    MODULES.forEach(m => modQuiz(m).forEach(q => pool.push({q, m})));
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const set = pool.slice(0, 10);
+    let idx = 0, score = 0; const missed = [];
+    const show = () => {
+      w.innerHTML = "";
+      if (idx >= set.length){
+        const mods = [...new Set(missed.map(x => x.m.id))];
+        TRACK.challenge(score, set.length);
+        w.innerHTML = `<h3>You scored ${score} out of ${set.length}</h3><p>${score === set.length ? "Every one right. You're ready for the lab test." : score >= 7 ? "Solid. Review the topics below to close the gaps." : "Worth another look at the topics below — step through their code examples again."}</p>`;
+        if (mods.length){
+          w.appendChild(el("p", {class:"hint"}, "Revisit:"));
+          const c = el("div", {class:"chips"});
+          mods.forEach(id => c.appendChild(el("button", {class:"chip", type:"button", onclick:() => go(id)}, esc(MODULES.find(m => m.id === id).title))));
+          w.appendChild(c);
+        }
+        w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Take a new set"));
+        return;
+      }
+      const it = set[idx];
+      w.appendChild(el("p", {class:"hint"}, `Question ${idx+1} of ${set.length} · from <b>${esc(it.m.title)}</b> · score so far ${score}`));
+      const next = el("button", {class:"btn primary", type:"button", style:"margin-top:12px"}, idx === set.length - 1 ? "See my result" : "Next question");
+      next.hidden = true;
+      next.onclick = () => { idx++; show(); };
+      w.appendChild(questionEl(it.q, null, ok => { if (ok) score++; else missed.push(it); next.hidden = false; next.focus(); }, true));
+      w.appendChild(next);
+    };
+    show();
+  };
+  w.innerHTML = `<h3>Ready?</h3><p>You'll see which topic each question comes from. At the end you get a score and links to the modules to revisit.</p>`;
+  w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Start the challenge"));
+  addFlow("challenge");
+}
+
+/* ---------- my progress ---------- */
+function niceName(n){ if (!n) return ""; const p = n.split(","); return p.length === 2 ? (p[1].trim() + " " + p[0].trim()) : n; }
+function renderMyProgress(){
+  const main = $("#main"); main.innerHTML = "";
+  const s = TRACK.stats();
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">My progress</h2><p class="lead">${TRACK.connected ? "Hi " + esc(niceName(TRACK.name)) + ". Your answers are being recorded in Moodle for your lecturer." : "This page isn't connected to Moodle, so this record is only stored in this browser."}</p>`));
+  const sum = el("div", {class:"block"});
+  sum.innerHTML = `<div class="stats">
+    <div><span class="big">${s.mark}%</span><span>Final mark</span></div>
+    <div><span class="big">${s.done}/${s.total}</span><span>Questions completed</span></div>
+    <div><span class="big">${s.tries}</span><span>Total attempts</span></div>
+    <div><span class="big">${s.wrong}</span><span>Wrong attempts</span></div>
+    <div><span class="big">${s.chn ? s.ch + "/" + s.chTotal : "–"}</span><span>Best final challenge${s.chn ? " (" + s.chn + " tr" + (s.chn > 1 ? "ies" : "y") + ")" : ""}</span></div></div>
+    <p class="hint" style="margin:14px 0 0">Final mark = questions answered correctly on the first attempt ÷ all ${s.total} questions. A question counts as completed once you get it right, even after several tries.</p>`;
+  main.appendChild(sum);
+  const tb = el("div", {class:"block"}, `<h3>By topic</h3>`);
+  let rows = "";
+  MODULES.forEach(m => {
+    const its = TRACK.questions().filter(it => it.m === m);
+    let d = 0, f = 0, t = 0, w = 0;
+    its.forEach(it => { const r = TRACK.rec(it.key); if (r){ t += r.t; w += r.w; if (r.c) d++; if (r.f) f++; } });
+    rows += `<tr><td><button class="linkbtn" type="button" data-go="${m.id}">${esc(m.title)}</button></td><td>${d}/${its.length}</td><td>${f}</td><td>${t}</td><td>${w}</td><td><b>${TRACK.modScore(m)}%</b></td></tr>`;
+  });
+  tb.innerHTML += `<div class="scroll"><table class="ref"><tr><th>Topic</th><th>Completed</th><th>First-try correct</th><th>Attempts</th><th>Wrong</th><th>Score</th></tr>${rows}</table></div>`;
+  tb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  main.appendChild(tb);
+  const det = el("div", {class:"block"}, `<details><summary><b>Every question</b></summary><div class="scroll" style="margin-top:10px"><table class="ref"><tr><th>Topic</th><th>#</th><th>Question</th><th>Attempts</th><th>Wrong</th><th>Status</th></tr>${
+    TRACK.questions().map(it => { const r = TRACK.rec(it.key) || {t:0,w:0};
+      const st = r.c ? (r.f ? `<span class="okc">First try</span>` : `<span class="okc">Completed</span>`) : r.v ? `<span class="warn">Answer revealed</span>` : r.t ? `<span class="warn">Not yet correct</span>` : `<span class="muted">Not attempted</span>`;
+      return `<tr><td>${esc(it.m.title)}</td><td>${it.i+1}</td><td>${esc(it.q.q)}</td><td>${r.t}</td><td>${r.w}</td><td>${st}</td></tr>`; }).join("")
+  }</table></div></details>`);
+  main.appendChild(det);
+  const ex = el("div", {class:"block"}, `<h3>Keep a copy</h3><p class="hint">Download your record as a spreadsheet file (CSV).</p>`);
+  ex.appendChild(el("button", {class:"btn primary", type:"button", onclick: downloadRecord}, "Download my record"));
+  main.appendChild(ex);
+  addFlow("progress");
+}
+function downloadRecord(){
+  const s = TRACK.stats(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [["Course topic", CONFIG.title], ["Student", niceName(TRACK.name) || "(not connected to Moodle)"], ["Exported", new Date().toLocaleString()],
+    ["Final mark (%)", s.mark], ["Questions completed", s.done + " of " + s.total], ["Total attempts", s.tries], ["Wrong attempts", s.wrong],
+    ["Best final challenge", s.chn ? s.ch + " of " + s.chTotal : "not taken"], [], ["Topic", "Question no.", "Question", "Attempts", "Wrong", "Completed", "First-try correct", "Answer revealed"]];
+  TRACK.questions().forEach(it => { const r = TRACK.rec(it.key) || {t:0,w:0,c:0,f:0,v:0}; lines.push([it.m.title, it.i + 1, it.q.q, r.t, r.w, r.c ? "Yes" : "No", r.f ? "Yes" : "No", r.v ? "Yes" : "No"]); });
+  const csv = "\ufeff" + lines.map(l => l.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = CONFIG.code + "-my-progress.csv";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- navigation ---------- */
+let current = MODULES[0].id;
+function renderNav(){
+  const nav = $("#nav");
+  let total = 0, got = 0;
+  const items = MODULES.map(m => {
+    const n = modQuiz(m).length, d = modDone(m); total += n; got += d;
+    const tick = d === n && n ? "✓" : d ? `${d}/${n}` : "";
+    return `<li><button type="button" data-id="${m.id}" ${m.id === current ? 'aria-current="true"' : ""}>${esc(m.title)}<span class="tick" aria-label="${d} of ${n} questions done">${tick}</span></button></li>`;
+  }).join("") + `<li class="final"><button type="button" data-id="challenge" ${current === "challenge" ? 'aria-current="true"' : ""}>Final challenge</button></li>`
+     + `<li class="final me"><button type="button" data-id="progress" ${current === "progress" ? 'aria-current="true"' : ""}>My progress</button></li>`;
+  const conn = TRACK.connected ? `<div class="conn on">● Saving to Moodle</div>` : `<div class="conn">○ Not connected to Moodle — saved in this browser only</div>`;
+  nav.innerHTML = `<h2>Topics</h2><ol>${items}</ol><div class="progress">${got} of ${total} questions correct<div class="bar"><i style="width:${total ? got/total*100 : 0}%"></i></div>${conn}</div>` + (TRACK.connected ? "" : `<button class="reset" type="button" id="resetp">Reset my progress</button>`);
+  nav.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
+  if ($("#resetp")) $("#resetp").onclick = () => { if (confirm("Clear all your saved answers?")){ TRACK.reset(); renderNav(); go(current); } };
+}
+function go(id){
+  current = id;
+  try { history.replaceState(null, "", "#" + id); } catch(e){}
+  TRACK.loc(id);
+  if (id === "challenge") renderChallenge();
+  else if (id === "progress") renderMyProgress();
+  else renderModule(MODULES.find(m => m.id === id) || MODULES[0]);
+  renderNav();
+  window.scrollTo(0, 0);
+  const t = $("#modtitle"); if (t) t.focus({preventScroll:true});
+}
+
+/* ---------- hero strip ---------- */
+function renderStrip(){
+  $("#strip").innerHTML = CONFIG.strip.map(c => `<div class="cell" tabindex="0" title="${esc(c.title||"")}"><div class="bits">${esc(c.top)}</div><div class="box">${esc(c.box)}</div><div class="ad">${esc(c.ad)}</div></div>`).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  TRACK.init();
+  renderStrip();
+  const valid = x => MODULES.some(m => m.id === x) || x === "challenge" || x === "progress";
+  const h = (location.hash || "").slice(1);
+  go(valid(h) ? h : valid(TRACK.location) ? TRACK.location : MODULES[0].id);
+});
+
+/* ---------- enlarge a code example to fill the lesson area ---------- */
+let bigOpen = null;
+function toggleBig(wrap, btn){
+  const on = !wrap.classList.contains("big");
+  if (bigOpen && bigOpen.wrap !== wrap) toggleBig(bigOpen.wrap, bigOpen.btn);
+  wrap.classList.toggle("big", on);
+  document.body.classList.toggle("bigopen", on);
+  btn.textContent = on ? "✕ Close" : "⤢ Enlarge";
+  btn.setAttribute("aria-pressed", String(on));
+  bigOpen = on ? {wrap, btn} : null;
+  if (on) { wrap.scrollTop = 0; btn.focus(); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && bigOpen) toggleBig(bigOpen.wrap, bigOpen.btn); });
+
+/* ---------- show / hide the topics sidebar ---------- */
+const NAVKEY = "lesson-nav-hidden";
+function setNav(hidden){
+  document.body.classList.toggle("navhidden", hidden);
+  const b = document.getElementById("navToggle");
+  if (b){ b.textContent = hidden ? "☰ Show topics" : "◂ Hide topics"; b.setAttribute("aria-expanded", String(!hidden)); }
+  try { localStorage.setItem(NAVKEY, hidden ? "1" : "0"); } catch(e){}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const layout = document.querySelector(".layout"); if (!layout) return;
+  const b = el("button", {id:"navToggle", class:"btn small navtoggle", type:"button", "aria-controls":"nav"});
+  b.onclick = () => setNav(!document.body.classList.contains("navhidden"));
+  layout.parentNode.insertBefore(b, layout);
+  let saved = null; try { saved = localStorage.getItem(NAVKEY); } catch(e){}
+  setNav(saved === null ? window.innerWidth < 1150 : saved === "1");
+});
+</script>
+</body>
+</html>

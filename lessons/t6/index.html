@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 6: Hardware Interfacing — interactive notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  --paper:#F4F6F9; --card:#FFFFFF; --ink:#16202C; --muted:#586374; --rule:#D8DEE7;
+  --code:#1A2030; --codeInk:#D8DFEB; --codeRule:#2A3246; --codeHi:#26314A;
+  --addr:#A8650A; --addrBg:#FFF1D6; --val:#146E57; --valBg:#DDF2EA;
+  --bad:#AE3520; --badBg:#FBE6E0; --focus:#2F6FEB; --sel:#2F6FEB;
+  --r:10px;
+  --sans:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:#E9EDF3;padding:.05em .35em;border-radius:4px}
+a{color:var(--focus)}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:28px 24px 26px}
+.hero-inner{max-width:1180px;margin:0 auto;display:flex;gap:32px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between}
+.hero h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:#B9C3D2;max-width:56ch}
+.strip{display:flex;gap:0}
+.cell{width:52px;text-align:center}
+.cell .box{height:52px;border:1.5px solid #5E6B80;margin-left:-1.5px;display:grid;place-items:center;font:600 24px var(--mono);color:#fff;background:#1F2B3B;transition:background .15s}
+.cell:first-child .box{margin-left:0;border-radius:6px 0 0 6px}
+.cell:last-child .box{border-radius:0 6px 6px 0;color:#F3B54A}
+.cell .ad{font:11px var(--mono);color:#F3B54A;margin-top:5px}
+.cell .bits{font:10px var(--mono);color:#8A97AB;height:14px}
+.cell:hover .box,.cell:focus-visible .box{background:#2E3E57}
+.strip-cap{font-size:13px;color:#8A97AB;margin-top:6px}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:28px;padding:24px}
+nav{position:sticky;top:12px;align-self:start}
+nav h2{font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:600}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:m}
+nav li{counter-increment:m}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.3}
+nav li button::before{content:counter(m);font:600 12px var(--mono);color:var(--muted);min-width:18px}
+nav li.final button::before{content:"★";color:var(--addr)}
+nav li button:hover{background:#E8ECF2}
+nav li button[aria-current="true"]{background:var(--ink);color:#fff}
+nav li button[aria-current="true"]::before{color:#F3B54A}
+nav .tick{margin-left:auto;font-size:13px;color:var(--val)}
+nav li button[aria-current="true"] .tick{color:#7FE0BE}
+.progress{margin:14px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:#DDE3EB;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--val);width:0;transition:width .3s}
+.reset{margin:10px;font-size:13px;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
+
+main{min-width:0}
+.mod-head h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px;line-height:1.15}
+.mod-head .lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.block{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px;margin:0 0 20px}
+.block h3{margin:0 0 10px;font-size:20px}
+.block > p,.block li{max-width:72ch}
+.ideas{margin:0;padding-left:1.2em}
+.ideas li{margin:.3em 0}
+.hint{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+
+/* code walkthrough */
+.walk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.codebox{align-self:start;background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 0;overflow-x:auto;font:14px/1.6 var(--mono)}
+.codebox ol{list-style:none;margin:0;padding:0;counter-reset:ln}
+.codebox li{counter-increment:ln;display:flex}
+.codebox li::before{content:counter(ln);min-width:38px;padding-right:12px;text-align:right;color:#5F6B82;user-select:none;flex:none}
+.codebox .ln{all:unset;display:block;white-space:pre;padding:0 14px 0 6px;flex:1;cursor:pointer;border-left:3px solid transparent;font:inherit}
+.codebox .ln.blank{cursor:default}
+.codebox .ln.noted{border-left-color:#3A4A6A}
+.codebox .ln:hover:not(.blank){background:#222A3D}
+.codebox .ln.on{background:var(--codeHi);border-left-color:#F3B54A}
+.codebox .ln:focus-visible{outline:2px solid #8FB4FF;outline-offset:-2px}
+.tk-k{color:#82AAFF}.tk-s{color:#C3E88D}.tk-n{color:#F78C6C}.tk-c{color:#7C879C;font-style:italic}.tk-p{color:#C792EA}.tk-f{color:#FFCB6B}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.explain{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;min-height:92px;background:#FAFBFD}
+.explain .lbl{font-size:13px;color:var(--muted);margin-bottom:4px}
+.explain .txt{font-size:16px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:6px 14px;font-size:15px;font-weight:600}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:3px 10px;font-size:14px}
+.stepc{font:13px var(--mono);color:var(--muted)}
+.mem{width:100%;border-collapse:collapse;font-size:14px}
+.mem caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
+.mem th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rule);padding:4px 6px}
+.mem td{padding:5px 6px;border-bottom:1px solid #EEF1F5;font-family:var(--mono);font-size:13px;vertical-align:top}
+.mem td.v{color:var(--val);font-weight:600}
+.mem td.v.p{color:var(--addr)}
+.mem td.a{color:var(--addr)}
+.mem tr.frame td{font-family:var(--sans);font-size:12px;color:var(--muted);background:#F1F4F8;font-weight:600;padding:3px 6px}
+.mem tr.chg td{background:#FFF8E6}
+.mem tr.chg td.v{animation:pop .5s}
+@keyframes pop{from{background:#FFE3A3}to{background:#FFF8E6}}
+.mem .to{font-family:var(--sans);font-size:12px;color:var(--addr);font-weight:400}
+.console{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:10px 12px;font:13px/1.5 var(--mono);white-space:pre-wrap;min-height:44px;margin:0}
+.console .lbl{display:block;color:#7C879C;font-size:11px;margin-bottom:2px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend b{font-weight:600}
+.legend .la{color:var(--addr)} .legend .lv{color:var(--val)}
+
+/* quiz */
+.q{border-top:1px solid var(--rule);padding:16px 0 4px}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q .qt{font-weight:600;margin:0 0 8px}
+.q pre{background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 14px;font:13.5px/1.55 var(--mono);overflow-x:auto;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{border:1.5px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 12px;text-align:left;font-size:16px;display:flex;gap:10px}
+.opt .k{font:600 13px var(--mono);color:var(--muted);padding-top:2px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--val);background:var(--valBg)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;border-radius:8px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--valBg);color:#0E4B3B}
+.fb.no{background:var(--badBg);color:#6E210F}
+.fb b{display:block;margin-bottom:2px}
+.textans{display:flex;gap:8px;flex-wrap:wrap}
+.textans input,.field input,.field select{font:15px var(--mono);padding:7px 10px;border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+.textans input{flex:1;min-width:200px}
+.score{font-weight:600}
+
+/* tools */
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1.5px solid var(--rule);background:var(--card);border-radius:20px;padding:4px 12px;font:14px var(--mono)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cells{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 4px}
+.c{min-width:56px;text-align:center}
+.c .b{height:44px;border:1.5px solid #9AA6B8;margin-left:-1.5px;display:grid;place-items:center;font:600 16px var(--mono);background:#fff;padding:0 4px}
+.c:first-child .b{margin-left:0}
+.c .i{font:11px var(--mono);color:var(--muted);margin-top:3px}
+.c .x{font:11px var(--mono);color:var(--addr)}
+.c.nul .b{background:var(--addrBg);color:var(--addr)}
+.c.hot .b{background:var(--valBg);border-color:var(--val);position:relative;z-index:1}
+.c.cmp .b{background:#E4ECFF;border-color:var(--sel);position:relative;z-index:1}
+.c.dim .b{color:#B5BDC9;background:#F6F7F9}
+.c.over .b{background:var(--badBg);border-color:var(--bad);color:var(--bad);position:relative;z-index:1}
+.c.ptr .i{color:var(--addr);font-weight:700}
+.byte{width:22px;height:22px;border:1.5px solid var(--addr);background:var(--addrBg);margin-right:3px;border-radius:3px;display:inline-block}
+.readout{font-size:15.5px;margin-top:10px}
+.readout .big{font:600 20px var(--mono)}
+.warn{color:var(--bad);font-weight:600}
+.okc{color:var(--val);font-weight:600}
+.grid2d{display:inline-grid;grid-template-columns:repeat(2,52px);gap:0;margin-right:30px;vertical-align:top}
+.grid2d div{height:44px;border:1.5px solid #9AA6B8;margin:-.75px;display:grid;place-items:center;font:600 16px var(--mono);cursor:pointer;background:#fff}
+.grid2d div.hot{background:var(--valBg);border-color:var(--val);position:relative}
+.twod{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.layoutmem{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.region{border:1.5px solid #9AA6B8;margin-top:-1.5px;padding:10px;text-align:center;font-weight:600;background:#fff;width:100%;display:block}
+.region.code{background:#FFF1D6}.region.glob{background:#E4ECFF}.region.heap{background:#DDF2EA;height:110px}.region.stack{background:#EDE6FA;height:110px;display:flex;align-items:flex-end;justify-content:center}
+.region.gap{height:40px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#F1F4F8 6px,#F1F4F8 12px);font-weight:400;color:var(--muted);font-size:13px;cursor:default}
+.region:hover:not(.gap){filter:brightness(.96)}
+.region.flash-ok{outline:3px solid var(--val)}
+.region.flash-no{outline:3px solid var(--bad)}
+.item-card{border:1.5px dashed var(--ink);border-radius:8px;padding:10px 14px;font:15px var(--mono);background:#fff;margin:6px 0 10px;display:inline-block}
+.flow{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.pits{margin:0;padding-left:1.2em}
+.pits li{margin:.45em 0}
+table.ref{border-collapse:collapse;font-size:14.5px;width:100%}
+table.ref th,table.ref td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+table.ref th{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.sr{position:absolute;left:-9999px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  nav{position:static}
+  nav ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:6px}
+  nav li button{white-space:nowrap}
+  .walk{grid-template-columns:1fr}
+  .layoutmem{grid-template-columns:1fr}
+  .cell{width:40px}.cell .box{height:42px;font-size:19px}
+  .block{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.la{color:var(--addr)}.lv{color:var(--val)}
+.muted{color:var(--muted)}
+
+[hidden]{display:none!important}
+.snip{font:14px/1.6 var(--mono);background:#E9EDF3;border-radius:8px;padding:8px 12px;margin:0 0 10px;overflow-x:auto;white-space:pre}
+
+.codebox .ln.ran{border-left-color:#3FB28F}
+.codebox .ln.ran.on{border-left-color:#F3B54A}
+.runpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.runpick .chips{margin:0}
+.cond{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:15px}
+.cond .st{font:600 13px var(--mono);padding:2px 8px;border-radius:6px;text-align:center}
+.st.t{background:var(--valBg);color:var(--val)}.st.f{background:var(--badBg);color:var(--bad)}.st.s{background:#EEF1F5;color:#8A94A6}
+.cond .skip{color:#9AA4B5}
+.numline{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.numline div{width:36px;text-align:center;border-radius:6px;padding:6px 0;font:600 14px var(--mono)}
+.numline .T{background:var(--valBg);color:var(--val)}.numline .F{background:#F1F3F6;color:#9AA4B5}
+.term{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap;min-height:120px;max-height:300px;overflow:auto}
+.term .in{color:#F3B54A}.term .sys{color:#7C879C}
+.tt{border-collapse:collapse;font:14px var(--mono)}
+.tt th,.tt td{border:1px solid var(--rule);padding:5px 12px;text-align:center}
+.tt tr.hot td{background:var(--valBg);font-weight:600}
+.toggle{display:flex;gap:6px;align-items:center}
+
+.snip{background:var(--code);color:var(--codeInk)}
+
+nav li.me button::before{content:"Σ";color:var(--val)}
+.conn{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.conn.on{color:var(--val);font-weight:600}
+.donetag{font-size:13.5px;color:var(--val);margin:-2px 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats > div{flex:1 1 150px;border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stats .big{font:600 28px var(--mono)}
+.stats span:last-child{font-size:13.5px;color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0;color:var(--focus);text-decoration:underline;text-align:left;font:inherit}
+details summary{cursor:pointer}
+
+.triedtag{font-size:13.5px;color:#8A5A0C;background:#FFF4DD;border-radius:6px;padding:4px 10px;margin:-2px 0 8px;display:inline-block}
+
+/* ---------- wider code: enlarge, hide topics, stacking ---------- */
+.walkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.walkhead h3{margin:0}
+.walkblock{container-type:inline-size}
+.walk{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+@container (max-width: 680px){ .walk{grid-template-columns:1fr} }
+/* long lines wrap with a hanging indent instead of disappearing off the right edge */
+.codebox .ln{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(6px + 4ch);text-indent:-4ch}
+.navtoggle{display:block;margin:14px auto 0;max-width:1180px;width:calc(100% - 48px);text-align:left;border-width:1px}
+body.navhidden .layout{grid-template-columns:1fr}
+body.navhidden nav{display:none}
+.walkblock.big{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow:auto;padding:18px 24px 30px;max-width:none}
+.walkblock.big .walk{grid-template-columns:minmax(0,1fr) 320px}
+.walkblock.big .codebox{font-size:15.5px;line-height:1.65}
+.walkblock.big .explain .txt{font-size:17px}
+.walkblock.big .walkhead{position:sticky;top:-18px;background:var(--card);padding:6px 0;z-index:2}
+body.bigopen{overflow:hidden}
+@media (max-width:760px){ .walkblock.big .walk{grid-template-columns:1fr} }
+</style>
+<style>.sitebar{background:#0E151F;color:#C9D3E0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 24px}
+.sitebar a{color:#fff;text-decoration:none;padding:4px 8px;border-radius:6px}.sitebar a:hover,.sitebar a:focus-visible{background:#26344A;outline:none}
+.sitebar .sp{flex:1}.sitebar .home{font-weight:600}@media print{.sitebar{display:none}}</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="Course"><a class="home" href="../../index.html">← EEEB1014 Programming for Engineers: all topics</a><span>Topic 6 of 8</span><span class="sp"></span><a href="../t5/index.html">‹ Topic 5</a><a href="../t7/index.html">Topic 7 ›</a></nav>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Topic 6: Hardware Interfacing</h1>
+      <p>Microcontrollers, microprocessors and development boards; header pins and the four kinds of I/O; a light-sensing circuit; and programming an Arduino with setup() and loop(). Click any line of code to have it explained, play with a virtual Arduino, and check yourself as you go.</p>
+    </div>
+    <div>
+      <div class="strip" id="strip" aria-label="Light, sensor, analog input, microcontroller, LED output"></div>
+      <div class="strip-cap">Light → LDR → analog pin A0 → your program decides → digital pin 7 switches the LED.</div>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Topics"></nav>
+  <main id="main"></main>
+</div>
+<script>const CONFIG = {
+  store: "t6-hardware-progress-v1",
+  code: "T6",
+  lang: "arduino",
+  title: "Topic 6: Hardware Interfacing",
+  legend: `<span><b class="lv">green</b> = current values</span><span>highlight = just changed</span><span><b style="color:#3FB28F">green bar</b> in code = lines that ran</span>`,
+  strip: [["☀", "light"], ["LDR", "sensor"], ["A0", "analog in"], ["MCU", "decide"], ["7", "LED pin"]].map((c, i) => ({top: "step " + (i + 1), box: c[0], ad: c[1], title: ["Light falls on the sensor", "The LDR's resistance changes", "Pin A0 reads the voltage (0–1023)", "The microcontroller runs your program", "Digital pin 7 switches the LED"][i]}))
+};
+function R(n, v, a, f, to){ return {n:n, v:v, a:a||"", f:f||"", to:to||""}; }
+function F(label){ return {n:label, f:"h"}; }
+function V(n, v, chg){ return R(n, String(v), "", chg ? "c" : ""); }
+
+const MODULES = [];
+
+/* ============ 1. BOARDS ============ */
+MODULES.push({
+  id:"boards", title:"Microcontrollers, microprocessors and development boards",
+  lead:"The chips and boards that let your C code control real hardware.",
+  blocks:[
+    {type:"ideas", items:[
+      "A <b>microcontroller</b> is a compact IC designed for a specific job in an <b>embedded system</b>. It holds a processor, memory <b>and</b> programmable input/output (I/O) on one chip. Examples: PIC, Atmega, ARM.",
+      "A <b>microprocessor</b> holds only the processing unit. It needs external RAM, a clock and other parts before it can work, but it's general-purpose and programmable.",
+      "The metal legs around a chip are <b>pins</b>: some power the chip, others connect it to other electronics.",
+      "A <b>development board</b> is a PCB with a microcontroller and/or microprocessor plus a few parts (USB, power, I/O headers), so it's easy to learn and build projects. Examples: <b>Arduino Uno R4</b>, <b>Raspberry Pi 5</b>, <b>Beaglebone Black</b>.",
+      "Raspberry Pi and Beaglebone are small general-purpose computers that usually run Linux. Add a monitor, keyboard and mouse and you have a tiny PC, plus header pins for sensors and motors."
+    ]},
+    {type:"html", title:"Microcontroller vs microprocessor", html:`<div class="scroll"><table class="ref">
+      <tr><th></th><th>Microcontroller</th><th>Microprocessor</th></tr>
+      <tr><td>On the chip</td><td>Processor + memory + I/O peripherals</td><td>Processing unit only</td></tr>
+      <tr><td>Needs external parts?</td><td>Very few</td><td>Yes: RAM, clock, and more</td></tr>
+      <tr><td>Typical use</td><td>One specific job (washing machine, sensor node)</td><td>General purpose (PCs, single-board computers)</td></tr>
+      <tr><td>Examples</td><td>PIC, Atmega (Arduino Uno), ARM Cortex-M</td><td>The processors in laptops and in Raspberry Pi</td></tr>
+    </table></div>`},
+    {type:"tool", tool:"sortTool", title:"Sort it: microcontroller, microprocessor or development board?"},
+    {type:"quiz", qs:[
+      {q:"What does a microcontroller hold on one chip?", opts:["Only the processor","Processor, memory and programmable I/O","Only memory"], a:1, why:"That's what makes it self-contained for embedded jobs."},
+      {q:"Why can't a microprocessor work on its own?", opts:["It has no pins","It needs external RAM, a clock and other parts","It can't be programmed"], a:1, why:"Only the processing unit is inside the chip."},
+      {q:"Which of these is a development board?", opts:["A PIC chip","Arduino Uno R4","A resistor"], a:1, why:"A development board is a PCB with a microcontroller plus USB, power and I/O headers."},
+      {q:"What do Raspberry Pi and Beaglebone Black usually run?", opts:["Linux","Nothing; they have no operating system","Only Arduino code"], a:0, why:"They're small general-purpose computers."},
+      {q:"What are a chip's pins used for?", opts:["Only decoration","Powering the chip and connecting it to other electronics","Cooling"], a:1, why:"Some carry power, others carry signals."}
+    ]}
+  ]
+});
+
+/* ============ 2. PINS AND I/O ============ */
+MODULES.push({
+  id:"io", title:"Header pins and the four kinds of I/O",
+  lead:"How a board reads from sensors and controls devices through its pins.",
+  blocks:[
+    {type:"ideas", items:[
+      "<b>Header pins</b> are rows of pins soldered to the board. They give access to its I/O so you can connect sensors, actuators and other devices.",
+      "<b>Female</b> headers are black plastic strips with holes (like on Arduino Uno). <b>Male</b> headers are metal pins sticking up (like on Raspberry Pi).",
+      "Each pin is designed for particular jobs, so <b>read the board's documentation</b> (its pinout) before wiring.",
+      "<b>Digital input:</b> read ON/OFF (1/0), e.g. a push button. <b>Digital output:</b> produce ON/OFF, e.g. switch an LED.",
+      "<b>Analog input:</b> read a voltage level and convert it to a number, e.g. a light or temperature sensor. On Arduino Uno, <code>analogRead</code> gives 0–1023 for 0–5 V. <b>Analog output:</b> produce a voltage signal (typically 0 to x V), e.g. dimming an LED."
+    ]},
+    {type:"tool", tool:"ioTool", title:"Which kind of I/O does each job need?"},
+    {type:"quiz", qs:[
+      {q:"Reading whether a push button is pressed needs…", opts:["Digital input","Analog output","Digital output"], a:0, why:"A button is either pressed (1) or not (0)."},
+      {q:"Measuring the voltage from a light sensor needs…", opts:["Digital input","Analog input","Digital output"], a:1, why:"The voltage varies continuously, so it's read as a number."},
+      {q:"On Arduino Uno, analogRead returns 512. Roughly what voltage is on the pin (0–5 V range)?", opts:["0.5 V","2.5 V","5 V"], a:1, why:"512 is about half of 1023, so about half of 5 V."},
+      {q:"Why read the board's documentation before connecting a sensor?", opts:["Each pin is designed for specific I/O jobs","Pins all do the same thing","To find the price"], a:0, why:"Wiring to the wrong pin may not work, or may damage the board."}
+    ]}
+  ]
+});
+
+/* ============ 3. THE LDR CIRCUIT ============ */
+MODULES.push({
+  id:"circuit", title:"The light-sensing circuit",
+  lead:"An LDR in a voltage divider turns light into a voltage that the board can read.",
+  blocks:[
+    {type:"ideas", items:[
+      "A <b>Light Dependent Resistor (LDR)</b> changes resistance with light: <b>low</b> in bright light, <b>high</b> in the dark.",
+      "The LDR and a fixed resistor form a <b>voltage divider</b> between 5 V and ground. Their middle point goes to analog pin <b>A0</b>.",
+      "In this circuit, darker conditions make the voltage at A0 (and the analogRead value) <b>drop</b>.",
+      "The LED is connected to <b>digital pin 7</b>, set up as an output, so the program can switch it ON or OFF.",
+      "The program's rule: if the reading is 500 or less (dark), turn the LED on; otherwise turn it off. That's an automatic night light."
+    ]},
+    {type:"tool", tool:"arduinoTool", title:"Virtual Arduino: change the light and watch the circuit respond"},
+    {type:"quiz", qs:[
+      {q:"In bright light, an LDR's resistance is…", opts:["High","Low","Zero, always"], a:1, why:"More light means lower resistance."},
+      {q:"In this circuit, what happens to the A0 reading when the room gets darker?", opts:["It rises","It falls","It stays at 1023"], a:1, why:"The LDR's resistance rises, so the divider's middle voltage falls."},
+      {q:"Why is the LED on a digital pin?", opts:["It only needs ON or OFF","Digital pins are brighter","Analog pins can't power anything"], a:0, why:"Switching it on or off is a digital output."},
+      {q:"The threshold is changed from 500 to 300. When does the LED now turn on?", opts:["In lighter conditions than before","Only when it's darker than before","Never"], a:1, why:"The reading must fall lower (darker) before it's 300 or less."}
+    ]}
+  ]
+});
+
+/* ============ 4. PROGRAMMING THE BOARD ============ */
+MODULES.push({
+  id:"program", title:"Programming the board: setup() and loop()",
+  lead:"Arduino code is C++-based. If you know C, you can already read most of it.",
+  blocks:[
+    {type:"ideas", items:[
+      "First build the circuit, then write the program. Arduino code is written in a C++-based language, so if, else, int, ; and {} work exactly as in C.",
+      "There's no main(). Instead, <code>setup()</code> runs <b>once</b> at power-up, and <code>loop()</code> then runs <b>over and over, forever</b>.",
+      "<code>pinMode(pin, OUTPUT)</code> / <code>pinMode(pin, INPUT)</code> set what each pin does. <code>analogRead(pin)</code> returns 0–1023. <code>digitalWrite(pin, HIGH)</code> / <code>LOW</code> switches a pin on or off.",
+      "<code>Serial.begin(9600)</code> opens a USB link to your computer at 9600 baud, and <code>Serial.println(value)</code> sends a value to the <b>Serial Monitor</b>: the board's printf.",
+      "<code>const int ledPin = 7;</code> gives the pin a name, so the code reads clearly and the pin is easy to change."
+    ]},
+    {type:"code", title:"The night-light program (slide 10)",
+     hint:"Pick a room and step through setup() once and loop() a few times. Watch the Serial Monitor output.",
+     code:String.raw`//set pin numbers
+const int ledPin = 7;   //the number of the LED pin ## @c1 const: a value that can't change. Naming the pin makes the code readable.
+const int ldrPin = A0;  //the number of the LDR pin ## @c2 A0 is analog input pin 0.
+
+void setup() { ## @s setup() runs ONCE, when the board powers up or resets.
+  Serial.begin(9600); ## @sb Start serial communication with the computer at 9600 bits per second.
+  pinMode(ledPin, OUTPUT);  //initialize the LED pin as an output ## @p1 Pin 7 will drive the LED.
+  pinMode(ldrPin, INPUT);   //initialize the LDR pin as an input ## @p2 Pin A0 will be read.
+}
+
+void loop() { ## @l loop() runs again and again, forever. Each pass is one check of the light level.
+  int ldrStatus = analogRead(ldrPin);   //read the A0 voltage level (0-1023) ## @r Convert the voltage on A0 into a number from 0 (0 V) to 1023 (5 V).
+  Serial.println(ldrStatus); ## @pr Send the reading to the Serial Monitor, followed by a new line.
+  //check if the LDR status is <= 500. TRUE, ON LED. OFF otherwise
+  if (ldrStatus <= 500) { ## @if Dark enough?
+    digitalWrite(ledPin, HIGH); //turn LED on ## @on HIGH puts 5 V on pin 7, and the LED lights.
+  }
+  else {
+    digitalWrite(ledPin, LOW); //turn LED off ## @off LOW puts 0 V on pin 7, and the LED goes off.
+  }
+} ## @e The end of loop(). The board jumps straight back to the start of loop().`,
+     runs:[
+      {label:"room getting dark", trace:(function(){
+        const st = [{at:"c1", mem:[V("ledPin", 7, 1)]}, {at:"c2", mem:[V("ledPin", 7), V("ldrPin", "A0", 1)]},
+          {at:"s", say:"Power on: setup() runs once."}, {at:"sb"}, {at:"p1", mem:[V("ledPin", 7), V("ldrPin", "A0"), V("pin 7", "OUTPUT", 1)]}, {at:"p2", mem:[V("ledPin", 7), V("ldrPin", "A0"), V("pin 7", "OUTPUT"), V("pin A0", "INPUT", 1)]}];
+        [[742, "bright"], [512, "dimming"], [431, "dark"]].forEach(([v, lab], i) => {
+          const base = [V("ledPin", 7), V("ldrPin", "A0")];
+          st.push({at:"l", say:"loop() pass " + (i + 1) + ": the room is " + lab + "."});
+          st.push({at:"r", mem:base.concat([V("ldrStatus", v, 1)])});
+          st.push({at:"pr", o:v + "\n"});
+          st.push({at:"if", say:v + " <= 500 is " + (v <= 500 ? "TRUE" : "FALSE") + "."});
+          st.push(v <= 500 ? {at:"on", mem:base.concat([V("ldrStatus", v), V("LED", "ON 💡", 1)])} : {at:"off", mem:base.concat([V("ldrStatus", v), V("LED", "off", 1)])});
+          st.push({at:"e"});
+        });
+        return st;
+      })()},
+      {label:"room stays bright", trace:(function(){
+        const st = [{at:"c1", mem:[V("ledPin", 7, 1)]}, {at:"c2", mem:[V("ledPin", 7), V("ldrPin", "A0", 1)]}, {at:"s"}, {at:"sb"}, {at:"p1"}, {at:"p2"}];
+        [820, 815].forEach((v, i) => {
+          const base = [V("ledPin", 7), V("ldrPin", "A0")];
+          st.push({at:"l", say:"loop() pass " + (i + 1) + "."});
+          st.push({at:"r", mem:base.concat([V("ldrStatus", v, 1)])});
+          st.push({at:"pr", o:v + "\n"});
+          st.push({at:"if", say:v + " <= 500 is FALSE."});
+          st.push({at:"off", mem:base.concat([V("ldrStatus", v), V("LED", "off", 1)])});
+          st.push({at:"e", say:"Back to the top of loop(). This keeps going for as long as the board has power."});
+        });
+        return st;
+      })()}
+     ]},
+    {type:"html", title:"C vs Arduino at a glance", html:`<div class="scroll"><table class="ref">
+      <tr><th>C program</th><th>Arduino sketch</th></tr>
+      <tr><td><code>int main(void) { ... }</code> runs once, then ends</td><td><code>setup()</code> runs once, then <code>loop()</code> repeats forever</td></tr>
+      <tr><td><code>printf(\"%d\\n\", x);</code></td><td><code>Serial.println(x);</code></td></tr>
+      <tr><td><code>scanf(...)</code> from the keyboard</td><td><code>analogRead(pin)</code> / <code>digitalRead(pin)</code> from sensors</td></tr>
+      <tr><td>Output to the screen</td><td><code>digitalWrite(pin, HIGH)</code>: output to real hardware</td></tr>
+    </table></div>`},
+    {type:"quiz", qs:[
+      {q:"How many times does setup() run?", opts:["Once, at power-up or reset","Every loop pass","Never"], a:0, why:"It's for one-time preparation such as pinMode and Serial.begin."},
+      {q:"What happens when loop() reaches its closing brace?", opts:["The program ends","It starts again from the top of loop()","setup() runs again"], a:1, why:"loop() repeats forever."},
+      {q:"What does digitalWrite(ledPin, HIGH); do?", opts:["Reads the LED","Turns pin 7 on (5 V), lighting the LED","Sets pin 7 as an input"], a:1, why:"HIGH = on, LOW = off."},
+      {q:"Which line sends a reading to the Serial Monitor?", opts:["Serial.begin(9600);","Serial.println(ldrStatus);","pinMode(ldrPin, INPUT);"], a:1, why:"Serial.begin only opens the connection; println sends the value."},
+      {type:"text", q:"analogRead returns 300 in the slide 10 program. Type the word for the LED state: ON or OFF.", ans:["ON"], why:"300 <= 500 is TRUE, so digitalWrite(ledPin, HIGH) runs."}
+    ]}
+  ]
+});
+
+const TOOLS = {};
+function chipRow(labels, onPick, start){
+  const row = el("div", {class:"chips", role:"group"});
+  const bs = labels.map((l, i) => {
+    const b = el("button", {class:"chip", type:"button", "aria-pressed": String(i === start)}, esc(l));
+    b.onclick = () => { bs.forEach(x => x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); onPick(i); };
+    row.appendChild(b); return b;
+  });
+  return row;
+}
+function field(label, input){ const l = el("label", {class:"field"}, esc(label)); l.appendChild(input); return l; }
+
+/* generic "pick the right bucket" quiz-game */
+function bucketGame(w, intro, buckets, items){
+  let k = 0, score = 0, tried = false;
+  const box = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, intro), box);
+  function draw(msg, done){
+    if (k >= items.length){
+      box.innerHTML = `<p class="readout"><span class="big">${score} / ${items.length}</span> right on the first try.</p>`;
+      const b = el("button", {class:"btn primary", type:"button"}, "Play again"); b.onclick = () => { k = 0; score = 0; tried = false; draw(); }; box.appendChild(b); return;
+    }
+    const it = items[k];
+    box.innerHTML = `<p class="hint" style="margin:0">${k + 1} of ${items.length}</p><div class="item-card" style="font-family:var(--sans)">${esc(it[0])}</div>`;
+    const row = el("div", {class:"chips"});
+    buckets.forEach((b, i) => { const btn = el("button", {class:"chip", type:"button"}, esc(b)); btn.disabled = !!done; btn.onclick = () => pick(i); row.appendChild(btn); });
+    box.appendChild(row);
+    if (msg) box.appendChild(el("div", null, msg));
+    if (done){ const nb = el("button", {class:"btn primary", type:"button", style:"margin-top:10px"}, k === items.length - 1 ? "See score" : "Next"); nb.onclick = () => { k++; tried = false; draw(); }; box.appendChild(nb); nb.focus(); }
+  }
+  function pick(i){
+    const it = items[k];
+    if (i === it[1]){ if (!tried) score++; draw(`<div class="fb ok"><b>${esc(buckets[i])}: correct.</b>${esc(it[2])}</div>`, true); }
+    else { tried = true; draw(`<div class="fb no"><b>Not ${esc(buckets[i])}.</b>Think about what is on the chip or board, and what it can do on its own.</div>`); }
+  }
+  draw();
+}
+
+TOOLS.sortTool = function(w){
+  bucketGame(w, "Is each description about a microcontroller, a microprocessor, or a development board?",
+    ["Microcontroller", "Microprocessor", "Development board"], [
+    ["Processor, memory and programmable I/O all inside one IC", 0, "Everything for a small embedded job on one chip."],
+    ["Needs external RAM and a clock before it can run", 1, "Only the processing unit is on the chip."],
+    ["A PCB with USB, power and header pins around a chip, made for learning and projects", 2, "That's what a development board adds."],
+    ["Arduino Uno R4", 2, "A development board built around a microcontroller."],
+    ["Atmega or PIC chip", 0, "Classic microcontroller families."],
+    ["Raspberry Pi 5: a small computer that runs Linux", 2, "A development board (a single-board computer), built around a microprocessor."],
+    ["General-purpose processing unit, as found in a laptop", 1, "A microprocessor is general-purpose and programmable."],
+    ["Controls the timer and motor inside a washing machine", 0, "A specific job in an embedded system: the classic microcontroller use."]
+  ]);
+};
+
+TOOLS.ioTool = function(w){
+  bucketGame(w, "For each job, choose the kind of I/O the pin must do.",
+    ["Digital input", "Digital output", "Analog input", "Analog output"], [
+    ["Check whether a push button is pressed", 0, "Pressed or not pressed: 1 or 0."],
+    ["Turn a buzzer fully on or off", 1, "ON/OFF control is a digital output."],
+    ["Measure the voltage across an LDR", 2, "A varying voltage, read as a number (0–1023 on Arduino Uno)."],
+    ["Dim an LED smoothly from bright to faint", 3, "A voltage level between 0 and the maximum."],
+    ["Read a temperature sensor that outputs 0.1–1.5 V", 2, "A continuous voltage is an analog input."],
+    ["Detect whether a door's magnetic switch is open or closed", 0, "Open or closed: two states."],
+    ["Switch a relay that turns a fan on", 1, "On or off is a digital output."]
+  ]);
+};
+
+/* ---------- virtual Arduino ---------- */
+TOOLS.arduinoTool = function(w){
+  const light = el("input", {type:"range", min:"0", max:"100", value:"70", style:"width:240px", "aria-label":"Light level"});
+  const thr = el("input", {type:"number", value:"500", min:"0", max:"1023", style:"width:90px"});
+  const f = el("div", {class:"fields"}); f.append(field("Light on the LDR (dark → bright)", light), field("Threshold in the if", thr));
+  const play = el("button", {class:"btn primary", type:"button"}, "▶ Run loop()");
+  const stage = el("div", {class:"twod", style:"align-items:flex-start;gap:24px"});
+  const svgBox = el("div", {style:"flex:0 0 auto"}), side = el("div", {style:"flex:1;min-width:240px"});
+  const mon = el("pre", {class:"console", style:"height:160px;overflow:auto;margin-top:8px"});
+  stage.append(svgBox, side);
+  w.append(el("p", {class:"hint"}, "Drag the light slider. The numbers follow the real circuit: 5 V → LDR → A0 → 10 kΩ → GND. Press Run loop() to stream readings to the Serial Monitor, as the real board would."), f, stage, play, mon);
+  const R = 10000;
+  const ldrOhms = p => Math.pow(10, Math.log10(200000) - (p / 100) * (Math.log10(200000) - Math.log10(500)));
+  let timer = null, lines = [];
+  function state(){
+    const p = +light.value, rl = ldrOhms(p), v = 5 * R / (R + rl), read = Math.min(1023, Math.round(v / 5 * 1023)), t = parseInt(thr.value, 10) || 0;
+    return {p, rl, v, read, on: read <= t, t};
+  }
+  const kohm = r => r >= 1000 ? (r / 1000).toFixed(r >= 100000 ? 0 : 1) + " kΩ" : Math.round(r) + " Ω";
+  function draw(){
+    const s = state();
+    const glow = s.on ? `<circle cx="300" cy="64" r="26" fill="#FFE27A" opacity=".55"/><circle cx="300" cy="64" r="13" fill="#FFC21A"/>` : `<circle cx="300" cy="64" r="13" fill="#E5E7EB" stroke="#9CA3AF"/>`;
+    const sun = `rgba(250,204,21,${0.15 + s.p / 120})`;
+    svgBox.innerHTML = `<svg width="360" height="250" viewBox="0 0 360 250" role="img" aria-label="Arduino circuit: LED is ${s.on ? "on" : "off"}">
+      <rect x="10" y="90" width="150" height="130" rx="10" fill="#0E7490"/><text x="85" y="160" fill="#fff" font-size="18" font-weight="700" text-anchor="middle" font-family="sans-serif">ARDUINO</text>
+      <text x="85" y="182" fill="#CFFAFE" font-size="12" text-anchor="middle" font-family="sans-serif">UNO</text>
+      <text x="150" y="112" fill="#fff" font-size="11" text-anchor="end" font-family="monospace">5V</text><text x="150" y="150" fill="#fff" font-size="11" text-anchor="end" font-family="monospace">A0</text>
+      <text x="150" y="190" fill="#fff" font-size="11" text-anchor="end" font-family="monospace">GND</text><text x="150" y="128" fill="#fff" font-size="11" text-anchor="end" font-family="monospace">D7</text>
+      <circle cx="225" cy="40" r="22" fill="${sun}"/><text x="225" y="46" font-size="18" text-anchor="middle">☀</text>
+      <polyline points="160,108 225,108 225,118" fill="none" stroke="#DC2626" stroke-width="3"/>
+      <rect x="213" y="118" width="24" height="26" rx="4" fill="#FDE68A" stroke="#92400E"/><text x="225" y="135" font-size="9" text-anchor="middle" font-family="monospace">LDR</text>
+      <polyline points="225,144 225,150 160,150" fill="none" stroke="#2563EB" stroke-width="3"/>
+      <polyline points="225,150 225,158" fill="none" stroke="#111" stroke-width="3"/>
+      <rect x="216" y="158" width="18" height="26" fill="#E5E7EB" stroke="#374151"/><text x="248" y="176" font-size="10" font-family="monospace">10k</text>
+      <polyline points="225,184 225,190 160,190" fill="none" stroke="#111" stroke-width="3"/>
+      <polyline points="160,124 300,124 300,77" fill="none" stroke="#16A34A" stroke-width="3"/>${glow}
+      <text x="300" y="104" font-size="11" text-anchor="middle" font-family="sans-serif">LED</text>
+      <text x="236" y="210" font-size="12" font-family="monospace" fill="#2563EB">A0 = ${s.v.toFixed(2)} V</text></svg>`;
+    side.innerHTML = `<div class="scroll"><table class="ref">
+      <tr><td>Light level</td><td><b>${s.p}%</b></td></tr>
+      <tr><td>LDR resistance</td><td><b>${kohm(s.rl)}</b> ${s.p > 60 ? "(bright: low)" : s.p < 40 ? "(dark: high)" : ""}</td></tr>
+      <tr><td>Voltage at A0</td><td><b>${s.v.toFixed(2)} V</b> = 5 × 10k ÷ (10k + LDR)</td></tr>
+      <tr><td><code>analogRead(ldrPin)</code></td><td><b>${s.read}</b> = ${s.v.toFixed(2)} ÷ 5 × 1023</td></tr>
+      <tr><td><code>ldrStatus &lt;= ${s.t}</code></td><td>${s.on ? '<span class="okc">TRUE</span>' : '<span class="warn">FALSE</span>'}</td></tr>
+      <tr><td>LED (pin 7)</td><td><b>${s.on ? "HIGH: ON 💡" : "LOW: off"}</b></td></tr></table></div>`;
+  }
+  function tick(){
+    if (!document.body.contains(mon)){ clearInterval(timer); timer = null; return; }
+    const s = state(), noisy = Math.max(0, Math.min(1023, s.read + Math.round((Math.random() - 0.5) * 6)));
+    lines.push(String(noisy)); if (lines.length > 40) lines.shift();
+    mon.innerHTML = `<span class="lbl">Serial Monitor (9600 baud)</span>` + esc(lines.join("\n"));
+    mon.scrollTop = mon.scrollHeight;
+  }
+  play.onclick = () => {
+    if (timer){ clearInterval(timer); timer = null; play.textContent = "▶ Run loop()"; }
+    else { tick(); timer = setInterval(tick, 600); play.textContent = "⏸ Pause"; }
+  };
+  mon.innerHTML = `<span class="lbl">Serial Monitor (9600 baud)</span>Press Run loop() to start.`;
+  [light, thr].forEach(e => e.oninput = draw);
+  draw();
+};
+
+/* ---------- progress tracking: SCORM 1.2 (Moodle) with a local fallback ---------- */
+const TRACK = (function(){
+  let api = null;
+  function findAPI(win){
+    let n = 0;
+    try {
+      while (win && !win.API && win.parent && win.parent !== win && n < 10){ win = win.parent; n++; }
+      return win && win.API ? win.API : null;
+    } catch(e){ return null; }
+  }
+  api = findAPI(window);
+  if (!api){ try { if (window.opener) api = findAPI(window.opener); } catch(e){ api = null; } }
+
+  const t0 = Date.now();
+  let name = "", location = "", finished = false;
+  const Q = [];            // flat list of questions: {key, m, i, q, n}
+  const rec = {};          // key -> {t: tries, w: wrong, c: completed, f: first-try correct, v: revealed}
+  let ch = 0, chn = 0, chTotal = 10; // best challenge score, challenge attempts
+  const LS = CONFIG.store + "-rec";
+
+  const get = k => { try { return api ? String(api.LMSGetValue(k)) : ""; } catch(e){ return ""; } };
+  const set = (k, v) => { try { if (api) api.LMSSetValue(k, String(v)); } catch(e){} };
+  const commit = () => { try { if (api) api.LMSCommit(""); } catch(e){} };
+  const clip = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n || 250);
+  const hms = ms => { const s = Math.floor(ms/1000); const p = x => String(x).padStart(2,"0"); return String(Math.floor(s/3600)).padStart(4,"0") + ":" + p(Math.floor(s/60)%60) + ":" + p(s%60); };
+  const clock = () => { const d = new Date(), p = x => String(x).padStart(2,"0"); return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); };
+  const qid = it => CONFIG.code + "-" + it.m.id + "-Q" + (it.i + 1);
+  const answerText = q => q.type === "text" ? q.ans[0] : (typeof q.opts[q.a] === "string" ? q.opts[q.a] : q.opts[q.a].t);
+
+  /* compact save format: "n:t:w:c:f:v;..." | ch | chn */
+  function pack(){
+    const parts = Q.filter(it => rec[it.key]).map(it => { const r = rec[it.key]; return [it.n, r.t, r.w, r.c, r.f, r.v || 0].join(":"); });
+    return "v1|" + parts.join(";") + "|" + ch + "|" + chn;
+  }
+  function unpack(s){
+    if (!s || s.indexOf("v1|") !== 0) return;
+    const [, qs, a, b] = s.split("|");
+    (qs || "").split(";").filter(Boolean).forEach(p => {
+      const [n, t, w, c, f, v] = p.split(":").map(Number);
+      if (Q[n]) rec[Q[n].key] = {t, w, c, f, v};
+    });
+    ch = +a || 0; chn = +b || 0;
+  }
+
+  function modScore(m){
+    const items = Q.filter(it => it.m === m);
+    return items.length ? Math.round(100 * items.filter(it => rec[it.key] && rec[it.key].f).length / items.length) : 0;
+  }
+  function stats(){
+    let done = 0, first = 0, tries = 0, wrong = 0, attempted = 0;
+    Q.forEach(it => { const r = rec[it.key]; if (!r) return; attempted++; tries += r.t; wrong += r.w; if (r.c) done++; if (r.f) first++; });
+    return {total:Q.length, attempted, done, first, tries, wrong, mark: Q.length ? Math.round(100 * first / Q.length) : 0, ch, chn, chTotal};
+  }
+
+  function pushQuestion(it){
+    const r = rec[it.key]; if (!r || !api) return;
+    const base = "cmi.interactions." + it.n + ".";
+    set(base + "id", qid(it));
+    set(base + "student_response", clip((r.last || (r.c ? "correct" : "-")) + " | tries " + r.t + " | wrong " + r.w + (r.v ? " | answer revealed" : "")));
+    set(base + "result", r.c ? "correct" : "wrong");
+    set(base + "time", clock());
+  }
+  function pushObjectives(){
+    if (!api) return;
+    MODULES.forEach((m, k) => {
+      const items = Q.filter(it => it.m === m), any = items.some(it => rec[it.key]);
+      const all = items.length && items.every(it => rec[it.key] && rec[it.key].c);
+      set("cmi.objectives." + k + ".score.raw", modScore(m));
+      set("cmi.objectives." + k + ".status", all ? "completed" : any ? "incomplete" : "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".score.raw", Math.round(100 * ch / chTotal));
+    set("cmi.objectives." + k + ".status", chn ? "completed" : "not attempted");
+  }
+  function save(){
+    const s = stats();
+    if (api){
+      set("cmi.core.score.min", 0); set("cmi.core.score.max", 100);
+      set("cmi.core.score.raw", s.mark);
+      set("cmi.core.lesson_status", s.done === s.total ? "completed" : "incomplete");
+      set("cmi.core.lesson_location", location);
+      set("cmi.suspend_data", pack());
+      pushObjectives();
+      commit();
+    } else {
+      try { localStorage.setItem(LS, pack()); } catch(e){}
+    }
+  }
+  /* SCORM 1.2 in Moodle creates list entries in order, so set every question and topic up once, in sequence */
+  function initLists(){
+    Q.forEach(it => {
+      const base = "cmi.interactions." + it.n + ".";
+      set(base + "id", qid(it));
+      set(base + "type", "fill-in");
+      set(base + "weighting", 1);
+      set(base + "correct_responses.0.pattern", clip(answerText(it.q)));
+    });
+    MODULES.forEach((m, k) => {
+      set("cmi.objectives." + k + ".id", CONFIG.code + "-" + m.id);
+      set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+      set("cmi.objectives." + k + ".status", "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".id", CONFIG.code + "-final-challenge");
+    set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+    set("cmi.objectives." + k + ".status", "not attempted");
+  }
+
+  function init(){
+    MODULES.forEach(m => { const b = m.blocks.find(b => b.type === "quiz"); (b ? b.qs : []).forEach((q, i) => Q.push({key: m.id + ":" + i, m, i, q, n: Q.length})); });
+    if (api){
+      try { api.LMSInitialize(""); } catch(e){}
+      name = get("cmi.core.student_name");
+      location = get("cmi.core.lesson_location");
+      unpack(get("cmi.suspend_data"));
+      const st = get("cmi.core.lesson_status");
+      const icount = parseInt(get("cmi.interactions._count"), 10) || 0;
+      if (icount < Q.length) initLists();
+      if (!st || st === "not attempted") set("cmi.core.lesson_status", "incomplete");
+      set("cmi.core.exit", "suspend");
+      commit();
+    } else {
+      try { unpack(localStorage.getItem(LS)); } catch(e){}
+    }
+  }
+  function finish(){
+    if (finished || !api) return;
+    finished = true;
+    set("cmi.core.session_time", hms(Date.now() - t0));
+    set("cmi.core.exit", "suspend");
+    save();
+    try { api.LMSFinish(""); } catch(e){}
+  }
+  window.addEventListener("pagehide", finish);
+  window.addEventListener("beforeunload", finish);
+
+  return {
+    init, stats, modScore,
+    get connected(){ return !!api; },
+    get name(){ return name; },
+    get location(){ return location; },
+    questions: () => Q,
+    rec: key => rec[key],
+    done: key => !!(rec[key] && rec[key].c),
+    record(key, ok, resp, revealed){
+      const it = Q.find(x => x.key === key); if (!it) return;
+      const r = rec[key] || (rec[key] = {t:0, w:0, c:0, f:0, v:0});
+      if (r.c) return;                       // already completed: further answers are practice
+      r.t++;
+      if (revealed){ r.w++; r.v = 1; }
+      else if (ok){ r.c = 1; if (r.t === 1) r.f = 1; }
+      else r.w++;
+      r.last = resp;
+      pushQuestion(it); save();
+    },
+    challenge(score, of){
+      chTotal = of || 10; chn++; if (score > ch) ch = score; save();
+    },
+    loc(id){ location = id; if (api){ set("cmi.core.lesson_location", id); commit(); } },
+    reset(){ if (api) return; Object.keys(rec).forEach(k => delete rec[k]); ch = 0; chn = 0; save(); }
+  };
+})();
+
+
+/* ---------- utilities ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function el(tag, attrs, html){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === "class") e.className = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ---------- progress (see track.js) ---------- */
+function modQuiz(m){ const b = m.blocks.find(b => b.type === "quiz"); return b ? b.qs : []; }
+function modDone(m){ return modQuiz(m).filter((q,i) => TRACK.done(m.id + ":" + i)).length; }
+
+/* ---------- C syntax highlighting ---------- */
+/* ---------- syntax highlighting: C (default), Arduino, Python, MATLAB ---------- */
+const LANG = (typeof CONFIG !== "undefined" && CONFIG.lang) || "c";
+const KWS = {
+  c: "int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default",
+  arduino: "int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default bool byte HIGH LOW INPUT OUTPUT INPUT_PULLUP true false",
+  python: "def return if elif else for while in range import from as with and or not True False None pass break continue print input int float str len open lambda class",
+  matlab: "function end if elseif else for while switch case otherwise return break continue true false"
+};
+const KW = new Set(KWS[LANG].split(" "));
+const TOKS = {
+  c: /(\/\/.*$|\/\*.*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^\s*#\s*\w+(?:\s*<[^>]*>)?|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g,
+  python: /(#.*$|[fF]?"(?:\\.|[^"\\])*"|[fF]?'(?:\\.|[^'\\])*'|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g,
+  matlab: /(%.*$|"(?:[^"])*"|(?<![\w)\]}'.])'(?:[^']|'')*'|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?(?:e-?\d+)?\b)/g
+};
+const TOK = TOKS[LANG === "arduino" ? "c" : LANG] || TOKS.c;
+function hl(line){
+  let out = "", last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(line))){
+    out += esc(line.slice(last, m.index));
+    const t = m[0]; let c = "";
+    if (t.startsWith("//") || t.startsWith("/*") || (LANG === "python" && t[0] === "#") || (LANG === "matlab" && t[0] === "%")) c = "c";
+    else if (/^[fF]?["']/.test(t)) c = "s";
+    else if (/^\s*#/.test(t)) c = "p";
+    else if (KW.has(t)) c = "k";
+    else if (/^\d/.test(t)) c = "n";
+    else if (/^\s*\(/.test(line.slice(m.index + t.length))) c = "f";
+    out += c ? `<span class="tk-${c}">${esc(t)}</span>` : esc(t);
+    last = m.index + t.length;
+    if (t.length === 0) TOK.lastIndex++;
+  }
+  return out + esc(line.slice(last));
+}
+function defaultNote(code){
+  const t = code.trim();
+  const generic = "Nothing tricky on this line. The lines with a marker on the left have the key explanations.";
+  if (LANG === "python"){
+    if (/^print\(/.test(t)) return "print() shows the value on the screen and moves to a new line.";
+    if (/^#/.test(t)) return "A comment: Python ignores everything after #.";
+    return generic;
+  }
+  if (LANG === "matlab"){
+    if (/^end\b/.test(t)) return "end closes the block that was opened by function, if, for or while.";
+    if (/^%/.test(t)) return "A comment: MATLAB ignores everything after %.";
+    if (/^disp\(/.test(t)) return "disp() shows a value in the Command Window, without the variable's name.";
+    return generic;
+  }
+  if (/^[{}];?\s*(\/\/.*)?$/.test(t)) return "A curly brace marks where a block of statements starts or ends.";
+  if (/^#include\s*<stdio\.h>/.test(t)) return "Includes the standard input/output library, so printf() and scanf() can be used.";
+  if (/^#include\s*<string\.h>/.test(t)) return "Includes the string library (strcpy, strcmp, strlen, ...).";
+  if (/^int main\s*\(/.test(t)) return "main() is where every C program starts running.";
+  if (/^return 0;/.test(t)) return "Ends main() and reports that the program finished normally.";
+  if (/^else$/.test(t)) return "Runs the next statement when the if condition is false.";
+  if (/^printf\(/.test(t)) return "Prints to the screen. Each % placeholder is replaced by the matching value after the comma.";
+  return generic;
+}
+
+/* ---------- code walkthrough component ---------- */
+function codeWalk(ex){
+  const lines = ex.code.split("\n").map(raw => {
+    const i = raw.indexOf(" ## ");
+    let code = i >= 0 ? raw.slice(0, i).replace(/\s+$/, "") : raw;
+    let note = i >= 0 ? raw.slice(i + 4).trim() : "";
+    let id = null;
+    const mm = note.match(/^@(\w+)\s*/);
+    if (mm){ id = mm[1]; note = note.slice(mm[0].length); }
+    return {code, note, id, explicit: !!note};
+  });
+  const wrap = el("div", {class:"block"});
+  wrap.classList.add("walkblock");
+  const titleRow = el("div", {class:"walkhead"});
+  titleRow.appendChild(el("h3", null, esc(ex.title)));
+  const bigBtn = el("button", {class:"btn small enlarge", type:"button", "aria-pressed":"false", title:"Show this code example full size"}, "⤢ Enlarge");
+  bigBtn.onclick = () => toggleBig(wrap, bigBtn);
+  titleRow.appendChild(bigBtn);
+  wrap.appendChild(titleRow);
+  if (ex.hint) wrap.appendChild(el("p", {class:"hint"}, ex.hint));
+  const walk = el("div", {class:"walk"});
+  const box = el("div", {class:"codebox"});
+  const ol = el("ol");
+  const btns = [];
+  lines.forEach((ln, idx) => {
+    const li = el("li");
+    const blank = !ln.code.trim();
+    const b = el(blank ? "span" : "button", {class:"ln" + (blank ? " blank" : "") + (ln.explicit ? " noted" : "")}, hl(ln.code) || " ");
+    if (!blank){
+      b.setAttribute("type","button");
+      b.setAttribute("aria-label", "Line " + (idx+1) + ": " + ln.code.trim());
+      b.addEventListener("click", () => showLine(idx));
+    }
+    btns.push(b); li.appendChild(b); ol.appendChild(li);
+  });
+  box.appendChild(ol); walk.appendChild(box);
+
+  const side = el("div", {class:"side"});
+  const exp = el("div", {class:"explain", "aria-live":"polite"}, `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`);
+  side.appendChild(exp);
+  walk.appendChild(side);
+  wrap.appendChild(walk);
+
+  function setOn(idx){ btns.forEach((b,i) => b.classList && b.classList.toggle("on", i === idx)); }
+  function noteOf(idx){ return lines[idx].note || defaultNote(lines[idx].code); }
+  function showLine(idx){
+    setOn(idx);
+    exp.innerHTML = `<div class="lbl">Line ${idx+1}</div><div class="txt">${noteOf(idx)}</div>`;
+  }
+
+  if (ex.trace || ex.runs){
+    const runs = ex.runs || [{label:"", trace:ex.trace}];
+    let steps = runs[0].trace;
+    let cur = -1;
+    if (ex.runs){
+      const pickRow = el("div", {class:"runpick"}, `<span class="stepc">Input:</span>`);
+      pickRow.appendChild(chipRow(runs.map(r => r.label), i => { steps = runs[i].trace; cur = -1; setOn(-1); markRan(-1); render(); }, 0));
+      side.appendChild(pickRow);
+    }
+    const ctrl = el("div", {class:"ctrl"});
+    const bStart = el("button", {class:"btn primary", type:"button"}, "Run step by step");
+    const bPrev = el("button", {class:"btn small", type:"button", "aria-label":"Previous step"}, "Back");
+    const bNext = el("button", {class:"btn small", type:"button", "aria-label":"Next step"}, "Next");
+    const bReset = el("button", {class:"btn small", type:"button"}, "Reset");
+    const cnt = el("span", {class:"stepc"});
+    ctrl.append(bStart, bPrev, bNext, bReset, cnt);
+    const memWrap = el("div");
+    const con = el("pre", {class:"console", "aria-live":"polite"});
+    side.append(ctrl, memWrap, con,
+      el("div", {class:"legend"}, CONFIG.legend));
+    const lineById = id => lines.findIndex(l => l.id === id);
+    function markRan(upto){
+      const set = new Set();
+      for (let i = 0; i <= upto; i++) set.add(lineById(steps[i].at));
+      btns.forEach((b, i) => b.classList && b.classList.toggle("ran", set.has(i)));
+    }
+    function render(){
+      const running = cur >= 0;
+      bStart.hidden = running; bPrev.hidden = bNext.hidden = bReset.hidden = !running;
+      bPrev.disabled = cur <= 0; bNext.disabled = cur >= steps.length - 1;
+      cnt.textContent = running ? `Step ${cur+1} of ${steps.length}` : "";
+      if (!running){
+        memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><td style="font-family:var(--sans);color:var(--muted)">Press Run step by step to start.</td></tr></table>`;
+        con.innerHTML = `<span class="lbl">Output</span>`;
+        return;
+      }
+      let mem = [], out = "";
+      for (let i = 0; i <= cur; i++){
+        if (steps[i].mem) mem = steps[i].mem;
+        else mem = mem.map(r => Object.assign({}, r, {f:(r.f||"").replace("c","")}));
+        if (steps[i].o) out += steps[i].o;
+      }
+      const s = steps[cur];
+      const li = lineById(s.at);
+      setOn(li); markRan(cur);
+      exp.innerHTML = `<div class="lbl">Step ${cur+1}: line ${li+1}</div><div class="txt">${s.say ? "<p style='margin:0 0 6px'><b>" + s.say + "</b></p>" : ""}${lines[li].note || (s.say ? "" : defaultNote(lines[li].code))}</div>`;
+      let rows = "";
+      const hasA = mem.some(r => r.a);
+      const nc = hasA ? 3 : 2;
+      if (!mem.length) rows = `<tr><td colspan="${nc}" style="font-family:var(--sans);color:var(--muted)">Nothing stored yet.</td></tr>`;
+      mem.forEach(r => {
+        if (r.f.includes("h")) { rows += `<tr class="frame"><td colspan="${nc}">${esc(r.n)}</td></tr>`; return; }
+        const p = r.f.includes("p");
+        rows += `<tr class="${r.f.includes("c") ? "chg" : ""}"><td>${esc(r.n)}</td><td class="v${p ? " p" : ""}">${esc(r.v)}${p && r.to ? ` <span class="to">→ ${esc(r.to)}</span>` : ""}</td>${hasA ? `<td class="a">${esc(r.a)}</td>` : ""}</tr>`;
+      });
+      memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><th>variable</th><th>value</th>${hasA ? "<th>address</th>" : ""}</tr>${rows}</table>`;
+      con.innerHTML = `<span class="lbl">Output</span>` + esc(out);
+    }
+    bStart.onclick = () => { cur = 0; render(); bNext.focus(); };
+    bNext.onclick = () => { if (cur < steps.length - 1){ cur++; render(); } };
+    bPrev.onclick = () => { if (cur > 0){ cur--; render(); } };
+    bReset.onclick = () => { cur = -1; setOn(-1); markRan(-1); exp.innerHTML = `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`; render(); bStart.focus(); };
+    render();
+  } else if (ex.output){
+    const bOut = el("button", {class:"btn", type:"button", "aria-expanded":"false"}, "Show output");
+    const con = el("pre", {class:"console"}); con.hidden = true;
+    con.innerHTML = `<span class="lbl">Output</span>` + esc(ex.output);
+    bOut.onclick = () => { con.hidden = !con.hidden; bOut.textContent = con.hidden ? "Show output" : "Hide output"; bOut.setAttribute("aria-expanded", String(!con.hidden)); };
+    side.append(el("div", {class:"ctrl"}), con);
+    side.children[1].appendChild(bOut);
+  }
+  if (ex.after) wrap.appendChild(el("p", {class:"hint", style:"margin:14px 0 0"}, ex.after));
+  return wrap;
+}
+
+/* ---------- quiz component ---------- */
+function norm(s){ return String(s).trim().replace(/^["']|["']$/g, "").replace(/\s+/g, " ").toLowerCase(); }
+function questionEl(q, key, onResult, oneShot, onAttempt){
+  const att = (ok, resp, rev) => { if (onAttempt) onAttempt(ok, resp, rev); };
+  const d = el("div", {class:"q"});
+  d.appendChild(el("p", {class:"qt"}, esc(q.q)));
+  if (q.code) d.appendChild(el("pre", null, q.code.split("\n").map(hl).join("\n")));
+  const fb = el("div", {"aria-live":"polite"});
+  let settled = false, tries = 0;
+  const done = (ok) => { if (!settled){ settled = true; onResult && onResult(ok, tries); } };
+  if (q.type === "text"){
+    const row = el("div", {class:"textans"});
+    const inp = el("input", {type:"text", "aria-label":"Your answer", autocomplete:"off", spellcheck:"false", placeholder:"Type your answer"});
+    const bt = el("button", {class:"btn", type:"button"}, "Check");
+    const show = el("button", {class:"btn small", type:"button"}, "Show answer"); show.hidden = true;
+    row.append(inp, bt, show); d.appendChild(row);
+    const check = () => {
+      if (settled || !inp.value.trim()) return;
+      tries++;
+      const ok = q.ans.some(a => norm(a) === norm(inp.value));
+      att(ok, inp.value.trim());
+      if (ok){
+        fb.innerHTML = `<div class="fb ok"><b>Correct.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; show.hidden = true; done(true);
+      } else if (oneShot){
+        fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${esc(q.ans[0])}.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; done(false);
+      } else {
+        fb.innerHTML = `<div class="fb no"><b>Not quite.</b>Trace it one line at a time and try again${tries > 1 ? ", or reveal the answer" : ""}.</div>`;
+        if (tries > 1) show.hidden = false;
+      }
+    };
+    bt.onclick = check;
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    show.onclick = () => { att(false, "", true); fb.innerHTML = `<div class="fb no"><b>Answer: ${esc(q.ans[0])}</b>${q.why}</div>`; inp.value = q.ans[0]; inp.disabled = bt.disabled = true; show.hidden = true; settled = true; };
+  } else {
+    const opts = q.opts.map(o => typeof o === "string" ? {t:o} : o);
+    const box = el("div", {class:"opts"});
+    const bs = opts.map((o, i) => {
+      const b = el("button", {class:"opt", type:"button"}, `<span class="k">${"ABCD"[i]}</span><span>${esc(o.t)}</span>`);
+      b.onclick = () => {
+        if (settled) return;
+        tries++;
+        att(i === q.a, "ABCD"[i] + ". " + o.t);
+        if (i === q.a){
+          b.classList.add("right");
+          bs.forEach(x => x.disabled = true);
+          fb.innerHTML = `<div class="fb ok"><b>${tries === 1 ? "Correct." : "Correct — you got there."}</b>${q.why}</div>`;
+          done(true);
+        } else {
+          b.classList.add("wrong"); b.disabled = true;
+          if (oneShot){
+            bs[q.a].classList.add("right"); bs.forEach(x => x.disabled = true);
+            fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${"ABCD"[q.a]}.</b>${o.fb ? o.fb + " " : ""}${q.why}</div>`;
+            done(false);
+          } else {
+            fb.innerHTML = `<div class="fb no"><b>Not quite.</b>${o.fb ? o.fb + " " : ""}Try another option.</div>`;
+          }
+        }
+      };
+      box.appendChild(b); return b;
+    });
+    d.appendChild(box);
+  }
+  d.appendChild(fb);
+  return d;
+}
+function quizBlock(m, qs){
+  const w = el("div", {class:"block"});
+  const head = el("h3", null, "Check your understanding");
+  const sc = el("p", {class:"hint"});
+  const upd = () => { const n = qs.filter((q,i) => TRACK.done(m.id + ":" + i)).length; sc.innerHTML = `<span class="score">${n} of ${qs.length}</span> answered correctly. Wrong answers explain why — keep trying until you get each one.`; };
+  w.append(head, sc);
+  qs.forEach((q, i) => {
+    const key = m.id + ":" + i;
+    const qe = questionEl(q, key, () => { upd(); renderNav(); }, false, (ok, resp, rev) => TRACK.record(key, ok, resp, rev));
+    restoreQuestion(qe, q, TRACK.rec(key));
+    w.appendChild(qe);
+  });
+  upd();
+  return w;
+}
+
+
+/* ---------- show a question in the state the student left it ---------- */
+function restoreQuestion(qe, q, r){
+  if (!r || !r.t) return;
+  const fb = qe.lastElementChild;
+  const tries = r.t + (r.t === 1 ? " try" : " tries");
+  if (r.c || r.v){
+    if (q.type === "text"){
+      const inp = qe.querySelector(".textans input");
+      if (inp){ inp.value = q.ans[0]; inp.disabled = true; }
+      qe.querySelectorAll(".textans button").forEach(b => { b.disabled = true; if (b.textContent === "Show answer") b.hidden = true; });
+    } else {
+      qe.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add("right"); });
+    }
+    fb.innerHTML = r.c
+      ? `<div class="fb ok"><b>✓ Answered correctly earlier${r.f ? " on the first try" : " (" + tries + ")"}.</b>${q.why}</div>`
+      : `<div class="fb no"><b>Answer revealed earlier: ${esc(q.type === "text" ? q.ans[0] : "ABCD"[q.a])}.</b>${q.why}</div>`;
+  } else {
+    qe.insertBefore(el("p", {class:"triedtag"}, `You've tried this ${r.t === 1 ? "once" : r.t + " times"} before and haven't got it yet. Have another go.`), qe.children[1]);
+  }
+}
+
+/* ---------- module rendering ---------- */
+function renderModule(m){
+  const main = $("#main");
+  main.innerHTML = "";
+  const head = el("div", {class:"mod-head"});
+  head.appendChild(el("h2", {tabindex:"-1", id:"modtitle"}, esc(m.title)));
+  head.appendChild(el("p", {class:"lead"}, esc(m.lead)));
+  main.appendChild(head);
+  m.blocks.forEach(b => {
+    if (b.type === "ideas"){
+      const w = el("div", {class:"block"}, `<h3>Key ideas</h3>`);
+      w.appendChild(el("ul", {class:"ideas"}, b.items.map(i => `<li>${i}</li>`).join("")));
+      main.appendChild(w);
+    } else if (b.type === "code") main.appendChild(codeWalk(b));
+    else if (b.type === "tool"){
+      const w = el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>`);
+      TOOLS[b.tool](w); main.appendChild(w);
+    } else if (b.type === "html"){
+      main.appendChild(el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>${b.html}`));
+    } else if (b.type === "pits"){
+      main.appendChild(el("div", {class:"block"}, `<h3>Common mistakes</h3><ul class="pits">${b.items.map(i => `<li>${i}</li>`).join("")}</ul>`));
+    } else if (b.type === "quiz") main.appendChild(quizBlock(m, b.qs));
+  });
+  addFlow(m.id);
+}
+function addFlow(id){
+  const ids = MODULES.map(m => m.id).concat(["challenge", "progress"]);
+  const i = ids.indexOf(id);
+  const f = el("div", {class:"flow"});
+  const title = x => x === "challenge" ? "Final challenge" : x === "progress" ? "My progress" : MODULES.find(m => m.id === x).title;
+  f.appendChild(i > 0 ? el("button", {class:"btn", type:"button", onclick:() => go(ids[i-1])}, "Previous: " + esc(title(ids[i-1]))) : el("span"));
+  if (i < ids.length - 1) f.appendChild(el("button", {class:"btn primary", type:"button", onclick:() => go(ids[i+1])}, "Next: " + esc(title(ids[i+1]))));
+  $("#main").appendChild(f);
+}
+
+/* ---------- final challenge ---------- */
+function renderChallenge(){
+  const main = $("#main"); main.innerHTML = "";
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">Final challenge</h2><p class="lead">Ten random questions from every module. One attempt each — this is how you find out what to revisit.</p>`));
+  const w = el("div", {class:"block"});
+  main.appendChild(w);
+  const start = () => {
+    const pool = [];
+    MODULES.forEach(m => modQuiz(m).forEach(q => pool.push({q, m})));
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const set = pool.slice(0, 10);
+    let idx = 0, score = 0; const missed = [];
+    const show = () => {
+      w.innerHTML = "";
+      if (idx >= set.length){
+        const mods = [...new Set(missed.map(x => x.m.id))];
+        TRACK.challenge(score, set.length);
+        w.innerHTML = `<h3>You scored ${score} out of ${set.length}</h3><p>${score === set.length ? "Every one right. You're ready for the lab test." : score >= 7 ? "Solid. Review the topics below to close the gaps." : "Worth another look at the topics below — step through their code examples again."}</p>`;
+        if (mods.length){
+          w.appendChild(el("p", {class:"hint"}, "Revisit:"));
+          const c = el("div", {class:"chips"});
+          mods.forEach(id => c.appendChild(el("button", {class:"chip", type:"button", onclick:() => go(id)}, esc(MODULES.find(m => m.id === id).title))));
+          w.appendChild(c);
+        }
+        w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Take a new set"));
+        return;
+      }
+      const it = set[idx];
+      w.appendChild(el("p", {class:"hint"}, `Question ${idx+1} of ${set.length} · from <b>${esc(it.m.title)}</b> · score so far ${score}`));
+      const next = el("button", {class:"btn primary", type:"button", style:"margin-top:12px"}, idx === set.length - 1 ? "See my result" : "Next question");
+      next.hidden = true;
+      next.onclick = () => { idx++; show(); };
+      w.appendChild(questionEl(it.q, null, ok => { if (ok) score++; else missed.push(it); next.hidden = false; next.focus(); }, true));
+      w.appendChild(next);
+    };
+    show();
+  };
+  w.innerHTML = `<h3>Ready?</h3><p>You'll see which topic each question comes from. At the end you get a score and links to the modules to revisit.</p>`;
+  w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Start the challenge"));
+  addFlow("challenge");
+}
+
+/* ---------- my progress ---------- */
+function niceName(n){ if (!n) return ""; const p = n.split(","); return p.length === 2 ? (p[1].trim() + " " + p[0].trim()) : n; }
+function renderMyProgress(){
+  const main = $("#main"); main.innerHTML = "";
+  const s = TRACK.stats();
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">My progress</h2><p class="lead">${TRACK.connected ? "Hi " + esc(niceName(TRACK.name)) + ". Your answers are being recorded in Moodle for your lecturer." : "This page isn't connected to Moodle, so this record is only stored in this browser."}</p>`));
+  const sum = el("div", {class:"block"});
+  sum.innerHTML = `<div class="stats">
+    <div><span class="big">${s.mark}%</span><span>Final mark</span></div>
+    <div><span class="big">${s.done}/${s.total}</span><span>Questions completed</span></div>
+    <div><span class="big">${s.tries}</span><span>Total attempts</span></div>
+    <div><span class="big">${s.wrong}</span><span>Wrong attempts</span></div>
+    <div><span class="big">${s.chn ? s.ch + "/" + s.chTotal : "–"}</span><span>Best final challenge${s.chn ? " (" + s.chn + " tr" + (s.chn > 1 ? "ies" : "y") + ")" : ""}</span></div></div>
+    <p class="hint" style="margin:14px 0 0">Final mark = questions answered correctly on the first attempt ÷ all ${s.total} questions. A question counts as completed once you get it right, even after several tries.</p>`;
+  main.appendChild(sum);
+  const tb = el("div", {class:"block"}, `<h3>By topic</h3>`);
+  let rows = "";
+  MODULES.forEach(m => {
+    const its = TRACK.questions().filter(it => it.m === m);
+    let d = 0, f = 0, t = 0, w = 0;
+    its.forEach(it => { const r = TRACK.rec(it.key); if (r){ t += r.t; w += r.w; if (r.c) d++; if (r.f) f++; } });
+    rows += `<tr><td><button class="linkbtn" type="button" data-go="${m.id}">${esc(m.title)}</button></td><td>${d}/${its.length}</td><td>${f}</td><td>${t}</td><td>${w}</td><td><b>${TRACK.modScore(m)}%</b></td></tr>`;
+  });
+  tb.innerHTML += `<div class="scroll"><table class="ref"><tr><th>Topic</th><th>Completed</th><th>First-try correct</th><th>Attempts</th><th>Wrong</th><th>Score</th></tr>${rows}</table></div>`;
+  tb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  main.appendChild(tb);
+  const det = el("div", {class:"block"}, `<details><summary><b>Every question</b></summary><div class="scroll" style="margin-top:10px"><table class="ref"><tr><th>Topic</th><th>#</th><th>Question</th><th>Attempts</th><th>Wrong</th><th>Status</th></tr>${
+    TRACK.questions().map(it => { const r = TRACK.rec(it.key) || {t:0,w:0};
+      const st = r.c ? (r.f ? `<span class="okc">First try</span>` : `<span class="okc">Completed</span>`) : r.v ? `<span class="warn">Answer revealed</span>` : r.t ? `<span class="warn">Not yet correct</span>` : `<span class="muted">Not attempted</span>`;
+      return `<tr><td>${esc(it.m.title)}</td><td>${it.i+1}</td><td>${esc(it.q.q)}</td><td>${r.t}</td><td>${r.w}</td><td>${st}</td></tr>`; }).join("")
+  }</table></div></details>`);
+  main.appendChild(det);
+  const ex = el("div", {class:"block"}, `<h3>Keep a copy</h3><p class="hint">Download your record as a spreadsheet file (CSV).</p>`);
+  ex.appendChild(el("button", {class:"btn primary", type:"button", onclick: downloadRecord}, "Download my record"));
+  main.appendChild(ex);
+  addFlow("progress");
+}
+function downloadRecord(){
+  const s = TRACK.stats(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [["Course topic", CONFIG.title], ["Student", niceName(TRACK.name) || "(not connected to Moodle)"], ["Exported", new Date().toLocaleString()],
+    ["Final mark (%)", s.mark], ["Questions completed", s.done + " of " + s.total], ["Total attempts", s.tries], ["Wrong attempts", s.wrong],
+    ["Best final challenge", s.chn ? s.ch + " of " + s.chTotal : "not taken"], [], ["Topic", "Question no.", "Question", "Attempts", "Wrong", "Completed", "First-try correct", "Answer revealed"]];
+  TRACK.questions().forEach(it => { const r = TRACK.rec(it.key) || {t:0,w:0,c:0,f:0,v:0}; lines.push([it.m.title, it.i + 1, it.q.q, r.t, r.w, r.c ? "Yes" : "No", r.f ? "Yes" : "No", r.v ? "Yes" : "No"]); });
+  const csv = "\ufeff" + lines.map(l => l.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = CONFIG.code + "-my-progress.csv";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- navigation ---------- */
+let current = MODULES[0].id;
+function renderNav(){
+  const nav = $("#nav");
+  let total = 0, got = 0;
+  const items = MODULES.map(m => {
+    const n = modQuiz(m).length, d = modDone(m); total += n; got += d;
+    const tick = d === n && n ? "✓" : d ? `${d}/${n}` : "";
+    return `<li><button type="button" data-id="${m.id}" ${m.id === current ? 'aria-current="true"' : ""}>${esc(m.title)}<span class="tick" aria-label="${d} of ${n} questions done">${tick}</span></button></li>`;
+  }).join("") + `<li class="final"><button type="button" data-id="challenge" ${current === "challenge" ? 'aria-current="true"' : ""}>Final challenge</button></li>`
+     + `<li class="final me"><button type="button" data-id="progress" ${current === "progress" ? 'aria-current="true"' : ""}>My progress</button></li>`;
+  const conn = TRACK.connected ? `<div class="conn on">● Saving to Moodle</div>` : `<div class="conn">○ Not connected to Moodle — saved in this browser only</div>`;
+  nav.innerHTML = `<h2>Topics</h2><ol>${items}</ol><div class="progress">${got} of ${total} questions correct<div class="bar"><i style="width:${total ? got/total*100 : 0}%"></i></div>${conn}</div>` + (TRACK.connected ? "" : `<button class="reset" type="button" id="resetp">Reset my progress</button>`);
+  nav.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
+  if ($("#resetp")) $("#resetp").onclick = () => { if (confirm("Clear all your saved answers?")){ TRACK.reset(); renderNav(); go(current); } };
+}
+function go(id){
+  current = id;
+  try { history.replaceState(null, "", "#" + id); } catch(e){}
+  TRACK.loc(id);
+  if (id === "challenge") renderChallenge();
+  else if (id === "progress") renderMyProgress();
+  else renderModule(MODULES.find(m => m.id === id) || MODULES[0]);
+  renderNav();
+  window.scrollTo(0, 0);
+  const t = $("#modtitle"); if (t) t.focus({preventScroll:true});
+}
+
+/* ---------- hero strip ---------- */
+function renderStrip(){
+  $("#strip").innerHTML = CONFIG.strip.map(c => `<div class="cell" tabindex="0" title="${esc(c.title||"")}"><div class="bits">${esc(c.top)}</div><div class="box">${esc(c.box)}</div><div class="ad">${esc(c.ad)}</div></div>`).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  TRACK.init();
+  renderStrip();
+  const valid = x => MODULES.some(m => m.id === x) || x === "challenge" || x === "progress";
+  const h = (location.hash || "").slice(1);
+  go(valid(h) ? h : valid(TRACK.location) ? TRACK.location : MODULES[0].id);
+});
+
+/* ---------- enlarge a code example to fill the lesson area ---------- */
+let bigOpen = null;
+function toggleBig(wrap, btn){
+  const on = !wrap.classList.contains("big");
+  if (bigOpen && bigOpen.wrap !== wrap) toggleBig(bigOpen.wrap, bigOpen.btn);
+  wrap.classList.toggle("big", on);
+  document.body.classList.toggle("bigopen", on);
+  btn.textContent = on ? "✕ Close" : "⤢ Enlarge";
+  btn.setAttribute("aria-pressed", String(on));
+  bigOpen = on ? {wrap, btn} : null;
+  if (on) { wrap.scrollTop = 0; btn.focus(); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && bigOpen) toggleBig(bigOpen.wrap, bigOpen.btn); });
+
+/* ---------- show / hide the topics sidebar ---------- */
+const NAVKEY = "lesson-nav-hidden";
+function setNav(hidden){
+  document.body.classList.toggle("navhidden", hidden);
+  const b = document.getElementById("navToggle");
+  if (b){ b.textContent = hidden ? "☰ Show topics" : "◂ Hide topics"; b.setAttribute("aria-expanded", String(!hidden)); }
+  try { localStorage.setItem(NAVKEY, hidden ? "1" : "0"); } catch(e){}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const layout = document.querySelector(".layout"); if (!layout) return;
+  const b = el("button", {id:"navToggle", class:"btn small navtoggle", type:"button", "aria-controls":"nav"});
+  b.onclick = () => setNav(!document.body.classList.contains("navhidden"));
+  layout.parentNode.insertBefore(b, layout);
+  let saved = null; try { saved = localStorage.getItem(NAVKEY); } catch(e){}
+  setNav(saved === null ? window.innerWidth < 1150 : saved === "1");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T4 Data in C — interactive notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  --paper:#F4F6F9; --card:#FFFFFF; --ink:#16202C; --muted:#586374; --rule:#D8DEE7;
+  --code:#1A2030; --codeInk:#D8DFEB; --codeRule:#2A3246; --codeHi:#26314A;
+  --addr:#A8650A; --addrBg:#FFF1D6; --val:#146E57; --valBg:#DDF2EA;
+  --bad:#AE3520; --badBg:#FBE6E0; --focus:#2F6FEB; --sel:#2F6FEB;
+  --r:10px;
+  --sans:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:#E9EDF3;padding:.05em .35em;border-radius:4px}
+a{color:var(--focus)}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:28px 24px 26px}
+.hero-inner{max-width:1180px;margin:0 auto;display:flex;gap:32px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between}
+.hero h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:#B9C3D2;max-width:56ch}
+.strip{display:flex;gap:0}
+.cell{width:52px;text-align:center}
+.cell .box{height:52px;border:1.5px solid #5E6B80;margin-left:-1.5px;display:grid;place-items:center;font:600 24px var(--mono);color:#fff;background:#1F2B3B;transition:background .15s}
+.cell:first-child .box{margin-left:0;border-radius:6px 0 0 6px}
+.cell:last-child .box{border-radius:0 6px 6px 0;color:#F3B54A}
+.cell .ad{font:11px var(--mono);color:#F3B54A;margin-top:5px}
+.cell .bits{font:10px var(--mono);color:#8A97AB;height:14px}
+.cell:hover .box,.cell:focus-visible .box{background:#2E3E57}
+.strip-cap{font-size:13px;color:#8A97AB;margin-top:6px}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:28px;padding:24px}
+nav{position:sticky;top:12px;align-self:start}
+nav h2{font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:600}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:m}
+nav li{counter-increment:m}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.3}
+nav li button::before{content:counter(m);font:600 12px var(--mono);color:var(--muted);min-width:18px}
+nav li.final button::before{content:"★";color:var(--addr)}
+nav li button:hover{background:#E8ECF2}
+nav li button[aria-current="true"]{background:var(--ink);color:#fff}
+nav li button[aria-current="true"]::before{color:#F3B54A}
+nav .tick{margin-left:auto;font-size:13px;color:var(--val)}
+nav li button[aria-current="true"] .tick{color:#7FE0BE}
+.progress{margin:14px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:#DDE3EB;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--val);width:0;transition:width .3s}
+.reset{margin:10px;font-size:13px;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
+
+main{min-width:0}
+.mod-head h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px;line-height:1.15}
+.mod-head .lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.block{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px;margin:0 0 20px}
+.block h3{margin:0 0 10px;font-size:20px}
+.block > p,.block li{max-width:72ch}
+.ideas{margin:0;padding-left:1.2em}
+.ideas li{margin:.3em 0}
+.hint{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+
+/* code walkthrough */
+.walk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.codebox{align-self:start;background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 0;overflow-x:auto;font:14px/1.6 var(--mono)}
+.codebox ol{list-style:none;margin:0;padding:0;counter-reset:ln}
+.codebox li{counter-increment:ln;display:flex}
+.codebox li::before{content:counter(ln);min-width:38px;padding-right:12px;text-align:right;color:#5F6B82;user-select:none;flex:none}
+.codebox .ln{all:unset;display:block;white-space:pre;padding:0 14px 0 6px;flex:1;cursor:pointer;border-left:3px solid transparent;font:inherit}
+.codebox .ln.blank{cursor:default}
+.codebox .ln.noted{border-left-color:#3A4A6A}
+.codebox .ln:hover:not(.blank){background:#222A3D}
+.codebox .ln.on{background:var(--codeHi);border-left-color:#F3B54A}
+.codebox .ln:focus-visible{outline:2px solid #8FB4FF;outline-offset:-2px}
+.tk-k{color:#82AAFF}.tk-s{color:#C3E88D}.tk-n{color:#F78C6C}.tk-c{color:#7C879C;font-style:italic}.tk-p{color:#C792EA}.tk-f{color:#FFCB6B}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.explain{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;min-height:92px;background:#FAFBFD}
+.explain .lbl{font-size:13px;color:var(--muted);margin-bottom:4px}
+.explain .txt{font-size:16px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:6px 14px;font-size:15px;font-weight:600}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:3px 10px;font-size:14px}
+.stepc{font:13px var(--mono);color:var(--muted)}
+.mem{width:100%;border-collapse:collapse;font-size:14px}
+.mem caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
+.mem th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rule);padding:4px 6px}
+.mem td{padding:5px 6px;border-bottom:1px solid #EEF1F5;font-family:var(--mono);font-size:13px;vertical-align:top}
+.mem td.v{color:var(--val);font-weight:600}
+.mem td.v.p{color:var(--addr)}
+.mem td.a{color:var(--addr)}
+.mem tr.frame td{font-family:var(--sans);font-size:12px;color:var(--muted);background:#F1F4F8;font-weight:600;padding:3px 6px}
+.mem tr.chg td{background:#FFF8E6}
+.mem tr.chg td.v{animation:pop .5s}
+@keyframes pop{from{background:#FFE3A3}to{background:#FFF8E6}}
+.mem .to{font-family:var(--sans);font-size:12px;color:var(--addr);font-weight:400}
+.console{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:10px 12px;font:13px/1.5 var(--mono);white-space:pre-wrap;min-height:44px;margin:0}
+.console .lbl{display:block;color:#7C879C;font-size:11px;margin-bottom:2px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend b{font-weight:600}
+.legend .la{color:var(--addr)} .legend .lv{color:var(--val)}
+
+/* quiz */
+.q{border-top:1px solid var(--rule);padding:16px 0 4px}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q .qt{font-weight:600;margin:0 0 8px}
+.q pre{background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 14px;font:13.5px/1.55 var(--mono);overflow-x:auto;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{border:1.5px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 12px;text-align:left;font-size:16px;display:flex;gap:10px}
+.opt .k{font:600 13px var(--mono);color:var(--muted);padding-top:2px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--val);background:var(--valBg)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;border-radius:8px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--valBg);color:#0E4B3B}
+.fb.no{background:var(--badBg);color:#6E210F}
+.fb b{display:block;margin-bottom:2px}
+.textans{display:flex;gap:8px;flex-wrap:wrap}
+.textans input,.field input,.field select{font:15px var(--mono);padding:7px 10px;border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+.textans input{flex:1;min-width:200px}
+.score{font-weight:600}
+
+/* tools */
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1.5px solid var(--rule);background:var(--card);border-radius:20px;padding:4px 12px;font:14px var(--mono)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cells{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 4px}
+.c{min-width:56px;text-align:center}
+.c .b{height:44px;border:1.5px solid #9AA6B8;margin-left:-1.5px;display:grid;place-items:center;font:600 16px var(--mono);background:#fff;padding:0 4px}
+.c:first-child .b{margin-left:0}
+.c .i{font:11px var(--mono);color:var(--muted);margin-top:3px}
+.c .x{font:11px var(--mono);color:var(--addr)}
+.c.nul .b{background:var(--addrBg);color:var(--addr)}
+.c.hot .b{background:var(--valBg);border-color:var(--val);position:relative;z-index:1}
+.c.cmp .b{background:#E4ECFF;border-color:var(--sel);position:relative;z-index:1}
+.c.dim .b{color:#B5BDC9;background:#F6F7F9}
+.c.over .b{background:var(--badBg);border-color:var(--bad);color:var(--bad);position:relative;z-index:1}
+.c.ptr .i{color:var(--addr);font-weight:700}
+.byte{width:22px;height:22px;border:1.5px solid var(--addr);background:var(--addrBg);margin-right:3px;border-radius:3px;display:inline-block}
+.readout{font-size:15.5px;margin-top:10px}
+.readout .big{font:600 20px var(--mono)}
+.warn{color:var(--bad);font-weight:600}
+.okc{color:var(--val);font-weight:600}
+.grid2d{display:inline-grid;grid-template-columns:repeat(2,52px);gap:0;margin-right:30px;vertical-align:top}
+.grid2d div{height:44px;border:1.5px solid #9AA6B8;margin:-.75px;display:grid;place-items:center;font:600 16px var(--mono);cursor:pointer;background:#fff}
+.grid2d div.hot{background:var(--valBg);border-color:var(--val);position:relative}
+.twod{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.layoutmem{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.region{border:1.5px solid #9AA6B8;margin-top:-1.5px;padding:10px;text-align:center;font-weight:600;background:#fff;width:100%;display:block}
+.region.code{background:#FFF1D6}.region.glob{background:#E4ECFF}.region.heap{background:#DDF2EA;height:110px}.region.stack{background:#EDE6FA;height:110px;display:flex;align-items:flex-end;justify-content:center}
+.region.gap{height:40px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#F1F4F8 6px,#F1F4F8 12px);font-weight:400;color:var(--muted);font-size:13px;cursor:default}
+.region:hover:not(.gap){filter:brightness(.96)}
+.region.flash-ok{outline:3px solid var(--val)}
+.region.flash-no{outline:3px solid var(--bad)}
+.item-card{border:1.5px dashed var(--ink);border-radius:8px;padding:10px 14px;font:15px var(--mono);background:#fff;margin:6px 0 10px;display:inline-block}
+.flow{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.pits{margin:0;padding-left:1.2em}
+.pits li{margin:.45em 0}
+table.ref{border-collapse:collapse;font-size:14.5px;width:100%}
+table.ref th,table.ref td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+table.ref th{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.sr{position:absolute;left:-9999px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  nav{position:static}
+  nav ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:6px}
+  nav li button{white-space:nowrap}
+  .walk{grid-template-columns:1fr}
+  .layoutmem{grid-template-columns:1fr}
+  .cell{width:40px}.cell .box{height:42px;font-size:19px}
+  .block{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.la{color:var(--addr)}.lv{color:var(--val)}
+.muted{color:var(--muted)}
+
+[hidden]{display:none!important}
+.snip{font:14px/1.6 var(--mono);background:#E9EDF3;border-radius:8px;padding:8px 12px;margin:0 0 10px;overflow-x:auto;white-space:pre}
+
+.codebox .ln.ran{border-left-color:#3FB28F}
+.codebox .ln.ran.on{border-left-color:#F3B54A}
+.runpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.runpick .chips{margin:0}
+.cond{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:15px}
+.cond .st{font:600 13px var(--mono);padding:2px 8px;border-radius:6px;text-align:center}
+.st.t{background:var(--valBg);color:var(--val)}.st.f{background:var(--badBg);color:var(--bad)}.st.s{background:#EEF1F5;color:#8A94A6}
+.cond .skip{color:#9AA4B5}
+.numline{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.numline div{width:36px;text-align:center;border-radius:6px;padding:6px 0;font:600 14px var(--mono)}
+.numline .T{background:var(--valBg);color:var(--val)}.numline .F{background:#F1F3F6;color:#9AA4B5}
+.term{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap;min-height:120px;max-height:300px;overflow:auto}
+.term .in{color:#F3B54A}.term .sys{color:#7C879C}
+.tt{border-collapse:collapse;font:14px var(--mono)}
+.tt th,.tt td{border:1px solid var(--rule);padding:5px 12px;text-align:center}
+.tt tr.hot td{background:var(--valBg);font-weight:600}
+.toggle{display:flex;gap:6px;align-items:center}
+
+.snip{background:var(--code);color:var(--codeInk)}
+
+nav li.me button::before{content:"Σ";color:var(--val)}
+.conn{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.conn.on{color:var(--val);font-weight:600}
+.donetag{font-size:13.5px;color:var(--val);margin:-2px 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats > div{flex:1 1 150px;border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stats .big{font:600 28px var(--mono)}
+.stats span:last-child{font-size:13.5px;color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0;color:var(--focus);text-decoration:underline;text-align:left;font:inherit}
+details summary{cursor:pointer}
+
+.triedtag{font-size:13.5px;color:#8A5A0C;background:#FFF4DD;border-radius:6px;padding:4px 10px;margin:-2px 0 8px;display:inline-block}
+
+/* ---------- wider code: enlarge, hide topics, stacking ---------- */
+.walkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.walkhead h3{margin:0}
+.walkblock{container-type:inline-size}
+.walk{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+@container (max-width: 680px){ .walk{grid-template-columns:1fr} }
+/* long lines wrap with a hanging indent instead of disappearing off the right edge */
+.codebox .ln{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(6px + 4ch);text-indent:-4ch}
+.navtoggle{display:block;margin:14px auto 0;max-width:1180px;width:calc(100% - 48px);text-align:left;border-width:1px}
+body.navhidden .layout{grid-template-columns:1fr}
+body.navhidden nav{display:none}
+.walkblock.big{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow:auto;padding:18px 24px 30px;max-width:none}
+.walkblock.big .walk{grid-template-columns:minmax(0,1fr) 320px}
+.walkblock.big .codebox{font-size:15.5px;line-height:1.65}
+.walkblock.big .explain .txt{font-size:17px}
+.walkblock.big .walkhead{position:sticky;top:-18px;background:var(--card);padding:6px 0;z-index:2}
+body.bigopen{overflow:hidden}
+@media (max-width:760px){ .walkblock.big .walk{grid-template-columns:1fr} }
+</style>
+<style>.sitebar{background:#0E151F;color:#C9D3E0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 24px}
+.sitebar a{color:#fff;text-decoration:none;padding:4px 8px;border-radius:6px}.sitebar a:hover,.sitebar a:focus-visible{background:#26344A;outline:none}
+.sitebar .sp{flex:1}.sitebar .home{font-weight:600}@media print{.sitebar{display:none}}</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="Course"><a class="home" href="../../index.html">← EEEB1014 Programming for Engineers: all topics</a><span>Topic 4 of 8</span><span class="sp"></span><a href="../t3/index.html">‹ Topic 3</a><a href="../t5/index.html">Topic 5 ›</a></nav>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Topic 4: Data in C</h1>
+      <p>Memory, pointers, arrays, strings, structs and dynamic memory. Click any line of code to have it explained, step through programs to watch memory change, and check yourself as you go.</p>
+    </div>
+    <div>
+      <div class="strip" id="strip" aria-label="The string DATA stored in memory, one character per cell"></div>
+      <div class="strip-cap">char topic[] = "DATA"; — 5 Bytes, one per cell. Hover for ASCII.</div>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Topics"></nav>
+  <main id="main"></main>
+</div>
+<script>const CONFIG = {
+  store: "t4-data-c-progress-v1",
+  code: "T4",
+  title: "Topic 4: Data in C",
+  legend: `<span><b class="lv">green</b> values</span><span><b class="la">amber</b> addresses</span><span>highlight = just changed</span>`,
+  strip: "DATA".split("").concat(["\\0"]).map((c, i) => ({top: String(c === "\\0" ? 0 : c.charCodeAt(0)), box: c, ad: (0x61FF10 + i).toString(16).toUpperCase(), title: "topic[" + i + "] = '" + c + "'"}))
+};
+
+/* ---------- helpers for memory traces ---------- */
+function R(n, v, a, f, to){ return {n:n, v:v, a:a||"", f:f||"", to:to||""}; }
+function F(label){ return {n:label, f:"h"}; }
+function hex(n){ return "0x" + n.toString(16).toUpperCase(); }
+
+const MODULES = [];
+
+/* ============ 1. MEMORY & SIZEOF ============ */
+MODULES.push({
+  id:"memory", title:"Memory and sizeof()",
+  lead:"Before pointers make sense, you need a picture of memory: a long row of numbered boxes.",
+  blocks:[
+    {type:"ideas", items:[
+      "Memory is an ordered sequence of storage locations called <b>cells</b>.",
+      "Every cell has a unique <b>address</b> so the computer can find it. What's stored inside is the cell's <b>content</b> — data or program instructions.",
+      "The smallest unit a computer handles is a <b>bit</b> (0 or 1). 8 bits make 1 <b>Byte</b>.",
+      "<code>sizeof(expression)</code> tells you how many Bytes a type or variable uses. The expression can be a type (<code>sizeof(int)</code>) or a variable (<code>sizeof(x)</code>)."
+    ]},
+    {type:"code", title:"How big is each data type?",
+     hint:"Click any line to see what it does. Then press Show output.",
+     code:String.raw`#include <stdio.h> ## Gives the program access to printf().
+
+int main(void) ## Execution starts here.
+{
+    printf("sizeof() data:\n"); ## Prints a heading. \n moves to a new line.
+    printf("int: %d\n", sizeof(int)); ## sizeof(int) asks: how many Bytes does an int use? On our compiler the answer is 4 (32 bits).
+    printf("float: %d\n", sizeof(float)); ## A float also uses 4 Bytes, but stores numbers with a decimal point.
+    printf("double: %d\n", sizeof(double)); ## double = "double precision". It uses 8 Bytes, so it can store decimals more precisely than float.
+    printf("char: %d\n", sizeof(char)); ## A char is always exactly 1 Byte — the C standard guarantees this.
+    printf("long int: %d\n", sizeof(long int)); ## long is a data type modifier (covered later). On Windows it is still 4 Bytes; on 64-bit Linux it is 8. Sizes can depend on the compiler!
+    printf("long long int: %d\n", sizeof(long long int)); ## long long int is 8 Bytes on every modern compiler.
+    printf("short int: %d\n", sizeof(short int)); ## short gives a smaller int: 2 Bytes.
+    printf("unsigned int: %d\n", sizeof(unsigned int)); ## unsigned doesn't change the size (still 4 Bytes). It only changes the range: no negative numbers, so bigger positives.
+    printf("long double: %d\n", sizeof(long double)); ## long double is the most compiler-dependent: 12 here, but 8 or 16 on other compilers.
+    return 0; ## Ends main() and tells the operating system the program finished normally.
+}`,
+     output:"sizeof() data:\nint: 4\nfloat: 4\ndouble: 8\nchar: 1\nlong int: 4\nlong long int: 8\nshort int: 2\nunsigned int: 4\nlong double: 12",
+     after:"Strictly, <code>sizeof</code> returns a <code>size_t</code>, whose matching placeholder is <code>%zu</code>. <code>%d</code> works on the compilers we use in class."
+    },
+    {type:"tool", tool:"sizeofTool", title:"Try it: see the Bytes"},
+    {type:"quiz", qs:[
+      {q:"What is a memory cell's address?", opts:[
+        {t:"The value stored inside the cell", fb:"That's the cell's content, not its address."},
+        {t:"A unique number that identifies where the cell is"},
+        {t:"The number of bits in the cell", fb:"That's its size. The address tells you where it is."},
+        {t:"The name of the variable", fb:"The name is for you, the programmer. The computer uses the address."}], a:1,
+        why:"Each cell has a unique address; the computer uses it to store or fetch the cell's content."},
+      {q:"How many bits are there in 2 Bytes?", opts:["8","2","16","32"], a:2, why:"1 Byte = 8 bits, so 2 Bytes = 16 bits."},
+      {q:"What does this print (same compiler as the example)?", code:"double d = 2.5;\nprintf(\"%d\", sizeof(d));", opts:["2","4","8","2.5"], a:2,
+        why:"sizeof works on variables too. d is a double, and a double takes 8 Bytes. Its value (2.5) doesn't matter."},
+      {type:"text", q:"Type the value of sizeof(char).", ans:["1"], why:"A char is always 1 Byte."}
+    ]}
+  ]
+});
+
+/* ============ 2. POINTERS ============ */
+MODULES.push({
+  id:"pointers", title:"Pointers: & and *",
+  lead:"A normal variable stores a value. A pointer stores the address of where a value lives.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>int *numPtr;</code> declares a <b>pointer to int</b>. The <code>*</code> in a declaration means \"this variable holds an address\". The name ending in <code>Ptr</code> is only a habit.",
+      "<code>&amp;</code> is the <b>address-of</b> (reference) operator: <code>&amp;num</code> means \"the address of num\".",
+      "<code>*</code> used in a statement is the <b>dereference</b> (indirection) operator: <code>*numPtr</code> means \"the value at the address stored in numPtr\".",
+      "Initialize pointers to <code>NULL</code> (points to nothing) or to a real address before using them. An uninitialized pointer points to a random place.",
+      "Why use pointers? To let a function change variables that belong to another function (call by reference), and to build data that grows and shrinks (dynamic memory)."
+    ]},
+    {type:"code", title:"Your first pointer",
+     hint:"Use Run step by step to watch memory change. Addresses are in <b class='la'>amber</b>, values in <b class='lv'>green</b>.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int var = 10; ## @a An ordinary int. The compiler reserves 4 Bytes (here at address 0x61FF1C) and stores 10 in them.
+    int *varPtr = &var; ## @b The * here is part of the declaration: varPtr is a pointer to int. &var means "address of var", so varPtr now contains 0x61FF1C. We say varPtr points to var.
+
+    printf("Address of var: %p\n", &var); ## @c &var gives the address of var. %p is the placeholder for printing an address (shown in hexadecimal).
+    printf("Content of varPtr: %p\n", varPtr); ## @d This prints what is stored inside varPtr — the same address as the line above. A pointer's content IS an address.
+
+    printf("Content of var: %d\n", var); ## @e Normal access: prints 10.
+    printf("Dereference varPtr: %d\n", *varPtr); ## @f Here * is the dereference operator: go to the address stored in varPtr and read the int there. That's var, so it prints 10.
+
+    *varPtr = 25; ## @g Writing through the pointer: go to the address in varPtr and store 25 there. var changes even though we never wrote "var = 25".
+    printf("var is now: %d\n", var); ## @h Proof: var is now 25.
+    return 0;
+}`,
+     trace:[
+      {at:"a", mem:[R("var","10",hex(0x61FF1C),"c")]},
+      {at:"b", mem:[R("var","10",hex(0x61FF1C)),R("varPtr",hex(0x61FF1C),hex(0x61FF18),"pc","var")]},
+      {at:"c", o:"Address of var: 0061FF1C\n"},
+      {at:"d", o:"Content of varPtr: 0061FF1C\n", say:"varPtr's content is 0x61FF1C — exactly the address of var. That's what \"varPtr points to var\" means."},
+      {at:"e", o:"Content of var: 10\n"},
+      {at:"f", o:"Dereference varPtr: 10\n", say:"*varPtr follows the address 0x61FF1C and reads what's there: 10."},
+      {at:"g", mem:[R("var","25",hex(0x61FF1C),"c"),R("varPtr",hex(0x61FF1C),hex(0x61FF18),"p","var")], say:"*varPtr = 25 writes into the cell at 0x61FF1C. That cell is var."},
+      {at:"h", o:"var is now: 25\n"}
+     ]},
+    {type:"code", title:"Safe start with NULL, and scanf() through a pointer",
+     hint:"Click each line.",
+     code:String.raw`int num = 0;
+int *numPtr = NULL; ## Start the pointer at NULL so it doesn't point to some random memory address. NULL means "points to nothing". (Setting it to 0 is equivalent, but NULL is clearer.)
+
+numPtr = &num; ## Now numPtr holds the address of num. Notice there's no * here: we're changing the pointer itself, not the value it points to.
+
+printf("Enter a number: ");
+scanf("%d", numPtr); ## scanf() needs an address to store into. numPtr already contains the address of num, so no & is needed. Writing scanf("%d", &num) would do exactly the same.
+printf("number = %d\n", *numPtr); ## Dereference to read num's value through the pointer.`,
+     output:"Enter a number: 42\nnumber = 42"},
+    {type:"pits", items:[
+      "Confusing the two meanings of <code>*</code>: in a declaration (<code>int *p;</code>) it creates a pointer; in a statement (<code>*p = 5;</code>) it dereferences.",
+      "Writing <code>scanf(\"%d\", &amp;p);</code> when <code>p</code> is already a pointer. That passes the address of the pointer, not of the int.",
+      "Dereferencing a pointer before giving it an address: <code>int *p; *p = 5;</code> writes to a random location and can crash the program."
+    ]},
+    {type:"quiz", qs:[
+      {q:"After int *p; what kind of thing is p meant to store?", opts:["An int value","The address of an int","A character","Nothing — it can't store anything"], a:1,
+        why:"p is a pointer to int, so its content is the address of an int."},
+      {q:"Which operator gives you the address of a variable?", opts:["*","&","->","%"], a:1, why:"& is the address-of (reference) operator."},
+      {type:"text", q:"What does this print?", code:"int n = 7;\nint *p = &n;\n*p = *p + 3;\nprintf(\"%d\", n);", ans:["10"],
+        why:"*p is n. So *p = *p + 3 means n = n + 3 = 10."},
+      {q:"Given int x; int *p = &x; which call reads a number into x correctly?", opts:[
+        {t:"scanf(\"%d\", &p);", fb:"&p is the address of the pointer itself, not the address of x."},
+        {t:"scanf(\"%d\", p);"},
+        {t:"scanf(\"%d\", *p);", fb:"*p is the value of x. scanf needs an address, not a value."}], a:1,
+        why:"p already contains the address of x, which is exactly what scanf() needs."},
+      {q:"Why initialize a pointer to NULL?", opts:[
+        {t:"So it points to nothing instead of a random memory address"},
+        {t:"So it automatically points to the next variable", fb:"No — pointers never pick a target by themselves."},
+        {t:"Because pointers can't be declared without a value", fb:"They can, but then they hold garbage, which is dangerous."}], a:0,
+        why:"An uninitialized pointer holds a random address. NULL makes it clear the pointer isn't pointing anywhere yet."}
+    ]}
+  ]
+});
+
+/* ============ 3. CALL BY REFERENCE ============ */
+MODULES.push({
+  id:"reference", title:"Call by value vs call by reference",
+  lead:"Pass a copy and the function can't touch your variable. Pass its address and it can.",
+  blocks:[
+    {type:"ideas", items:[
+      "<b>Call by value</b>: the function gets its own copy of the value. Changing the copy never changes the caller's variable.",
+      "<b>Call by reference</b>: pass the variable's address. The function dereferences it to change the original.",
+      "Three places to get right: prototype <code>void f(int *);</code>, definition <code>void f(int *varPtr) { ... }</code>, call <code>f(&amp;var);</code>",
+      "This lets a function hand back results through its arguments, without using <code>return</code> — and more than one result at a time."
+    ]},
+    {type:"code", title:"Func1 (by value) vs Func2 (by reference)",
+     hint:"Run it step by step and watch the frames: each function gets its own area of memory.",
+     code:String.raw`#include <stdio.h>
+void Func1(int, int); ## Prototype: Func1 takes two int VALUES.
+void Func2(int *, int *); ## Prototype: Func2 takes two ADDRESSES of ints. The * marks pointer parameters.
+
+int main(void)
+{
+    int a = 8, b = 9; ## @a main() owns a and b.
+    printf("Before Func1: a = %d, b = %d\n", a, b); ## @b
+    Func1(a, b); ## @c Call by value: copies of 8 and 9 are sent. Func1 never learns where main's a and b live.
+    printf("After Func1:  a = %d, b = %d\n", a, b); ## @d Still 8 and 9 — Func1 only changed its copies.
+
+    Func2(&a, &b); ## @e Call by reference: send the addresses of a and b.
+    printf("After Func2:  a = %d, b = %d\n", a, b); ## @f Now 0 and 0 — Func2 wrote into main's variables through the pointers.
+    return 0;
+}
+
+void Func1(int a, int b) ## @g These a and b are NEW local variables that just happen to share the names. They receive copies: 8 and 9.
+{
+    a = 0; ## @h Changes Func1's copy only.
+    b = 0; ## @i
+    printf("Inside Func1: a = %d, b = %d\n", a, b); ## @j
+} ## @k Func1 ends and its copies are destroyed.
+
+void Func2(int *pa, int *pb) ## @l pa receives the address of main's a, pb the address of main's b.
+{
+    *pa = 0; ## @m Dereference: store 0 at the address in pa. That's main's a.
+    *pb = 0; ## @n Same for b.
+    printf("Inside Func2: *pa = %d, *pb = %d\n", *pa, *pb); ## @o
+} ## @p Func2 ends. pa and pb are destroyed, but the changes they made stay.`,
+     trace:(function(){
+       const A=hex(0x12FF7C), B=hex(0x12FF80);
+       const M=(av,bv,fa,fb)=>[F("main()"),R("a",av,A,fa),R("b",bv,B,fb)];
+       return [
+        {at:"a", mem:M("8","9","c","c")},
+        {at:"b", o:"Before Func1: a = 8, b = 9\n"},
+        {at:"c", say:"Func1(a, b) sends the VALUES 8 and 9."},
+        {at:"g", mem:M("8","9").concat([F("Func1()"),R("a","8",hex(0x12FF50),"c"),R("b","9",hex(0x12FF54),"c")]), say:"Func1 gets its own a and b at different addresses. They are copies."},
+        {at:"h", mem:M("8","9").concat([F("Func1()"),R("a","0",hex(0x12FF50),"c"),R("b","9",hex(0x12FF54))])},
+        {at:"i", mem:M("8","9").concat([F("Func1()"),R("a","0",hex(0x12FF50)),R("b","0",hex(0x12FF54),"c")])},
+        {at:"j", o:"Inside Func1: a = 0, b = 0\n"},
+        {at:"k", mem:M("8","9"), say:"Func1's copies are gone. main's a and b were never touched."},
+        {at:"d", o:"After Func1:  a = 8, b = 9\n"},
+        {at:"e", say:"Func2(&a, &b) sends the ADDRESSES " + A + " and " + B + "."},
+        {at:"l", mem:M("8","9").concat([F("Func2()"),R("pa",A,hex(0x12FF50),"pc","a"),R("pb",B,hex(0x12FF54),"pc","b")])},
+        {at:"m", mem:M("0","9","c").concat([F("Func2()"),R("pa",A,hex(0x12FF50),"p","a"),R("pb",B,hex(0x12FF54),"p","b")]), say:"*pa = 0 writes to " + A + " — that's main's a."},
+        {at:"n", mem:M("0","0","","c").concat([F("Func2()"),R("pa",A,hex(0x12FF50),"p","a"),R("pb",B,hex(0x12FF54),"p","b")])},
+        {at:"o", o:"Inside Func2: *pa = 0, *pb = 0\n"},
+        {at:"p", mem:M("0","0"), say:"Func2's pointers are gone, but main's a and b keep the new values."},
+        {at:"f", o:"After Func2:  a = 0, b = 0\n"}
+       ];
+     })()},
+    {type:"pits", items:[
+      "Forgetting <code>&amp;</code> in the call: <code>Func2(a, b)</code> passes values where addresses are expected.",
+      "Forgetting <code>*</code> inside the function: <code>pa = 0;</code> changes the pointer, not the variable it points to.",
+      "Assuming a parameter with the same name as the caller's variable is the same variable. It isn't — names are local to each function."
+    ]},
+    {type:"quiz", qs:[
+      {q:"After Func1(a, b), why are a and b in main() unchanged?", opts:[
+        {t:"Func1 works on copies stored at different addresses"},
+        {t:"Func1 forgot to return a and b", fb:"Even with return, one function can only return one value. The real reason is that Func1 received copies."},
+        {t:"Variables named a and b can't be changed", fb:"They can — Func2 changes them."}], a:0,
+        why:"Call by value creates new local variables holding copies. Changing them leaves the originals alone."},
+      {q:"Which prototype lets a function double the caller's variable?", opts:[
+        {t:"void twice(int x);", fb:"That receives a copy."},
+        {t:"void twice(int *x);"},
+        {t:"int twice(int &x);", fb:"int &x is C++ syntax, not C."},
+        {t:"void twice(*int x);", fb:"The * goes after the type: int *x."}], a:1,
+        why:"A pointer parameter receives the address, so *x = *x * 2; changes the caller's variable."},
+      {type:"text", q:"What does this print? (Type both numbers separated by a space.)", code:"void swap(int *x, int *y) {\n    int t = *x;\n    *x = *y;\n    *y = t;\n}\n/* in main: */\nint a = 3, b = 7;\nswap(&a, &b);\nprintf(\"%d %d\", a, b);", ans:["7 3"],
+        why:"swap receives the addresses of a and b and exchanges the values stored there."},
+      {q:"Given void setZero(int *p); and int n = 5; which call is correct?", opts:["setZero(n);","setZero(&n);","setZero(*n);"], a:1,
+        why:"The parameter is a pointer, so pass the address of n with &."}
+    ]}
+  ]
+});
+
+/* ============ 4. ARRAYS ============ */
+MODULES.push({
+  id:"arrays", title:"Arrays",
+  lead:"An array is a row of same-type boxes sitting next to each other in memory, sharing one name.",
+  blocks:[
+    {type:"ideas", items:[
+      "Declare with <code>data_type array_name[size];</code> — e.g. <code>int my_array[100];</code>, <code>char name[20];</code>",
+      "The size is fixed for the whole run of the program. A <code>#define SIZE 10</code> constant is often used as the size.",
+      "Each element is reached by its <b>subscript</b> (index). The first element is <code>x[0]</code>, so an 8-element array ends at <code>x[7]</code>.",
+      "A subscript can be any integer expression: if <code>a = 2</code> and <code>b = 4</code>, <code>x[a+b]</code> is <code>x[6]</code>.",
+      "Initialize at compile time with a list (<code>{1, 2, 3}</code>), or at run time with a loop."
+    ]},
+    {type:"tool", tool:"initTool", title:"Try it: what does each initializer store?"},
+    {type:"code", title:"Sum of the elements in an array",
+     hint:"Step through the loop and watch index and total change.",
+     code:String.raw`#include <stdio.h>
+#define SIZE 5 ## A symbolic constant. Before compiling, every SIZE is replaced with 5. Change it here and the whole program follows.
+
+int main(void)
+{
+    int amount[SIZE] = {3, 2, 6, 4, 5}; ## @a Five ints side by side in memory, each 4 Bytes apart.
+    int index, total = 0; ## @b total must start at 0, otherwise it starts with a garbage value. index is the loop control variable.
+
+    for (index = 0; index < SIZE; index++) { ## @l Visit index 0, 1, 2, 3, 4. When index reaches 5, the condition index < SIZE is false and the loop stops.
+        total = total + amount[index]; ## @s Add the current element to the running total.
+    }
+
+    printf("The sum of amount is: %d\n", total); ## @p
+    return 0;
+}`,
+     trace:(function(){
+       const v=[3,2,6,4,5], base=0x61FF08, st=[];
+       const mem=(idx,tot,ci,ct,hot)=>{
+         const r=v.map((x,i)=>R("amount["+i+"]",String(x),hex(base+4*i),(hot===i?"c":"")));
+         r.push(R("index",idx,hex(0x61FF04),ci?"c":""),R("total",tot,hex(0x61FF00),ct?"c":""));
+         return r;};
+       st.push({at:"a", mem:v.map((x,i)=>R("amount["+i+"]",String(x),hex(base+4*i),"c"))});
+       st.push({at:"b", mem:mem("?","0",true,true)});
+       let t=0;
+       for(let i=0;i<5;i++){
+         st.push({at:"l", mem:mem(String(i),String(t),true,false,i), say:"index = "+i+". Is "+i+" < 5? Yes, so run the body."});
+         t+=v[i];
+         st.push({at:"s", mem:mem(String(i),String(t),false,true,i), say:"total = "+(t-v[i])+" + amount["+i+"] ("+v[i]+") = "+t});
+       }
+       st.push({at:"l", mem:mem("5",String(t),true,false), say:"index = 5. Is 5 < 5? No — the loop ends. (amount[5] would be outside the array.)"});
+       st.push({at:"p", o:"The sum of amount is: 20\n"});
+       return st;
+     })()},
+    {type:"code", title:"Filling an array at run time",
+     hint:"Click each line.",
+     code:String.raw`int arr[3], index;
+for (index = 0; index < 3; index++) { ## Visit each position 0, 1, 2.
+    printf("arr[%d]: ", index); ## Prompt shows which element is being filled.
+    scanf("%d", &arr[index]); ## arr[index] is one int, so scanf needs its address: &arr[index].
+}`,
+     output:"arr[0]: 7\narr[1]: 12\narr[2]: 5"},
+    {type:"pits", items:[
+      "Off-by-one: using <code>index &lt;= SIZE</code> reads one element past the end. C doesn't stop you — you just get garbage or a crash.",
+      "Starting a running total without setting it to 0.",
+      "Trying to resize an array later. Its size is fixed when it's declared (see dynamic memory in module 13)."
+    ]},
+    {type:"quiz", qs:[
+      {q:"int x[8]; — which is the last valid element?", opts:["x[8]","x[7]","x[1]","x[0]"], a:1, why:"Indexes run from 0 to size − 1, so 0 to 7."},
+      {q:"int arr[5] = {2, 4}; — what is arr[3]?", opts:["4","2","0","A garbage value"], a:2,
+        why:"When a list is shorter than the array, the remaining elements are set to zero."},
+      {type:"text", q:"What does this print?", code:"int amount[5] = {3, 2, 6, 4, 5};\namount[3] = amount[3] + 1;\nprintf(\"%d\", amount[3]);", ans:["5"],
+        why:"amount[3] is the 4th element, 4. Adding 1 gives 5."},
+      {q:"If a = 2 and b = 4, x[a + b] refers to…", opts:["x[2]","x[6]","x[24]","an error"], a:1, why:"The subscript is evaluated first: 2 + 4 = 6."},
+      {q:"Can an array declared as int list[50]; grow to 60 elements while the program runs?", opts:["Yes, with list[60]","No, its size is fixed","Yes, arrays grow automatically"], a:1,
+        why:"Array sizes are static. For data that grows, use malloc() (module 13)."}
+    ]}
+  ]
+});
+
+/* ============ 5. ARRAYS & POINTERS ============ */
+MODULES.push({
+  id:"arrptr", title:"Arrays and pointers",
+  lead:"An array's name is the address of its first element — so pointers can walk through arrays.",
+  blocks:[
+    {type:"ideas", items:[
+      "For <code>int test[3] = {9, 10, 11};</code>, <code>test</code> is the address of <code>test[0]</code>, so <code>*test</code> is 9.",
+      "<code>int *ptr = test;</code> — no <code>&amp;</code> needed, because <code>test</code> is already an address.",
+      "<code>ptr++</code> moves the pointer to the <b>next element</b>. For ints the address grows by 4 Bytes (one int), not by 1.",
+      "<code>*(ptr + i)</code> is the same as <code>ptr[i]</code> and <code>test[i]</code>.",
+      "<code>*</code> and <code>++</code> have the same precedence and group right-to-left: <code>*++ptr</code> moves then reads; <code>++*ptr</code> reads then adds 1 to the value."
+    ]},
+    {type:"code", title:"Walking an array with a pointer",
+     hint:"Step through and watch ptr's content go up by 4 each time.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int test[3] = {10, 20, 30}; ## @a Three ints at consecutive addresses.
+    int *ptr = test; ## @b The array name is the address of test[0], so no & is needed.
+    int k;
+
+    for (k = 0; k < 3; k++, ptr++) ## @l Two updates after each pass: k++ counts the passes, ptr++ moves the pointer to the next element.
+        printf("%d\n", *ptr); ## @p Dereference: print the element ptr currently points at.
+    return 0;
+}`,
+     trace:(function(){
+       const b=0x61FF10, st=[];
+       const arr=(hot)=>[10,20,30].map((x,i)=>R("test["+i+"]",String(x),hex(b+4*i),hot===i?"c":""));
+       st.push({at:"a", mem:[10,20,30].map((x,i)=>R("test["+i+"]",String(x),hex(b+4*i),"c"))});
+       st.push({at:"b", mem:arr().concat([R("ptr",hex(b),hex(0x61FF0C),"pc","test[0]")])});
+       for(let i=0;i<3;i++){
+         st.push({at:"l", mem:arr().concat([R("k",String(i),hex(0x61FF08),"c"),R("ptr",hex(b+4*i),hex(0x61FF0C),"p"+(i?"c":""),"test["+i+"]")]),
+                  say: i===0?"k = 0 < 3, enter the loop. ptr points at test[0].":"k++ and ptr++: ptr moved from "+hex(b+4*(i-1))+" to "+hex(b+4*i)+" — 4 Bytes, one int."});
+         st.push({at:"p", mem:arr(i).concat([R("k",String(i),hex(0x61FF08)),R("ptr",hex(b+4*i),hex(0x61FF0C),"p","test["+i+"]")]), o:(10*(i+1))+"\n", say:"*ptr reads test["+i+"] = "+(10*(i+1))+"."});
+       }
+       st.push({at:"l", mem:arr().concat([R("k","3",hex(0x61FF08),"c"),R("ptr",hex(b+12),hex(0x61FF0C),"pc","past the end")]), say:"k = 3, so the loop stops. ptr now points just past the array — fine, as long as we don't dereference it."});
+       return st;
+     })()},
+    {type:"tool", tool:"ptrLab", title:"Pointer lab: *++ptr, ++*ptr and friends"},
+    {type:"pits", items:[
+      "Writing <code>int *ptr = &amp;test;</code> — use <code>test</code> (or <code>&amp;test[0]</code>).",
+      "Reading <code>*++ptr</code> as \"add 1 to the value\". It moves the pointer first.",
+      "Moving a pointer past the end of the array and then dereferencing it."
+    ]},
+    {type:"quiz", qs:[
+      {type:"text", q:"What does this print?", code:"int test[3] = {10, 20, 30}, *ptr = test;\nprintf(\"%d\", *++ptr);", ans:["20"],
+        why:"++ptr moves to test[1] first, then * reads it: 20."},
+      {type:"text", q:"Fresh start — what does this print?", code:"int test[3] = {10, 20, 30}, *ptr = test;\nprintf(\"%d\", ++*ptr);", ans:["11"],
+        why:"*ptr reads test[0] (10), then ++ increases that value to 11. The pointer doesn't move."},
+      {q:"int test[3] = {10, 20, 30}; — what is *(test + 2)?", opts:["12","30","20","An address"], a:1, why:"test + 2 is the address of test[2]; * reads 30."},
+      {q:"ptr holds 0x1000 and points to an int (4 Bytes). What address does ptr + 1 hold?", opts:["0x1001","0x1004","0x1008","0x1000"], a:1,
+        why:"Pointer arithmetic counts in elements: +1 means one int further, which is 4 Bytes."}
+    ]}
+  ]
+});
+
+/* ============ 6. PASSING ARRAYS & 2D ARRAYS ============ */
+MODULES.push({
+  id:"arrfunc", title:"Arrays in functions, and 2D arrays",
+  lead:"Passing an array really passes a pointer to its first element — so the function works on the original.",
+  blocks:[
+    {type:"ideas", items:[
+      "Passing an array sends the address of element 0. Changes made inside the function change the caller's array.",
+      "Just pass the name: <code>get_marks(marks);</code> — no <code>&amp;</code> and no brackets.",
+      "A 2D array like <code>int myarray[4][2]</code> has 4 rows and 2 columns, but in memory it's still one straight line, row after row.",
+      "When passing a 2D array, you must give every size except the first: <code>void Process2D(int twoD[][5]);</code>"
+    ]},
+    {type:"html", title:"The three things to write", html:`<div class="scroll"><table class="ref">
+      <tr><th></th><th>Array style</th><th>Pointer style</th></tr>
+      <tr><td>Prototype</td><td><code>void get_marks(float [ ]);</code></td><td><code>void get_marks(float *);</code></td></tr>
+      <tr><td>Call</td><td colspan="2"><code>get_marks(marks);</code> — the array name only</td></tr>
+      <tr><td>Header</td><td><code>void get_marks(float marks[ ])</code></td><td><code>void get_marks(float *marks)</code></td></tr>
+    </table></div><p class="hint" style="margin-top:10px">Both styles compile to the same thing: the function receives an address.</p>`},
+    {type:"code", title:"Reading marks and computing the average",
+     hint:"Click each line. Notice which lines use the array name and which use an element.",
+     code:String.raw`#include <stdio.h>
+#define SIZE 10
+
+void get_marks(float [ ]); ## Prototype: the parameter is an array of float. Only the type and [ ] are needed.
+float calc_average(float [ ]); ## Returns a float and takes an array of float.
+
+int main(void)
+{
+    float marks[SIZE] = {0.0}; ## Ten floats, all initialized to 0.0.
+    get_marks(marks); ## Pass the array name. The function receives the address of marks[0], so it fills main's array directly.
+    printf("Average for marks given is %f\n", calc_average(marks)); ## The function call is used directly as a printf() argument — its return value gets printed.
+    return 0;
+}
+
+void get_marks(float marks[ ]) ## Header: marks here refers to main's array (same memory), not a copy.
+{
+    int i;
+    for (i = 0; i < SIZE; i++) {
+        printf("Marks student %d: ", i + 1); ## i + 1 so students are numbered from 1 for the user, even though the index starts at 0.
+        scanf("%f", &marks[i]); ## %f reads a float. &marks[i] is the address of one element.
+    }
+}
+
+float calc_average(float marks[ ])
+{
+    float total = 0.0;
+    int i;
+    for (i = 0; i < SIZE; i++) {
+        total = total + marks[i]; ## Running total, same pattern as the sum example.
+    }
+    return (total / SIZE); ## Sends the average back to main().
+}`,
+     output:"Marks student 1: 70\nMarks student 2: 85\n...\nMarks student 10: 64\nAverage for marks given is 72.500000"},
+    {type:"code", title:"Pointer style: the same job, moving the pointer",
+     hint:"Compare these lines with the array version above.",
+     code:String.raw`void get_marks(float *marks) ## marks is now a float pointer holding the address of the first element.
+{
+    int i;
+    for (i = 0; i < SIZE; i++, marks++) { ## marks++ moves the pointer to the next float (4 Bytes further) after every pass.
+        printf("Marks student %d: ", i + 1);
+        scanf("%f", marks); ## marks already IS an address, so no &.
+    }
+}`},
+    {type:"tool", tool:"twoDTool", title:"Try it: how a 2D array sits in memory"},
+    {type:"code", title:"Setting every element of a 2D array",
+     code:String.raw`int myarray[4][2];
+int row, column;
+for (row = 0; row < 4; row++) ## Outer loop: one pass per row.
+{
+    for (column = 0; column < 2; column++) ## Inner loop: runs fully for every row, visiting each column.
+    {
+        myarray[row][column] = 0; ## Runs 4 × 2 = 8 times in total.
+    }
+}`},
+    {type:"quiz", qs:[
+      {q:"float marks[10]; — which call passes the array to get_marks()?", opts:["get_marks(marks);","get_marks(&marks[ ]);","get_marks(marks[10]);","get_marks(*marks);"], a:0,
+        why:"Pass the array name only. marks[10] would be one (non-existent) element."},
+      {q:"get_marks() changes marks[0] to 99. What is marks[0] back in main()?", opts:["99","0.0","Unknown"], a:0,
+        why:"The function receives the address of main's array, so it modifies the original."},
+      {q:"Which header can receive int twoD[4][5]?", opts:["void P(int t[ ][ ])","void P(int t[ ][5])","void P(int t[4][ ])"], a:1,
+        why:"The compiler needs the column count (5) to know where each row starts. The row count can be left out."},
+      {type:"text", q:"What does this print?", code:"int m[4][2] = {1, 2, 3, 4, 5, 6, 7, 8};\nprintf(\"%d\", m[2][1]);", ans:["6"],
+        why:"Row 2 (the third row) holds 5 and 6. Column 1 is the second one: 6."},
+      {q:"In the nested loop that zeroes int myarray[4][2], how many times does the assignment run?", opts:["4","2","6","8"], a:3, why:"4 rows × 2 columns = 8."}
+    ]}
+  ]
+});
+
+/* ============ 7. SEARCHING & SORTING ============ */
+MODULES.push({
+  id:"searchsort", title:"Searching and sorting",
+  lead:"Two classic jobs for arrays: find a value, and put the values in order.",
+  blocks:[
+    {type:"ideas", items:[
+      "<b>Searching</b> checks whether an array contains a <b>search key</b>. Found = successful; not found = unsuccessful.",
+      "<b>Linear search</b> compares the key with each element, starting from the first.",
+      "<b>Sorting</b> puts data in order (ascending or descending). The simple sort below fixes one position at a time: the <em>pivot</em>, compared against every later element, the <em>checker</em>."
+    ]},
+    {type:"code", title:"Linear search",
+     hint:"Click each line. There's a classic bug hiding on the slide version of this code — the comparison line explains it.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int list[ ] = {34, 53, 21, 23, 4}; ## Unsized array: the compiler counts 5 values.
+    int i, search_key, found = 0; ## found is a flag: 0 = not found yet, 1 = found.
+
+    printf("Enter the number that you want to find: ");
+    scanf("%d", &search_key);
+
+    for (i = 0; i < 5; i++) { ## Check every element from index 0.
+        if (list[i] == search_key) { ## Compare with == (two equals signs, no space). A single = would ASSIGN search_key to list[i] and be "true" for any non-zero key.
+            found = 1; ## Remember that we found it.
+            printf("The number %d is found at index %d\n", search_key, i);
+        }
+    }
+
+    if (found == 0) ## After the loop: the flag is still 0 only if nothing matched.
+        printf("The number %d cannot be found in the list\n", search_key);
+    return 0;
+}`,
+     output:"Enter the number that you want to find: 53\nThe number 53 is found at index 1"},
+    {type:"tool", tool:"searchTool", title:"Try it: linear search step by step"},
+    {type:"code", title:"The simple sort function",
+     hint:"Click each line, then try the sort visualizer below.",
+     code:String.raw`void sort(int list[ ]) ## Receives the array's address, so it sorts main's array in place.
+{
+    int pivot, checker, temp;
+
+    for (pivot = 0; pivot < (SIZE - 1); pivot++) ## pivot is the position being fixed: 0, then 1, ... The last position needs no work.
+    {
+        for (checker = (pivot + 1); checker < SIZE; checker++) ## checker scans every element after the pivot.
+        {
+            if (list[checker] < list[pivot]) ## Found something smaller than what's at the pivot?
+            {
+                temp = list[pivot]; ## Swap needs a temporary box: save the pivot value first...
+                list[pivot] = list[checker]; ## ...copy the smaller value into the pivot position...
+                list[checker] = temp; ## ...and put the saved value where the smaller one was.
+            }
+        }
+    }
+}`},
+    {type:"tool", tool:"sortTool", title:"Try it: watch the sort"},
+    {type:"quiz", qs:[
+      {q:"What's wrong with if (list[i] = search_key)?", opts:[
+        {t:"It assigns instead of compares"},
+        {t:"Nothing — = and == mean the same in an if", fb:"= assigns, == compares. The compiler usually accepts both, which is why this bug is sneaky."},
+        {t:"list[i] must be written as *list", fb:"list[i] is fine. The problem is the single =."}], a:0,
+        why:"= stores search_key in list[i]; the condition is then true whenever the key isn't 0."},
+      {q:"The search loop doesn't stop after a match. With list {4, 7, 4} and key 4, what happens?", opts:["Found at index 0 only","Found at index 0 and index 2","Found at index 2 only","Not found"], a:1,
+        why:"Every element is checked, so both matches are reported. Adding break; after a match would stop at the first."},
+      {q:"Simple sort on {5, 3, 8, 1}. After the first full pass (pivot = 0), what is list[0]?", opts:["5","3","1","8"], a:2,
+        why:"The pivot position ends up holding the smallest value in the array."},
+      {q:"How many comparisons does the simple sort make on 10 elements?", opts:["10","45","100","90"], a:1,
+        why:"9 + 8 + ... + 1 = 45. In general n(n−1)/2."}
+    ]}
+  ]
+});
+
+/* ============ 8. CHARACTERS ============ */
+MODULES.push({
+  id:"chars", title:"Characters and <ctype.h>",
+  lead:"To the computer, a character is just a small integer: its code in the ASCII table.",
+  blocks:[
+    {type:"ideas", items:[
+      "A <code>char</code> is stored as a 1-Byte integer. <code>'A'</code> is 65, <code>'a'</code> is 97, <code>'0'</code> is 48.",
+      "Character constants use single quotes: <code>letter = 'A';</code> — double quotes make a string.",
+      "Print with <code>printf(\"%c\", letter);</code> or <code>putchar(letter);</code>. Read with <code>scanf(\" %c\", &amp;letter);</code>",
+      "<code>&lt;ctype.h&gt;</code> has test functions (<code>isdigit</code>, <code>isalpha</code>, ...) that return true (non-zero) or 0, and converters <code>toupper</code>/<code>tolower</code>."
+    ]},
+    {type:"tool", tool:"charTool", title:"Try it: ASCII and ctype tester"},
+    {type:"code", title:"Why did scanf() skip my character?",
+     hint:"Click each line to see the hidden newline problem.",
+     code:String.raw`int number;
+char letter;
+
+printf("Enter a number: ");
+scanf("%d", &number); ## The user types 2 and presses Enter. %d takes the 2, but the Enter key ('\n') stays waiting in the input.
+printf("\nEnter a character: ");
+scanf("%c", &letter); ## %c takes the very next character — the leftover '\n' — without waiting for the user. The fix: scanf(" %c", &letter); The space tells scanf to skip whitespace first.
+
+printf("\nYou entered: %d", letter); ## %d prints the character's code. '\n' is ASCII 10, which is why the output shows 10.`,
+     output:"Enter a number: 2\nEnter a character:\nYou entered: 10"},
+    {type:"code", title:"Testing with isdigit()",
+     code:String.raw`#include <stdio.h>
+#include <ctype.h> ## Needed for isdigit() and the other character tests.
+
+int main(void)
+{
+    int var1 = 'h'; ## A char stored in an int: var1 holds 104, the ASCII code of 'h'.
+    int var2 = '2'; ## The CHARACTER '2' (code 50), not the number 2.
+
+    if (isdigit(var1)) ## isdigit returns non-zero (true) only for '0' to '9'. 'h' is not a digit.
+        printf("var1 = |%c| is a digit\n", var1);
+    else
+        printf("var1 = |%c| is not a digit\n", var1);
+
+    if (isdigit(var2)) ## '2' is a digit character, so this is true.
+        printf("var2 = |%c| is a digit\n", var2);
+    else
+        printf("var2 = |%c| is not a digit\n", var2);
+
+    return 0;
+}`,
+     output:"var1 = |h| is not a digit\nvar2 = |2| is a digit"},
+    {type:"quiz", qs:[
+      {q:"What is the ASCII value of 'A'?", opts:["1","65","97","41"], a:1, why:"'A' is 65. Lowercase 'a' is 97."},
+      {type:"text", q:"What does this print?", code:"printf(\"%c\", 'B' + 1);", ans:["C"], why:"'B' is 66. 66 + 1 = 67, which is 'C'."},
+      {q:"Why does scanf(\"%c\", &letter) sometimes seem to be skipped?", opts:[
+        {t:"It reads the leftover newline from the previous input"},
+        {t:"%c only works with putchar", fb:"%c works fine with scanf. The issue is what's waiting in the input."},
+        {t:"char variables can't be read with scanf", fb:"They can — add a space: scanf(\" %c\", &letter)."}], a:0,
+        why:"The Enter key from the previous scanf is still in the input; a space before %c skips it."},
+      {q:"What is tolower('b')?", opts:["'B'","'b'","0","98 − 32"], a:1, why:"'b' is already lowercase, so it's returned unchanged."},
+      {q:"'a' − 'A' equals…", opts:["1","26","32","0"], a:2, why:"97 − 65 = 32. That's the gap between each lowercase and uppercase letter."}
+    ]}
+  ]
+});
+
+/* ============ 9. STRINGS ============ */
+MODULES.push({
+  id:"strings", title:"Strings and '\\0'",
+  lead:"C has no string type. A string is a char array that ends with the null character '\\0'.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>char color[] = \"green\";</code> stores 6 chars: g r e e n and <code>'\\0'</code>. The same as <code>{'g','r','e','e','n','\\0'}</code>.",
+      "The array must be at least string length + 1. <code>char my_drink[3] = \"tea\";</code> has no room for <code>'\\0'</code>; use <code>[4]</code>.",
+      "Access single characters with an index: for <code>char name[10] = \"Johnny\";</code>, <code>name[3]</code> is <code>'n'</code>.",
+      "<code>%s</code> prints (or reads) a whole string. <code>scanf(\"%s\", s)</code> stops at the first space; <code>gets(s)</code> reads the whole line.",
+      "Functions that loop over a string stop when they hit <code>'\\0'</code> — that's how they know where it ends."
+    ]},
+    {type:"tool", tool:"strTool", title:"Try it: see a string in memory"},
+    {type:"code", title:"Counting characters until '\\0'",
+     hint:"Step through: the loop checks each box until it reaches the null character.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    char word[] = "green"; ## @a The compiler counts 5 letters and adds '\0', so word gets 6 Bytes.
+    int i, count = 0; ## @b
+
+    for (i = 0; word[i] != '\0'; i++) ## @l Keep going while the current character is NOT the null character.
+        count++; ## @c One more real character counted.
+
+    printf("%s has %d characters\n", word, count); ## @p %s prints characters starting at word[0] until '\0'.
+    return 0;
+}`,
+     trace:(function(){
+       const s="green", b=0x61FF1A, st=[];
+       const arr=(hot)=>s.split("").concat(["\\0"]).map((ch,i)=>R("word["+i+"]","'"+ch+"'",hex(b+i),hot===i?"c":""));
+       st.push({at:"a", mem:s.split("").concat(["\\0"]).map((ch,i)=>R("word["+i+"]","'"+ch+"'",hex(b+i),"c"))});
+       st.push({at:"b", mem:arr().concat([R("i","?",hex(0x61FF14),"c"),R("count","0",hex(0x61FF10),"c")])});
+       for(let i=0;i<=5;i++){
+         const ch = i<5 ? "'"+s[i]+"'" : "'\\0'";
+         st.push({at:"l", mem:arr(i).concat([R("i",String(i),hex(0x61FF14),"c"),R("count",String(i),hex(0x61FF10))]),
+                  say: i<5 ? "word["+i+"] is "+ch+", not '\\0', so continue." : "word[5] is '\\0' — the loop stops."});
+         if(i<5) st.push({at:"c", mem:arr(i).concat([R("i",String(i),hex(0x61FF14)),R("count",String(i+1),hex(0x61FF10),"c")])});
+       }
+       st.push({at:"p", mem:arr().concat([R("i","5",hex(0x61FF14)),R("count","5",hex(0x61FF10))]), o:"green has 5 characters\n"});
+       return st;
+     })()},
+    {type:"code", title:"gets()/puts() vs scanf()/printf()",
+     hint:"Click the input lines to see why the second read stops early.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    char string1[50];
+    char string2[50];
+
+    printf("Enter a string with spaces:\n");
+    gets(string1); ## Reads everything up to Enter, spaces included, and adds '\0'. Warning: gets() doesn't know the array size, so long input overflows it. It was removed from the C11 standard; fgets(string1, 50, stdin) is the safe replacement.
+    printf("You have entered: ");
+    puts(string1); ## Prints the string and then a newline automatically.
+
+    printf("Try again, with spaces:\n");
+    scanf("%s", string2); ## %s stops at the first whitespace, so "hello world" only stores "hello". No & because the array name is already an address.
+    printf("You have entered: %s\n", string2);
+    return 0;
+}`,
+     output:"Enter a string with spaces:\nhello world\nYou have entered: hello world\nTry again, with spaces:\nhello world\nYou have entered: hello"},
+    {type:"quiz", qs:[
+      {q:"What's the problem with char my_drink[3] = \"tea\";?", opts:[
+        {t:"No room for the terminating '\\0'"},
+        {t:"Strings must use single quotes", fb:"Single quotes are for single characters. Strings use double quotes."},
+        {t:"Nothing — 3 letters fit in 3 boxes", fb:"The letters fit, but the null character doesn't. Without it, it isn't a proper string."}], a:0,
+        why:"A string needs length + 1 Bytes. Declare char my_drink[4]."},
+      {type:"text", q:"What does this print?", code:"char name[10] = \"Johnny\";\nprintf(\"%c\", name[3]);", ans:["n"], why:"J=0, o=1, h=2, n=3."},
+      {q:"How many Bytes does char color[] = \"green\"; use?", opts:["5","6","10","1"], a:1, why:"5 letters + '\\0' = 6."},
+      {q:"The user types hello world for scanf(\"%s\", s);. What is stored in s?", opts:["hello world","hello","world","nothing"], a:1, why:"%s stops reading at the first whitespace."},
+      {q:"Which declaration does NOT store the string \"hi\"?", opts:["char c[] = \"hi\";","char c[3] = {'h', 'i', '\\0'};","char *c = \"hi\";","char c = \"hi\";"], a:3,
+        why:"A plain char holds one character. A string needs an array or a pointer."}
+    ]}
+  ]
+});
+
+/* ============ 10. STRING LIBRARY ============ */
+MODULES.push({
+  id:"strlib", title:"String functions",
+  lead:"<string.h> and <stdlib.h> give you ready-made tools to copy, join, measure, compare and convert strings.",
+  blocks:[
+    {type:"html", title:"Quick reference", html:`<div class="scroll"><table class="ref">
+      <tr><th>Function</th><th>What it does</th><th>Header</th></tr>
+      <tr><td><code>strcpy(dest, src)</code></td><td>Copies src into dest, replacing what was there.</td><td>string.h</td></tr>
+      <tr><td><code>strncpy(dest, src, n)</code></td><td>Copies at most n characters. If src is longer, no <code>'\\0'</code> is added.</td><td>string.h</td></tr>
+      <tr><td><code>strcat(dest, src)</code></td><td>Appends src to the end of dest. src's first character overwrites dest's <code>'\\0'</code>.</td><td>string.h</td></tr>
+      <tr><td><code>strncat(dest, src, n)</code></td><td>Appends at most n characters, then adds <code>'\\0'</code>.</td><td>string.h</td></tr>
+      <tr><td><code>strlen(s)</code></td><td>Length, not counting <code>'\\0'</code>.</td><td>string.h</td></tr>
+      <tr><td><code>strcmp(s1, s2)</code></td><td>0 if equal, negative if s1 comes first, positive if s1 comes after. Case-sensitive.</td><td>string.h</td></tr>
+      <tr><td><code>atoi(s)</code>, <code>atof(s)</code></td><td>Converts the leading digits of a string to an int / double.</td><td>stdlib.h</td></tr>
+    </table></div><p class="hint" style="margin-top:10px">dest must always be big enough for the result plus <code>'\\0'</code>. C won't check for you.</p>`},
+    {type:"tool", tool:"strFnTool", title:"String function lab"},
+    {type:"code", title:"Password check with strcmp()",
+     hint:"Click each line.",
+     code:String.raw`#include <stdio.h>
+#include <string.h> ## Needed for strcmp().
+
+int main(void)
+{
+    char pass[20] = "aBc1234"; ## The correct password.
+    char guess[20];
+    int correct = 0; ## Flag that keeps the loop going.
+
+    while (correct == 0) { ## Repeat until the user gets it right.
+        printf("Enter the password: ");
+        gets(guess); ## Reads a whole line. (fgets(guess, 20, stdin) is the safer choice — see module 9.)
+        if (strcmp(pass, guess) == 0) { ## You can't compare strings with ==; that would compare two addresses. strcmp returns 0 when every character matches.
+            printf("Correct!\n");
+            correct = 1; ## Ends the loop.
+        }
+        else
+            printf("Try again.\n"); ## strcmp is case-sensitive: "abc1234" is wrong.
+    }
+    return 0;
+}`,
+     output:"Enter the password: abc1234\nTry again.\nEnter the password: aBc1234\nCorrect!"},
+    {type:"code", title:"Changing a string inside a function",
+     code:String.raw`#include <stdio.h>
+#include <string.h>
+void func(char *); ## A string is a char array, so it's passed as a pointer — just like any array.
+
+int main(void)
+{
+    char movie[15] = "Shrek"; ## Size 15: big enough for "Toy Story" (9) + '\0' later.
+    func(movie); ## Pass the name: the function gets the address of movie[0].
+    printf("Movie now = %s\n", movie); ## Prints the changed string, because func() wrote into main's array.
+    return 0;
+}
+
+void func(char *cartoon) ## Could also be written char cartoon[ ].
+{
+    printf("Movie before strcpy: %s\n", cartoon);
+    strcpy(cartoon, "Toy Story"); ## Copies (replaces) "Toy Story" into main's movie array.
+}`,
+     output:"Movie before strcpy: Shrek\nMovie now = Toy Story"},
+    {type:"pits", items:[
+      "Comparing strings with <code>==</code>. Use <code>strcmp(a, b) == 0</code>.",
+      "Assigning strings with <code>=</code> after declaration (<code>name = \"Ali\";</code> won't compile). Use <code>strcpy(name, \"Ali\");</code>",
+      "Destination too small for <code>strcpy</code>/<code>strcat</code> — the extra characters overwrite whatever lives next in memory.",
+      "Mixing up <code>strlen</code> (characters in use) and <code>sizeof</code> (Bytes reserved for the array)."
+    ]},
+    {type:"quiz", qs:[
+      {type:"text", q:"What does this print?", code:"char string1[100] = \"hello\";\nchar string2[50] = \"STUdent\";\nstrncpy(string1, string2, 3);\nprintf(\"%s\", string1);", ans:["STUlo"],
+        why:"Only 3 characters are copied over 'h','e','l'. The rest of \"hello\" (\"lo\" and its '\\0') is still there."},
+      {q:"strcmp(\"apple\", \"Apple\") returns…", opts:["0","a negative value","a positive value"], a:2,
+        why:"First difference: 'a' (97) vs 'A' (65). 97 > 65, so positive."},
+      {q:"char s[20] = \"C Prog\"; — what are strlen(s) and sizeof(s)?", opts:["6 and 6","6 and 20","7 and 20","20 and 20"], a:1,
+        why:"strlen counts characters before '\\0' (6, including the space). sizeof is the array's size: 20."},
+      {type:"text", q:"What does atoi(\"124z3yu87\") return?", ans:["124"], why:"atoi converts leading digits and stops at the first non-digit ('z')."},
+      {q:"How should you test if two strings a and b are equal?", opts:["if (a == b)","if (strcmp(a, b) == 0)","if (strcmp(a, b))","if (strlen(a) == strlen(b))"], a:1,
+        why:"a == b compares addresses. strcmp returns 0 when the contents match. (strcmp(a, b) alone is true when they DIFFER.)"},
+      {q:"char str1[6] = \"Hello\"; strcat(str1, \" World\"); — what's the issue?", opts:[
+        {t:"str1 is too small for the result"},
+        {t:"strcat only works with strncat", fb:"strcat works on its own — if there's room."},
+        {t:"Nothing — prints Hello World", fb:"It might even appear to work, but it writes past the end of str1, corrupting other memory."}], a:0,
+        why:"\"Hello World\" needs 12 Bytes. str1 only has 6."}
+    ]}
+  ]
+});
+
+/* ============ 11. STRUCT ============ */
+MODULES.push({
+  id:"struct", title:"struct",
+  lead:"A structure lets you build your own data type that groups related items of different types.",
+  blocks:[
+    {type:"ideas", items:[
+      "A <b>structure</b> is a derived data type: a collection of related <b>members</b> that don't need to share a type (arrays must).",
+      "Declaring the type (<code>struct student { ... };</code>) only describes it. Memory is reserved when you declare a variable: <code>struct student my_student;</code>",
+      "Use the dot operator for members: <code>my_student.studentID = 10179;</code>",
+      "Initialize in order: <code>struct student s = {\"John\", 10179, \"Electrical Engineering\"};</code>. <code>=</code> copies every member from one struct to another.",
+      "Passing a struct by value makes a copy. Passing <code>&amp;s</code> lets the function change the original, and members are then reached with <code>-&gt;</code>."
+    ]},
+    {type:"code", title:"Declaring and initializing a struct",
+     hint:"Click each line.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    struct book { ## "book" is the structure tag — the name of your new type.
+        char name[15]; ## Members: a string...
+        char title[20]; ## ...another string...
+        int yr; ## ...and an int. Different types in one package.
+    }; ## Don't forget the semicolon after the closing brace.
+
+    struct book deitel = {"Paul Deitel", "C How to Program", 2010}; ## Declares a variable of type struct book and fills the members in order: name, title, yr.
+    printf("Good ref: %s, \"%s\", %d.\n", deitel.name, deitel.title, deitel.yr); ## The dot operator picks out each member. \" prints a double-quote character.
+    return 0;
+}`,
+     output:"Good ref: Paul Deitel, \"C How to Program\", 2010."},
+    {type:"code", title:"Filling a struct by reference",
+     hint:"Step through: the function reaches main's struct through a pointer and the -> operator.",
+     code:String.raw`#include <stdio.h>
+#include <string.h>
+
+struct student { ## @a Declared above main() because the prototype below uses struct student. This is only a blueprint — no memory yet.
+    char name[20];
+    int id;
+};
+
+void Read(struct student *); ## Prototype: takes the address of a struct student.
+
+int main(void)
+{
+    struct student student1; ## @b Now memory is reserved: 20 Bytes for name, 4 for id. Contents unknown yet.
+    Read(&student1); ## @c Pass the ADDRESS so Read() can fill in main's struct.
+    printf("Name: %s\nID: %d\n", student1.name, student1.id); ## @p Back in main, use the dot operator.
+    return 0;
+}
+
+void Read(struct student *s1) ## @r s1 is a pointer to main's student1.
+{
+    strcpy(s1->name, "Aisyah"); ## @n -> means "follow the pointer, then pick the member". The same as (*s1).name. (In the slides this line reads the name with gets.)
+    s1->id = 10179; ## @i Writes straight into student1.id in main.
+}`,
+     trace:(function(){
+       const N=hex(0x61FF08), I=hex(0x61FF1C);
+       const M=(n,i,fn,fi)=>[F("main()"),R("student1.name",n,N,fn),R("student1.id",i,I,fi)];
+       const S=[F("Read()"),R("s1",N,hex(0x61FEF0),"p","student1")];
+       return [
+        {at:"a", mem:[], say:"The compiler learns what a struct student looks like. Nothing is stored yet."},
+        {at:"b", mem:M("?","?","c","c")},
+        {at:"c", say:"&student1 is the address of the whole struct, which starts at its first member: "+N+"."},
+        {at:"r", mem:M("?","?").concat([F("Read()"),R("s1",N,hex(0x61FEF0),"pc","student1")])},
+        {at:"n", mem:M("\"Aisyah\"","?","c").concat(S)},
+        {at:"i", mem:M("\"Aisyah\"","10179","","c").concat(S)},
+        {at:"p", mem:M("\"Aisyah\"","10179"), o:"Name: Aisyah\nID: 10179\n", say:"Read() is finished, but main's struct keeps the values it wrote."}
+       ];
+     })()},
+    {type:"code", title:"Call by value: the function gets a copy",
+     code:String.raw`void display(struct student s1) ## s1 is a complete local COPY of the struct that was passed in.
+{
+    printf("Name: %s\n", s1.name); ## Dot operator, because s1 is a struct, not a pointer.
+    printf("ID: %d\n", s1.id);
+    s1.id = 0; ## Changes only the copy. The caller's struct keeps its id.
+}`},
+    {type:"quiz", qs:[
+      {q:"s1 is a pointer to a struct student. How do you reach its name?", opts:["s1.name","s1->name","*s1.name","s1[name]"], a:1,
+        why:"-> follows the pointer. (*s1).name also works; *s1.name doesn't, because . binds tighter than *."},
+      {q:"display(student1) sets s1.id = 0 inside. What is student1.id afterwards?", opts:["0","Unchanged","Undefined"], a:1,
+        why:"Passing a struct by value copies it. Only the copy changes."},
+      {q:"Why is struct student declared above main() in the example?", opts:[
+        {t:"The prototypes before main() use it"},
+        {t:"Structs can't be declared inside functions", fb:"They can — the book example declares one inside main(). But then only main() knows the type."},
+        {t:"It makes the program faster", fb:"Placement doesn't affect speed."}], a:0,
+        why:"A type must be declared before it's used, and the prototype mentions struct student."},
+      {type:"text", q:"What does this print?", code:"struct point { int x; int y; };\nstruct point p = {3, 4};\nstruct point q = p;\nq.x = 9;\nprintf(\"%d\", p.x);", ans:["3"],
+        why:"q = p copies every member. Changing q afterwards doesn't affect p."},
+      {q:"Does struct student { char name[20]; int id; }; reserve memory?", opts:["Yes, 24 Bytes","No — only variables of that type do"], a:1,
+        why:"It only describes the type. struct student my_student; reserves the memory."}
+    ]}
+  ]
+});
+
+/* ============ 12. TYPE CAST & MODIFIERS ============ */
+MODULES.push({
+  id:"types", title:"Type cast and data type modifiers",
+  lead:"Why 3 / 2 gives 1, and why 2 billion + 2 billion can come out negative.",
+  blocks:[
+    {type:"ideas", items:[
+      "Dividing two ints throws away the fractional part: <code>3 / 2</code> is <code>1</code>.",
+      "A <b>cast</b> like <code>(float)x</code> makes a temporary float copy. x itself is still an int in memory.",
+      "Each type has a fixed size, so it has a fixed range. An int (4 Bytes) holds −2,147,483,648 to 2,147,483,647. Go past it and the value <b>wraps around</b>.",
+      "Modifiers change the range: <code>unsigned</code> (no negatives, bigger positives), <code>short</code> (2 Bytes), <code>long long</code> (8 Bytes). Each needs its own placeholder."
+    ]},
+    {type:"code", title:"Integer division and the cast operator",
+     hint:"Click each line — the third one is a common trap.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int x = 3, y = 2;
+    float r1 = x / y; ## Both are ints, so C does integer division first: 3 / 2 = 1. Only then is 1 stored in the float as 1.000000.
+    float r2 = (float)x / y; ## (float)x makes a temporary 3.0. A float divided by an int is done in floating point: 1.5. Casting both, (float)x / (float)y, also works.
+    float r3 = (float)(x / y); ## Trap: the brackets make x / y happen first (= 1), then 1 is cast to 1.0. Too late!
+
+    printf("x / y          = %f\n", r1);
+    printf("(float)x / y   = %f\n", r2);
+    printf("(float)(x / y) = %f\n", r3);
+    return 0;
+}`,
+     output:"x / y          = 1.000000\n(float)x / y   = 1.500000\n(float)(x / y) = 1.000000"},
+    {type:"code", title:"When an int is too small",
+     code:String.raw`int x, y;
+printf("x: ");
+scanf("%d", &x); ## User enters 2000000000 (2 billion) — fits in an int.
+printf("y: ");
+scanf("%d", &y); ## Also 2 billion.
+int sum = x + y; ## 4 billion is bigger than the int limit of 2,147,483,647. The value wraps around into the negatives: 4,000,000,000 − 4,294,967,296 = −294,967,296.
+
+printf("sum: %d", sum); ## Fix 1: unsigned int sum, printed with %u. Fix 2: long long int for all three, read and printed with %lld.`,
+     output:"x: 2000000000\ny: 2000000000\nsum: -294967296"},
+    {type:"tool", tool:"overflowTool", title:"Try it: overflow lab"},
+    {type:"html", title:"Modifier reference", html:`<div class="scroll"><table class="ref">
+      <tr><th>Type</th><th>Bytes</th><th>Range</th><th>Placeholder</th></tr>
+      <tr><td><code>short int</code></td><td>2</td><td>−32,768 to 32,767</td><td><code>%hd</code></td></tr>
+      <tr><td><code>unsigned short int</code></td><td>2</td><td>0 to 65,535</td><td><code>%hu</code></td></tr>
+      <tr><td><code>int</code></td><td>4</td><td>−2,147,483,648 to 2,147,483,647</td><td><code>%d</code></td></tr>
+      <tr><td><code>unsigned int</code></td><td>4</td><td>0 to 4,294,967,295</td><td><code>%u</code></td></tr>
+      <tr><td><code>long int</code></td><td>4*</td><td>−2,147,483,648 to 2,147,483,647</td><td><code>%ld</code></td></tr>
+      <tr><td><code>long long int</code></td><td>8</td><td>−2<sup>63</sup> to 2<sup>63</sup>−1</td><td><code>%lld</code></td></tr>
+      <tr><td><code>unsigned long long int</code></td><td>8</td><td>0 to 18,446,744,073,709,551,615</td><td><code>%llu</code></td></tr>
+      <tr><td><code>long double</code></td><td>12*</td><td>about 3.4E−4932 to 1.1E+4932</td><td><code>%Lf</code></td></tr>
+    </table></div><p class="hint" style="margin-top:10px">* Compiler-dependent. Check yours with sizeof().</p>`},
+    {type:"quiz", qs:[
+      {type:"text", q:"What does this print?", code:"int a = 7, b = 2;\nprintf(\"%d\", a / b);", ans:["3"], why:"Integer division drops the .5."},
+      {q:"int a = 7, b = 2; What is (float)(a / b)?", opts:["3.500000","3.000000","4.000000"], a:1,
+        why:"a / b is done first as integers (3), then cast to 3.0."},
+      {q:"Which placeholder prints an unsigned int?", opts:["%d","%u","%lld","%f"], a:1, why:"%u for unsigned int; %lld is for long long int."},
+      {q:"int sum = 2000000000 + 2000000000; — what happens?", opts:["sum is 4000000000","sum wraps to a negative number","The program refuses to compile"], a:1,
+        why:"The result is outside int's range and wraps around (−294,967,296)."},
+      {q:"Which type can hold 40,000 but uses only 2 Bytes?", opts:["short int","unsigned short int","char","int"], a:1,
+        why:"short int stops at 32,767. unsigned short int reaches 65,535."}
+    ]}
+  ]
+});
+
+/* ============ 13. DYNAMIC MEMORY, GLOBALS & LAYOUT ============ */
+MODULES.push({
+  id:"dynamic", title:"Dynamic memory, globals and memory layout",
+  lead:"Ask for memory while the program runs, give it back when you're done, and know where each kind of data lives.",
+  blocks:[
+    {type:"ideas", items:[
+      "A fixed array (say 50 elements) wastes space if you need 10, and fails if you need 60. <b>Dynamic allocation</b> sizes memory at run time.",
+      "<code>pointer = malloc(size_in_Bytes);</code> (from <code>&lt;stdlib.h&gt;</code>) returns the address of a new block, or <code>NULL</code> if it fails.",
+      "<code>free(pointer);</code> gives the block back. Only free memory that came from malloc.",
+      "<b>Local</b> variables live inside a function and only that function can use them. <b>Global</b> variables are declared outside all functions and every function can use them. If a local and a global share a name, the local wins.",
+      "Memory is split into sections: machine code, globals, the <b>heap</b> (malloc, grows down) and the <b>stack</b> (local variables, grows up)."
+    ]},
+    {type:"code", title:"malloc() an array of n ints",
+     hint:"Step through with n = 3. Watch the heap block appear and disappear.",
+     code:String.raw`#include <stdio.h>
+#include <stdlib.h> ## malloc() and free() are declared here.
+
+int main(void)
+{
+    int n;
+    printf("n: ");
+    scanf("%d", &n); ## @n How many ints do we need? Not known until the program runs.
+
+    int *p = malloc(n * sizeof(int)); ## @m Ask the heap for n × 4 Bytes. sizeof(int) keeps it correct on any compiler. malloc returns the block's address, stored in p.
+    if (p == NULL) { ## @k malloc returns NULL if there wasn't enough memory. Always check.
+        printf("Error in malloc()");
+        return 1; ## Stop the program with an error code.
+    }
+
+    for (int i = 0; i < n; i++) {
+        printf("int %d: ", i);
+        scanf("%d", &p[i]); ## @r p can be used just like an array name: p[i].
+    }
+    for (int i = 0; i < n; i++)
+        printf("array[%d]: %d\n", i, *(p + i)); ## @w Pointer arithmetic: p + i is the address of the i-th int; * reads it. Same as p[i].
+
+    free(p); ## @f Give the block back to the heap. Forgetting this is a memory leak.
+    p = NULL; ## @z Good habit: p no longer points at memory we own.
+    printf("End of program.");
+    return 0;
+}`,
+     trace:(function(){
+       const H=0x00A51000, vals=[7,2,9], st=[];
+       const P=hex(0x61FF18), N=hex(0x61FF1C);
+       const stack=(nv,pv,fn,fp,to)=>{const isA=pv.indexOf("0x")===0;return [F("stack: main()"),R("n",nv,N,fn),R("p",pv,P,(isA?"p":"")+(fp?"c":""),isA?(to||"heap block"):"")];};
+       const heap=(k,hot)=>[F("heap: malloc block")].concat([0,1,2].map(i=>R("p["+i+"]",i<k?String(vals[i]):"?",hex(H+4*i),hot===i?"c":"")));
+       st.push({at:"n", mem:stack("3","?","c"), o:"n: 3\n"});
+       st.push({at:"m", mem:stack("3",hex(H),"","c").concat(heap(0)), say:"malloc(3 × 4) reserved 12 Bytes on the heap at "+hex(H)+". Their contents start as garbage."});
+       st.push({at:"k", say:"p isn't NULL, so allocation worked. Skip the error block."});
+       for(let i=0;i<3;i++) st.push({at:"r", mem:stack("3",hex(H)).concat(heap(i+1,i)), o:"int "+i+": "+vals[i]+"\n"});
+       for(let i=0;i<3;i++) st.push({at:"w", mem:stack("3",hex(H)).concat(heap(3,i)), o:"array["+i+"]: "+vals[i]+"\n", say:"p + "+i+" = "+hex(H+4*i)+", and *(p + "+i+") = "+vals[i]+"."});
+       st.push({at:"f", mem:stack("3",hex(H),"","","freed block!"), say:"The heap block is released. p still holds the old address — a \"dangling pointer\". Don't use it now."});
+       st.push({at:"z", mem:stack("3","NULL","","c"), o:"End of program."});
+       return st;
+     })()},
+    {type:"code", title:"Global vs local x",
+     hint:"Click each line, then check the output order.",
+     code:String.raw`#include <stdio.h>
+void display(void);
+int x = 3; ## Declared outside every function: a GLOBAL variable. Any function can use it.
+
+int main(void)
+{
+    int x = 4, y = 5; ## LOCAL variables of main(). This x hides the global x inside main().
+    display(); ## Runs display() first — so its line is printed first.
+    printf("x: %d\n", x); ## Inside main, the local x wins: prints 4.
+    printf("y: %d\n", y); ## y only exists inside main().
+    return 0;
+}
+
+void display(void)
+{
+    printf("x: %d\n", x); ## display() has no local x, so this is the global x: 3. main's x and y are invisible here.
+}`,
+     output:"x: 3\nx: 4\ny: 5"},
+    {type:"tool", tool:"layoutTool", title:"Game: where does it live?"},
+    {type:"pits", items:[
+      "Forgetting <code>sizeof</code>: <code>malloc(n)</code> gives n Bytes, not n ints.",
+      "Not checking for <code>NULL</code> after malloc.",
+      "Never calling <code>free</code> — the heap keeps filling (memory leak, eventually heap overflow).",
+      "Very deep function calls or huge local arrays can exhaust the stack (stack overflow)."
+    ]},
+    {type:"quiz", qs:[
+      {q:"What does malloc() return if it can't allocate memory?", opts:["0 Bytes of memory","NULL","A negative number","It crashes"], a:1, why:"Always test if (p == NULL)."},
+      {q:"Which call allocates space for 50 doubles?", opts:["malloc(50)","malloc(50 * sizeof(double))","malloc(sizeof(50))","malloc(double[50])"], a:1,
+        why:"malloc counts in Bytes, so multiply the count by the size of one element."},
+      {q:"Global int x = 3; main() declares int x = 4; and prints x. Output?", opts:["3","4","7","Compile error"], a:1, why:"The local variable takes priority inside its own function."},
+      {q:"Where are a function's local variables stored?", opts:["Heap","Stack","Global section","Machine code section"], a:1, why:"Locals (and parameters) go on the stack."},
+      {q:"A loop keeps calling malloc() but never free(). What eventually happens?", opts:["Nothing — memory is unlimited","The heap runs out (memory leak / heap overflow)","The stack overflows"], a:1,
+        why:"Allocated blocks stay reserved until freed, so the heap keeps shrinking."}
+    ]}
+  ]
+});
+
+const TOOLS = {};
+function cellsHTML(items){
+  return `<div class="cells">` + items.map(it => `<div class="c ${it.cls||""}"><div class="b">${esc(it.v)}</div><div class="i">${esc(it.i||"")}</div>${it.x ? `<div class="x">${esc(it.x)}</div>` : ""}</div>`).join("") + `</div>`;
+}
+function chipRow(labels, onPick, start){
+  const row = el("div", {class:"chips", role:"group"});
+  const bs = labels.map((l, i) => {
+    const b = el("button", {class:"chip", type:"button", "aria-pressed": String(i === start)}, esc(l));
+    b.onclick = () => { bs.forEach(x => x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); onPick(i); };
+    row.appendChild(b); return b;
+  });
+  return row;
+}
+
+/* sizeof explorer */
+TOOLS.sizeofTool = function(w){
+  const T = [
+    ["char",1,"−128 to 127","%c / %d"],["short int",2,"−32,768 to 32,767","%hd"],["int",4,"−2,147,483,648 to 2,147,483,647","%d"],
+    ["unsigned int",4,"0 to 4,294,967,295","%u"],["float",4,"about 6–7 significant digits","%f"],["long int",4,"same as int on Windows","%ld"],
+    ["long long int",8,"−2⁶³ to 2⁶³ − 1","%lld"],["double",8,"about 15–16 significant digits","%lf (scanf) / %f"],["long double",12,"compiler-dependent","%Lf"]];
+  w.appendChild(el("p", {class:"hint"}, "Pick a type. Each amber square is one Byte (8 bits)."));
+  const out = el("div", {class:"readout", "aria-live":"polite"});
+  const pick = i => {
+    const [n,b,r,f] = T[i];
+    out.innerHTML = `<div style="margin-bottom:8px">${'<span class="byte"></span>'.repeat(b)}</div>
+      <div><span class="big">sizeof(${n}) = ${b}</span> &nbsp;→ ${b} Bytes = ${b*8} bits</div>
+      <div>Range: ${r}</div><div>Placeholder: <code>${f}</code></div>`;
+  };
+  w.appendChild(chipRow(T.map(t => t[0]), pick, 2));
+  w.appendChild(out); pick(2);
+};
+
+/* array initializer explorer */
+TOOLS.initTool = function(w){
+  const C = [
+    ["int arr[] = {1, 2, 3, 4, 5};", [1,2,3,4,5], "Size left out: the compiler counts the values and makes the array 5 elements long."],
+    ["int arr[3] = {90, 21, 22};", [90,21,22], "Exactly 3 values for 3 elements."],
+    ["int arr[5] = {2, 4};", [2,4,0,0,0], "Only the first two are given. The remaining elements are set to 0 automatically.", [2,3,4]],
+    ["int arr[5] = {0};", [0,0,0,0,0], "A common trick: one 0 in the list, and the rest are zero-filled too."],
+    ["int arr[5];", ["?","?","?","?","?"], "No initializer inside a function: the elements hold leftover garbage. Always initialize before reading."],
+    ["int arr[3] = {1, 2, 3, 4};", [1,2,3,"4"], "Too many values for 3 elements. The compiler complains (excess elements in array initializer).", [], true]
+  ];
+  w.appendChild(el("p", {class:"hint"}, "Choose a declaration to see what ends up in memory."));
+  const out = el("div", {"aria-live":"polite"});
+  const pick = i => {
+    const [d, v, note, hot, bad] = C[i];
+    out.innerHTML = `<p><code>${esc(d)}</code></p>` + cellsHTML(v.map((x, k) => ({v:x, i:"arr["+k+"]", cls: bad && k >= 3 ? "over" : (hot||[]).includes(k) ? "hot" : x === "?" ? "dim" : ""})))
+      + `<p class="readout ${bad ? "warn" : ""}">${note}</p>`;
+  };
+  w.appendChild(chipRow(C.map(c => c[0]), pick, 0));
+  w.appendChild(out); pick(0);
+};
+
+/* pointer lab */
+TOOLS.ptrLab = function(w){
+  let arr, p, log;
+  const base = 0x61FF10;
+  const ops = {
+    "*ptr":      () => ({v:arr[p], why:"Reads the element ptr points at. Nothing changes."}),
+    "*++ptr":    () => { if (p + 1 > 2) return {err:"ptr would move past the end of the array. Reading there is undefined behaviour."}; p++; return {v:arr[p], why:"++ptr first: the pointer moves to test[" + p + "]. Then * reads it."}; },
+    "++*ptr":    () => { arr[p]++; return {v:arr[p], why:"*ptr first: go to test[" + p + "]. Then ++ adds 1 to that VALUE. The pointer stays put."}; },
+    "*ptr++":    () => { if (p > 2) return {err:"ptr is past the end."}; const v = arr[p]; p++; return {v, why:"Postfix ++: * reads test[" + (p-1) + "] using the old address, then the POINTER moves on" + (p > 2 ? " — now past the end, so don't dereference it again." : " to test[" + p + "].")}; },
+    "(*ptr)++":  () => { const v = arr[p]; arr[p]++; return {v, why:"Brackets force *ptr first. The old value is printed, then test[" + p + "] increases to " + arr[p] + "."}; },
+    "*(ptr + 1)":() => { if (p + 1 > 2) return {err:"ptr + 1 is past the end of the array."}; return {v:arr[p+1], why:"Looks one element ahead without moving ptr. Same as ptr[1]."}; }
+  };
+  w.appendChild(el("p", {class:"hint"}, "Starting point: <code>int test[3] = {10, 20, 30}, *ptr = test;</code> Press an expression to run <code>printf(\"%d\", expression);</code> Effects add up — press Reset to start over."));
+  const view = el("div", {"aria-live":"polite"});
+  const row = el("div", {class:"chips"});
+  Object.keys(ops).forEach(k => {
+    const b = el("button", {class:"chip", type:"button"}, esc(k));
+    b.onclick = () => {
+      if (p > 2 && k !== "*ptr++") { log.unshift({k, err:"ptr points past the end of the array. Press Reset."}); draw(); return; }
+      const r = ops[k](); log.unshift(Object.assign({k}, r)); draw();
+    };
+    row.appendChild(b);
+  });
+  const reset = el("button", {class:"btn small", type:"button"}, "Reset");
+  reset.onclick = () => { init(); draw(); };
+  w.append(row, view, el("div", {class:"ctrl", style:"margin-top:10px"}));
+  w.lastChild.appendChild(reset);
+  function init(){ arr = [10,20,30]; p = 0; log = []; }
+  function draw(){
+    const items = arr.map((x, i) => ({v:x, i: i === p ? "▲ ptr" : "test[" + i + "]", x:hex(base + 4*i), cls: i === p ? "hot ptr" : ""}));
+    items.push({v:"…", i: p === 3 ? "▲ ptr" : "", x:hex(base + 12), cls:"dim" + (p === 3 ? " ptr over" : "")});
+    const last = log[0];
+    view.innerHTML = cellsHTML(items) + `<p class="readout">ptr contains <b class="mono" style="color:var(--addr)">${hex(base + 4*p)}</b>${p <= 2 ? " (points at test[" + p + "])" : " (past the end)"}</p>`
+      + (last ? (last.err ? `<p class="readout warn">${esc(last.k)}: ${esc(last.err)}</p>` : `<p class="readout"><code>printf("%d", ${esc(last.k)});</code> prints <span class="big">${last.v}</span><br>${esc(last.why)}</p>`) : "")
+      + (log.length > 1 ? `<p class="hint">Earlier: ${log.slice(1, 6).filter(l => !l.err).map(l => `<code>${esc(l.k)}</code> → ${l.v}`).join(", ")}</p>` : "");
+  }
+  init(); draw();
+};
+
+/* 2D array */
+TOOLS.twoDTool = function(w){
+  w.appendChild(el("p", {class:"hint"}, "<code>int myarray[4][2] = {{1, 2}, {3, 4}, {5, 6}, {7, 8}};</code> Click any cell in the grid or in memory."));
+  const wrap = el("div", {class:"twod"});
+  const grid = el("div", {class:"grid2d", role:"group", "aria-label":"4 by 2 grid"});
+  const line = el("div", {style:"min-width:0;flex:1"});
+  const out = el("div", {class:"readout", "aria-live":"polite"});
+  const base = 0x61FF00;
+  const gcells = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++){
+    const k = r*2 + c;
+    const b = el("div", {tabindex:"0", role:"button", "aria-label":`myarray[${r}][${c}]`}, String(k + 1));
+    b.onclick = () => pick(k);
+    b.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(k); } };
+    gcells.push(b); grid.appendChild(b);
+  }
+  wrap.append(grid, line); w.append(wrap, out);
+  function pick(k){
+    const r = Math.floor(k/2), c = k % 2;
+    gcells.forEach((g, i) => g.classList.toggle("hot", i === k));
+    line.innerHTML = `<div class="hint" style="margin:0">In memory (one straight line):</div>` + cellsHTML([...Array(8)].map((_, i) => ({v:i+1, i:`[${Math.floor(i/2)}][${i%2}]`, x:hex(base+4*i), cls: i === k ? "hot" : ""})));
+    line.querySelectorAll(".c").forEach((cc, i) => { cc.style.cursor = "pointer"; cc.onclick = () => pick(i); });
+    out.innerHTML = `<span class="big">myarray[${r}][${c}] = ${k+1}</span><br>Position in memory = row × columns + column = ${r} × 2 + ${c} = <b>${k}</b><br>Address = ${hex(base)} + ${k} × 4 Bytes = <b style="color:var(--addr)">${hex(base + 4*k)}</b><br><span class="hint">That \"× 2\" is the column count — this is why a function receiving a 2D array needs it, as in <code>int a[ ][2]</code>.</span>`;
+  }
+  pick(5);
+};
+
+/* linear search */
+TOOLS.searchTool = function(w){
+  const list = [34, 53, 21, 23, 4];
+  let i, found, key, doneFlag;
+  const f = el("div", {class:"fields"});
+  const inp = el("input", {type:"number", value:"21", style:"width:110px"});
+  const lab = el("label", {class:"field"}, "search_key"); lab.appendChild(inp);
+  const bStep = el("button", {class:"btn primary", type:"button"}, "Compare next");
+  const bReset = el("button", {class:"btn", type:"button"}, "Restart");
+  f.append(lab, bStep, bReset);
+  const view = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "<code>int list[ ] = {34, 53, 21, 23, 4};</code> Choose a key, then compare one element at a time."), f, view);
+  function reset(){ i = -1; found = -1; doneFlag = false; key = parseInt(inp.value, 10); draw("Press Compare next to check list[0]."); }
+  function step(){
+    if (doneFlag) return;
+    i++;
+    if (i >= list.length){ doneFlag = true; draw(found >= 0 ? `Loop finished. found = 1, so no "cannot be found" message.` : `Checked all 5 elements. found is still 0, so it prints: The number ${key} cannot be found in the list.`); return; }
+    const hit = list[i] === key;
+    if (hit && found < 0) found = i;
+    draw(`Is list[${i}] (${list[i]}) == ${key}? <b>${hit ? "Yes — found at index " + i + "." : "No."}</b>${hit ? " The loop keeps going to the end (no break)." : ""}`);
+  }
+  function draw(msg){
+    view.innerHTML = cellsHTML(list.map((v, k) => ({v, i:"list[" + k + "]", cls: k === i ? (v === key ? "hot" : "cmp") : (k < i ? "dim" : "")})))
+      + `<p class="readout">${msg}</p><p class="hint">Comparisons so far: ${Math.max(0, Math.min(i+1, 5))}</p>`;
+    bStep.disabled = doneFlag;
+  }
+  bStep.onclick = step; bReset.onclick = reset; inp.onchange = reset;
+  reset();
+};
+
+/* simple sort visualizer */
+TOOLS.sortTool = function(w){
+  const f = el("div", {class:"fields"});
+  const inp = el("input", {type:"text", value:"5, 3, 8, 1, 9, 2", style:"width:220px"});
+  const lab = el("label", {class:"field"}, "Values (up to 10)"); lab.appendChild(inp);
+  const bLoad = el("button", {class:"btn", type:"button"}, "Load");
+  const bStep = el("button", {class:"btn primary", type:"button"}, "Next comparison");
+  const bPass = el("button", {class:"btn", type:"button"}, "Finish this pivot");
+  f.append(lab, bLoad, bStep, bPass);
+  const view = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Green cells are already in their final place. Blue is the comparison being made."), f, view);
+  let steps, s, start;
+  function load(){
+    let v = inp.value.split(/[,\s]+/).filter(Boolean).map(Number).filter(n => Number.isFinite(n)).slice(0, 10).map(n => Math.trunc(n));
+    if (v.length < 2) v = [5,3,8,1,9,2];
+    start = v.slice(); steps = [];
+    const a = v.slice(), n = a.length;
+    for (let p = 0; p < n - 1; p++) for (let c = p + 1; c < n; c++){
+      const before = a.slice(), sw = a[c] < a[p];
+      if (sw){ const t = a[p]; a[p] = a[c]; a[c] = t; }
+      steps.push({p, c, before, after:a.slice(), sw});
+    }
+    s = -1; draw();
+  }
+  function draw(){
+    if (s < 0){
+      view.innerHTML = cellsHTML(start.map((v, k) => ({v, i:"list[" + k + "]"}))) + `<p class="readout">Ready. ${steps.length} comparisons will be needed for ${start.length} values.</p>`;
+      bStep.disabled = bPass.disabled = false; return;
+    }
+    if (s >= steps.length){
+      const fin = steps.length ? steps[steps.length-1].after : start;
+      view.innerHTML = cellsHTML(fin.map((v, k) => ({v, i:"list[" + k + "]", cls:"hot"}))) + `<p class="readout okc">Sorted in ascending order. ${steps.length} comparisons, ${steps.filter(x => x.sw).length} swaps.</p>`;
+      bStep.disabled = bPass.disabled = true; return;
+    }
+    const st = steps[s], swaps = steps.slice(0, s+1).filter(x => x.sw).length;
+    view.innerHTML = cellsHTML(st.after.map((v, k) => ({v, i: k === st.p ? "pivot" : k === st.c ? "checker" : "list[" + k + "]", cls: k < st.p ? "hot" : (k === st.p || k === st.c) ? "cmp" : ""})))
+      + `<p class="readout">pivot = ${st.p}, checker = ${st.c}. Is list[${st.c}] (${st.before[st.c]}) &lt; list[${st.p}] (${st.before[st.p]})? <b>${st.sw ? "Yes → swap them." : "No → leave them."}</b></p>`
+      + `<p class="hint">Comparison ${s+1} of ${steps.length} · swaps so far: ${swaps}</p>`;
+  }
+  bLoad.onclick = load;
+  bStep.onclick = () => { s++; draw(); };
+  bPass.onclick = () => {
+    if (s >= steps.length - 1){ s = steps.length; draw(); return; }
+    let t = s + 1; const p = steps[t].p;
+    while (t + 1 < steps.length && steps[t+1].p === p) t++;
+    s = t; draw();
+  };
+  load();
+};
+
+/* ASCII + ctype tester */
+TOOLS.charTool = function(w){
+  const f = el("div", {class:"fields"});
+  const inp = el("input", {type:"text", maxlength:"1", value:"h", style:"width:70px;text-align:center"});
+  const lab = el("label", {class:"field"}, "Character"); lab.appendChild(inp);
+  f.appendChild(lab);
+  [["space"," "],["'\\n'","\n"],["'\\t'","\t"]].forEach(([l, ch]) => {
+    const b = el("button", {class:"btn small", type:"button"}, esc(l)); b.onclick = () => { cur = ch; inp.value = ""; draw(); }; f.appendChild(b);
+  });
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Type one character to see its ASCII code and what the <code>&lt;ctype.h&gt;</code> functions say about it."), f, out);
+  let cur = "h";
+  const T = {
+    isdigit:c => c>=48&&c<=57, isalpha:c => (c>=65&&c<=90)||(c>=97&&c<=122), isalnum:c => T.isdigit(c)||T.isalpha(c),
+    isxdigit:c => T.isdigit(c)||(c>=65&&c<=70)||(c>=97&&c<=102), islower:c => c>=97&&c<=122, isupper:c => c>=65&&c<=90,
+    isspace:c => c===32||(c>=9&&c<=13), iscntrl:c => c<32||c===127, isprint:c => c>=32&&c<=126, isgraph:c => c>=33&&c<=126,
+    ispunct:c => T.isgraph(c)&&!T.isalnum(c)
+  };
+  function show(c){ return c === " " ? "' '" : c === "\n" ? "'\\n'" : c === "\t" ? "'\\t'" : "'" + c + "'"; }
+  function draw(){
+    const c = cur.charCodeAt(0);
+    if (!cur || c > 127){ out.innerHTML = `<p class="readout warn">Use a standard keyboard character (ASCII 0–127).</p>`; return; }
+    const up = T.islower(c) ? String.fromCharCode(c - 32) : cur, lo = T.isupper(c) ? String.fromCharCode(c + 32) : cur;
+    out.innerHTML = `<p class="readout"><span class="big">${esc(show(cur))}</span> is stored as <b>${c}</b> (hex ${c.toString(16).toUpperCase()}, binary <span class="mono">${c.toString(2).padStart(8,"0")}</span>)</p>
+      <div class="scroll"><table class="ref"><tr><th>Call</th><th>Result</th></tr>${Object.keys(T).map(k => `<tr><td><code>${k}(${esc(show(cur))})</code></td><td class="${T[k](c) ? "okc" : ""}">${T[k](c) ? "true (non-zero)" : "0 (false)"}</td></tr>`).join("")}
+      <tr><td><code>toupper(${esc(show(cur))})</code></td><td>${esc(show(up))}</td></tr><tr><td><code>tolower(${esc(show(cur))})</code></td><td>${esc(show(lo))}</td></tr></table></div>`;
+  }
+  inp.oninput = () => { if (inp.value) { cur = inp.value; draw(); } };
+  draw();
+};
+
+/* string in memory */
+TOOLS.strTool = function(w){
+  const f = el("div", {class:"fields"});
+  const t = el("input", {type:"text", value:"Johnny", maxlength:"20", style:"width:180px"});
+  const n = el("input", {type:"number", value:"10", min:"1", max:"24", style:"width:90px"});
+  const k = el("input", {type:"number", value:"3", min:"0", max:"24", style:"width:80px"});
+  const l1 = el("label", {class:"field"}, "String"); l1.appendChild(t);
+  const l2 = el("label", {class:"field"}, "Array size (blank = let C count)"); l2.appendChild(n);
+  const l3 = el("label", {class:"field"}, "Index to read"); l3.appendChild(k);
+  f.append(l1, l2, l3);
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Build <code>char name[size] = \"...\";</code> and see every Byte."), f, out);
+  function draw(){
+    const s = t.value, len = s.length;
+    const size = n.value === "" ? len + 1 : Math.max(1, Math.min(24, parseInt(n.value, 10) || 1));
+    const decl = `char name[${n.value === "" ? "" : size}] = "${s}";`;
+    const cells = [];
+    const shown = Math.max(size, len + 1);
+    for (let i = 0; i < shown; i++){
+      const v = i < len ? s[i] : "\\0";
+      let cls = i < len ? "" : "nul";
+      if (i >= len + 1) cls += " dim";
+      if (i >= size) cls = "over";
+      cells.push({v: v === " " ? "␣" : v, i:"[" + i + "]", cls});
+    }
+    const idx = parseInt(k.value, 10);
+    let msg = "";
+    if (len > size) msg = `<p class="readout warn">${len} characters don't fit in ${size} elements — compile error.</p>`;
+    else if (len === size) msg = `<p class="readout warn">The letters fit, but there's no room for '\\0'. It isn't a proper string: printf("%s") won't know where to stop. (Visual C++ reports an error; GCC compiles it silently.) Use size ${len + 1} or more.</p>`;
+    else msg = `<p class="readout okc">Fits: ${len} characters + '\\0' = ${len + 1} of ${size} Bytes used.${size > len + 1 ? " The unused elements are filled with '\\0'." : ""}</p>`;
+    const read = isNaN(idx) ? "" : idx >= size ? `<span class="warn">name[${idx}] is outside the array.</span>` : `<code>printf("%c", name[${idx}]);</code> → <b>${idx < len ? esc(s[idx] === " " ? "' ' (space)" : s[idx]) : "'\\0' (prints nothing visible)"}</b>`;
+    out.innerHTML = `<p><code>${esc(decl)}</code></p>` + cellsHTML(cells) + msg
+      + `<p class="readout">strlen(name) = <b>${len}</b> &nbsp; sizeof(name) = <b>${size}</b><br>${read}</p>`;
+  }
+  [t, n, k].forEach(x => x.oninput = draw);
+  draw();
+};
+
+/* string function lab */
+TOOLS.strFnTool = function(w){
+  const F = {
+    strcpy:{s1:"My name is", size:20, s2:"Johnny", n:null, d:"Copies s2 over s1, including its '\\0'."},
+    strncpy:{s1:"hello", size:20, s2:"STUdent", n:3, d:"Copies n characters. No '\\0' is added if s2 is longer than n."},
+    strcat:{s1:"Hello ", size:20, s2:"World", n:null, d:"Appends s2 starting at s1's '\\0'."},
+    strncat:{s1:"Hello ", size:20, s2:"World", n:2, d:"Appends n characters of s2, then '\\0'."},
+    strcmp:{s1:"apple", size:20, s2:"Apple", n:null, d:"Compares character by character until they differ."},
+    strlen:{s1:"I love C Prog", size:20, s2:null, n:null, d:"Counts characters before '\\0'."},
+    atoi:{s1:"124z3yu87", size:20, s2:null, n:null, d:"Converts leading digits into an int, stopping at the first non-digit."}
+  };
+  const names = Object.keys(F);
+  let fn = "strncpy";
+  const chips = chipRow(names, i => { fn = names[i]; fill(); run(); }, 1);
+  const fl = el("div", {class:"fields"});
+  const s1 = el("input", {type:"text", style:"width:170px", maxlength:"24"});
+  const sz = el("input", {type:"number", min:"1", max:"30", style:"width:80px"});
+  const s2 = el("input", {type:"text", style:"width:170px", maxlength:"24"});
+  const nn = el("input", {type:"number", min:"0", max:"24", style:"width:70px"});
+  const L = (t, i) => { const l = el("label", {class:"field"}, t); l.appendChild(i); return l; };
+  const l1 = L("s1", s1), l2 = L("size of s1", sz), l3 = L("s2", s2), l4 = L("n", nn);
+  fl.append(l1, l2, l3, l4);
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Pick a function, change the inputs, and watch s1's memory. Red cells are writes past the end of the array."), chips, fl, out);
+  function fill(){
+    const c = F[fn];
+    s1.value = c.s1; sz.value = c.size; s2.value = c.s2 || ""; nn.value = c.n == null ? "" : c.n;
+    l3.hidden = c.s2 == null; l4.hidden = c.n == null; l2.hidden = !["strcpy","strncpy","strcat","strncat"].includes(fn);
+  }
+  const vis = ch => ch === "\0" ? "\\0" : ch === " " ? "␣" : ch;
+  function run(){
+    const A = s1.value, B = s2.value, size = Math.max(1, Math.min(30, parseInt(sz.value, 10) || 1)), n = Math.max(0, parseInt(nn.value, 10) || 0);
+    let html = "";
+    if (["strcpy","strncpy","strcat","strncat"].includes(fn)){
+      const init = [];
+      for (let i = 0; i < size; i++) init.push(i < A.length ? A[i] : "\0");
+      if (A.length >= size){ out.innerHTML = `<p class="readout warn">"${esc(A)}" needs ${A.length + 1} Bytes but s1 only has ${size}. Increase the size.</p>`; return; }
+      const buf = init.slice(), changed = new Set();
+      const put = (i, ch) => { while (buf.length <= i) buf.push("?"); buf[i] = ch; changed.add(i); };
+      let call = "";
+      if (fn === "strcpy"){ [...B, "\0"].forEach((ch, i) => put(i, ch)); call = `strcpy(s1, "${B}");`; }
+      if (fn === "strncpy"){ for (let i = 0; i < n; i++) put(i, i < B.length ? B[i] : "\0"); call = `strncpy(s1, "${B}", ${n});`; }
+      if (fn === "strcat"){ const st = A.length; [...B, "\0"].forEach((ch, i) => put(st + i, ch)); call = `strcat(s1, "${B}");`; }
+      if (fn === "strncat"){ const st = A.length, k = Math.min(n, B.length); for (let i = 0; i < k; i++) put(st + i, B[i]); put(st + k, "\0"); call = `strncat(s1, "${B}", ${n});`; }
+      let res = ""; for (let i = 0; i < buf.length && buf[i] !== "\0"; i++) res += buf[i];
+      const over = buf.length > size;
+      html = `<div class="snip">char s1[${size}] = "${esc(A)}";\n${esc(call)}\nprintf("%s", s1);</div>`
+        + `<p class="hint" style="margin:6px 0 0">s1 before</p>` + cellsHTML(init.map((ch, i) => ({v:vis(ch), i:"[" + i + "]", cls: ch === "\0" ? "nul dim" : ""})))
+        + `<p class="hint" style="margin:6px 0 0">s1 after</p>` + cellsHTML(buf.map((ch, i) => ({v:vis(ch), i:"[" + i + "]", cls: i >= size ? "over" : changed.has(i) ? "hot" : ch === "\0" ? "nul dim" : ""})))
+        + (over ? `<p class="readout warn">Buffer overflow: ${buf.length - size} Byte(s) written past the end of s1. Real programs may crash or corrupt other variables. Make s1 at least ${buf.length} Bytes.</p>`
+                : `<p class="readout">Prints: <span class="big">${esc(res)}</span></p>`)
+        + (fn === "strncpy" && n < B.length && !over ? `<p class="hint">Only ${n} characters were copied and no '\\0' was added — the rest of the old string is still there.</p>` : "");
+    } else if (fn === "strcmp"){
+      let i = 0; while (i < A.length && i < B.length && A[i] === B[i]) i++;
+      const ca = i < A.length ? A.charCodeAt(i) : 0, cb = i < B.length ? B.charCodeAt(i) : 0, d = ca - cb;
+      const row = (s) => cellsHTML([...s, "\0"].map((ch, k) => ({v:vis(ch), i:"[" + k + "]", cls: k === i ? "cmp" : k < i ? "hot" : ch === "\0" ? "nul" : ""})));
+      html = `<p><code>strcmp("${esc(A)}", "${esc(B)}")</code></p><p class="hint" style="margin:0">s1</p>${row(A)}<p class="hint" style="margin:6px 0 0">s2</p>${row(B)}`
+        + (d === 0 ? `<p class="readout">Every character matches, including '\\0'. Returns <span class="big">0</span> — equal.</p>`
+          : `<p class="readout">First difference at index ${i}: ${ca ? "'" + esc(A[i]) + "'" : "'\\0'"} (${ca}) vs ${cb ? "'" + esc(B[i]) + "'" : "'\\0'"} (${cb}). Returns a <span class="big">${d < 0 ? "negative" : "positive"}</span> value, so s1 ${d < 0 ? "comes before" : "comes after"} s2.</p><p class="hint">The exact number depends on the compiler (often ${d < 0 ? -1 : 1} or ${d}) — only test whether it's &lt; 0, 0 or &gt; 0.</p>`);
+    } else if (fn === "strlen"){
+      html = `<p><code>strlen("${esc(A)}")</code></p>` + cellsHTML([...A, "\0"].map((ch, k) => ({v:vis(ch), i:"[" + k + "]", cls: ch === "\0" ? "nul" : "hot"}))) + `<p class="readout">Returns <span class="big">${A.length}</span> (the '\\0' isn't counted; spaces are).</p>`;
+    } else if (fn === "atoi"){
+      let i = 0; while (A[i] === " ") i++; const st = i; if (A[i] === "-" || A[i] === "+") i++; while (A[i] >= "0" && A[i] <= "9") i++;
+      const part = A.slice(st, i), val = /\d/.test(part) ? parseInt(part, 10) : 0;
+      html = `<p><code>atoi("${esc(A)}")</code></p>` + cellsHTML([...A].map((ch, k) => ({v:vis(ch), i:"[" + k + "]", cls: k >= st && k < i ? "hot" : "dim"})))
+        + `<p class="readout">Returns <span class="big">${val}</span>. ${i < A.length ? "Conversion stopped at '" + esc(A[i]) + "'." : ""}${val === 0 && !/\d/.test(part) ? " No leading digits, so the result is 0." : ""}</p>`;
+    }
+    out.innerHTML = `<p class="hint" style="margin:0 0 6px">${F[fn].d}</p>` + html;
+  }
+  [s1, sz, s2, nn].forEach(x => x.oninput = run);
+  fill(); run();
+};
+
+/* overflow lab */
+TOOLS.overflowTool = function(w){
+  const T = {
+    "short int":[16,true,"%hd"], "unsigned short int":[16,false,"%hu"], "int":[32,true,"%d"],
+    "unsigned int":[32,false,"%u"], "long long int":[64,true,"%lld"]
+  };
+  const f = el("div", {class:"fields"});
+  const sel = el("select", null, Object.keys(T).map(k => `<option ${k === "int" ? "selected" : ""}>${k}</option>`).join(""));
+  const x = el("input", {type:"text", value:"2000000000", style:"width:190px", inputmode:"numeric"});
+  const y = el("input", {type:"text", value:"2000000000", style:"width:190px", inputmode:"numeric"});
+  const L = (t, i) => { const l = el("label", {class:"field"}, t); l.appendChild(i); return l; };
+  f.append(L("Type of x, y and sum", sel), L("x", x), L("y", y));
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Pick a type and two numbers. See what <code>sum = x + y;</code> really stores."), f, out);
+  const fmt = b => b.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  function run(){
+    const [bits, signed, ph] = T[sel.value];
+    const B = BigInt(bits), mod = 1n << B;
+    const lo = signed ? -(1n << (B - 1n)) : 0n, hi = signed ? (1n << (B - 1n)) - 1n : mod - 1n;
+    const wrap = v => { let r = ((v % mod) + mod) % mod; if (signed && r > hi) r -= mod; return r; };
+    let a, b;
+    try { a = BigInt(x.value.trim()); b = BigInt(y.value.trim()); } catch(e){ out.innerHTML = `<p class="readout warn">Enter whole numbers only (no commas or decimals).</p>`; return; }
+    const warnIn = (a < lo || a > hi || b < lo || b > hi) ? `<p class="readout warn">Note: an input is already outside the range, so it would be stored as ${fmt(wrap(a))} and ${fmt(wrap(b))} before adding.</p>` : "";
+    const aa = wrap(a), bb = wrap(b), real = aa + bb, st = wrap(real), over = real !== st;
+    out.innerHTML = `<p>Range of <code>${sel.value}</code> (${bits/8} Bytes): <b>${fmt(lo)}</b> to <b>${fmt(hi)}</b></p>${warnIn}
+      <p class="readout">Mathematically: ${fmt(aa)} + ${fmt(bb)} = <b>${fmt(real)}</b><br>
+      <code>printf("sum: ${ph}", sum);</code> prints <span class="big ${over ? "warn" : "okc"}">sum: ${fmt(st).replace(/,/g,"")}</span></p>
+      <p class="readout">${over ? `<span class="warn">Overflow.</span> The true answer is outside the range, so it wrapped around by 2<sup>${bits}</sup> = ${fmt(mod)}. Choose a bigger type (try <code>long long int</code>) or <code>unsigned</code> if the value can't be negative.` : `<span class="okc">Fits.</span> No overflow for this type.`}</p>`;
+  }
+  [sel, x, y].forEach(e => e.oninput = run);
+  run();
+};
+
+/* memory layout game */
+TOOLS.layoutTool = function(w){
+  const Q = [
+    ["int count = 0;  // written above main()", "glob", "Declared outside any function, so it's a global variable."],
+    ["int x = 4;  // declared inside main()", "stack", "A local variable of main(): it lives on the stack."],
+    ["the 40 Bytes returned by malloc(10 * sizeof(int))", "heap", "malloc() always takes memory from the heap."],
+    ["the compiled instructions of display()", "code", "The program's machine code is loaded into the top section."],
+    ["parameter int *pa of Func2()", "stack", "Parameters are local to their function, so they're on the stack."],
+    ["the pointer variable p itself, in int *p = malloc(...); inside main()", "stack", "Tricky! p is a local variable (stack). Only the block it points to is on the heap."],
+    ["int list[10];  // declared inside sort()", "stack", "A local array is still a local variable: stack."]
+  ];
+  const names = {code:"Machine code", glob:"Global variables", heap:"Heap", stack:"Stack"};
+  let i = 0, score = 0, answered = false;
+  const grid = el("div", {class:"layoutmem"});
+  const col = el("div");
+  const regions = {};
+  [["code","Machine code"],["glob","Global variables"],["heap","Heap ↓ (malloc)"],["gap","free space"],["stack","Stack ↑ (locals)"]].forEach(([k, t]) => {
+    const b = el(k === "gap" ? "div" : "button", {class:"region " + k, type:"button"}, esc(t));
+    if (k !== "gap"){ b.onclick = () => answer(k); regions[k] = b; }
+    col.appendChild(b);
+  });
+  const right = el("div", {"aria-live":"polite"});
+  grid.append(col, right);
+  w.append(el("p", {class:"hint"}, "Where in memory is each item stored? Click a section of the memory map."), grid);
+  function draw(msg){
+    if (i >= Q.length){
+      right.innerHTML = `<p class="readout"><span class="big">${score} / ${Q.length}</span> on the first try.</p>`;
+      const b = el("button", {class:"btn primary", type:"button"}, "Play again");
+      b.onclick = () => { i = 0; score = 0; answered = false; draw(); };
+      right.appendChild(b); return;
+    }
+    right.innerHTML = `<p class="hint" style="margin:0">Item ${i+1} of ${Q.length}</p><div class="item-card">${esc(Q[i][0])}</div>${msg || ""}`;
+    if (answered){
+      const b = el("button", {class:"btn primary", type:"button"}, i === Q.length - 1 ? "See score" : "Next item");
+      b.onclick = () => { i++; answered = false; Object.values(regions).forEach(r => r.classList.remove("flash-ok","flash-no")); draw(); };
+      right.appendChild(b); b.focus();
+    }
+  }
+  let firstTry = true;
+  function answer(k){
+    if (answered || i >= Q.length) return;
+    const [, a, why] = Q[i];
+    Object.values(regions).forEach(r => r.classList.remove("flash-ok","flash-no"));
+    if (k === a){
+      if (firstTry) score++;
+      answered = true; firstTry = true;
+      regions[k].classList.add("flash-ok");
+      draw(`<div class="fb ok"><b>${names[a]} — correct.</b>${why}</div>`);
+    } else {
+      firstTry = false;
+      regions[k].classList.add("flash-no");
+      draw(`<div class="fb no"><b>Not the ${names[k].toLowerCase()}.</b>Think about who created it and how long it lives. Try again.</div>`);
+    }
+  }
+  draw();
+};
+
+/* ---------- progress tracking: SCORM 1.2 (Moodle) with a local fallback ---------- */
+const TRACK = (function(){
+  let api = null;
+  function findAPI(win){
+    let n = 0;
+    try {
+      while (win && !win.API && win.parent && win.parent !== win && n < 10){ win = win.parent; n++; }
+      return win && win.API ? win.API : null;
+    } catch(e){ return null; }
+  }
+  api = findAPI(window);
+  if (!api){ try { if (window.opener) api = findAPI(window.opener); } catch(e){ api = null; } }
+
+  const t0 = Date.now();
+  let name = "", location = "", finished = false;
+  const Q = [];            // flat list of questions: {key, m, i, q, n}
+  const rec = {};          // key -> {t: tries, w: wrong, c: completed, f: first-try correct, v: revealed}
+  let ch = 0, chn = 0, chTotal = 10; // best challenge score, challenge attempts
+  const LS = CONFIG.store + "-rec";
+
+  const get = k => { try { return api ? String(api.LMSGetValue(k)) : ""; } catch(e){ return ""; } };
+  const set = (k, v) => { try { if (api) api.LMSSetValue(k, String(v)); } catch(e){} };
+  const commit = () => { try { if (api) api.LMSCommit(""); } catch(e){} };
+  const clip = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n || 250);
+  const hms = ms => { const s = Math.floor(ms/1000); const p = x => String(x).padStart(2,"0"); return String(Math.floor(s/3600)).padStart(4,"0") + ":" + p(Math.floor(s/60)%60) + ":" + p(s%60); };
+  const clock = () => { const d = new Date(), p = x => String(x).padStart(2,"0"); return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); };
+  const qid = it => CONFIG.code + "-" + it.m.id + "-Q" + (it.i + 1);
+  const answerText = q => q.type === "text" ? q.ans[0] : (typeof q.opts[q.a] === "string" ? q.opts[q.a] : q.opts[q.a].t);
+
+  /* compact save format: "n:t:w:c:f:v;..." | ch | chn */
+  function pack(){
+    const parts = Q.filter(it => rec[it.key]).map(it => { const r = rec[it.key]; return [it.n, r.t, r.w, r.c, r.f, r.v || 0].join(":"); });
+    return "v1|" + parts.join(";") + "|" + ch + "|" + chn;
+  }
+  function unpack(s){
+    if (!s || s.indexOf("v1|") !== 0) return;
+    const [, qs, a, b] = s.split("|");
+    (qs || "").split(";").filter(Boolean).forEach(p => {
+      const [n, t, w, c, f, v] = p.split(":").map(Number);
+      if (Q[n]) rec[Q[n].key] = {t, w, c, f, v};
+    });
+    ch = +a || 0; chn = +b || 0;
+  }
+
+  function modScore(m){
+    const items = Q.filter(it => it.m === m);
+    return items.length ? Math.round(100 * items.filter(it => rec[it.key] && rec[it.key].f).length / items.length) : 0;
+  }
+  function stats(){
+    let done = 0, first = 0, tries = 0, wrong = 0, attempted = 0;
+    Q.forEach(it => { const r = rec[it.key]; if (!r) return; attempted++; tries += r.t; wrong += r.w; if (r.c) done++; if (r.f) first++; });
+    return {total:Q.length, attempted, done, first, tries, wrong, mark: Q.length ? Math.round(100 * first / Q.length) : 0, ch, chn, chTotal};
+  }
+
+  function pushQuestion(it){
+    const r = rec[it.key]; if (!r || !api) return;
+    const base = "cmi.interactions." + it.n + ".";
+    set(base + "id", qid(it));
+    set(base + "student_response", clip((r.last || (r.c ? "correct" : "-")) + " | tries " + r.t + " | wrong " + r.w + (r.v ? " | answer revealed" : "")));
+    set(base + "result", r.c ? "correct" : "wrong");
+    set(base + "time", clock());
+  }
+  function pushObjectives(){
+    if (!api) return;
+    MODULES.forEach((m, k) => {
+      const items = Q.filter(it => it.m === m), any = items.some(it => rec[it.key]);
+      const all = items.length && items.every(it => rec[it.key] && rec[it.key].c);
+      set("cmi.objectives." + k + ".score.raw", modScore(m));
+      set("cmi.objectives." + k + ".status", all ? "completed" : any ? "incomplete" : "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".score.raw", Math.round(100 * ch / chTotal));
+    set("cmi.objectives." + k + ".status", chn ? "completed" : "not attempted");
+  }
+  function save(){
+    const s = stats();
+    if (api){
+      set("cmi.core.score.min", 0); set("cmi.core.score.max", 100);
+      set("cmi.core.score.raw", s.mark);
+      set("cmi.core.lesson_status", s.done === s.total ? "completed" : "incomplete");
+      set("cmi.core.lesson_location", location);
+      set("cmi.suspend_data", pack());
+      pushObjectives();
+      commit();
+    } else {
+      try { localStorage.setItem(LS, pack()); } catch(e){}
+    }
+  }
+  /* SCORM 1.2 in Moodle creates list entries in order, so set every question and topic up once, in sequence */
+  function initLists(){
+    Q.forEach(it => {
+      const base = "cmi.interactions." + it.n + ".";
+      set(base + "id", qid(it));
+      set(base + "type", "fill-in");
+      set(base + "weighting", 1);
+      set(base + "correct_responses.0.pattern", clip(answerText(it.q)));
+    });
+    MODULES.forEach((m, k) => {
+      set("cmi.objectives." + k + ".id", CONFIG.code + "-" + m.id);
+      set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+      set("cmi.objectives." + k + ".status", "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".id", CONFIG.code + "-final-challenge");
+    set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+    set("cmi.objectives." + k + ".status", "not attempted");
+  }
+
+  function init(){
+    MODULES.forEach(m => { const b = m.blocks.find(b => b.type === "quiz"); (b ? b.qs : []).forEach((q, i) => Q.push({key: m.id + ":" + i, m, i, q, n: Q.length})); });
+    if (api){
+      try { api.LMSInitialize(""); } catch(e){}
+      name = get("cmi.core.student_name");
+      location = get("cmi.core.lesson_location");
+      unpack(get("cmi.suspend_data"));
+      const st = get("cmi.core.lesson_status");
+      const icount = parseInt(get("cmi.interactions._count"), 10) || 0;
+      if (icount < Q.length) initLists();
+      if (!st || st === "not attempted") set("cmi.core.lesson_status", "incomplete");
+      set("cmi.core.exit", "suspend");
+      commit();
+    } else {
+      try { unpack(localStorage.getItem(LS)); } catch(e){}
+    }
+  }
+  function finish(){
+    if (finished || !api) return;
+    finished = true;
+    set("cmi.core.session_time", hms(Date.now() - t0));
+    set("cmi.core.exit", "suspend");
+    save();
+    try { api.LMSFinish(""); } catch(e){}
+  }
+  window.addEventListener("pagehide", finish);
+  window.addEventListener("beforeunload", finish);
+
+  return {
+    init, stats, modScore,
+    get connected(){ return !!api; },
+    get name(){ return name; },
+    get location(){ return location; },
+    questions: () => Q,
+    rec: key => rec[key],
+    done: key => !!(rec[key] && rec[key].c),
+    record(key, ok, resp, revealed){
+      const it = Q.find(x => x.key === key); if (!it) return;
+      const r = rec[key] || (rec[key] = {t:0, w:0, c:0, f:0, v:0});
+      if (r.c) return;                       // already completed: further answers are practice
+      r.t++;
+      if (revealed){ r.w++; r.v = 1; }
+      else if (ok){ r.c = 1; if (r.t === 1) r.f = 1; }
+      else r.w++;
+      r.last = resp;
+      pushQuestion(it); save();
+    },
+    challenge(score, of){
+      chTotal = of || 10; chn++; if (score > ch) ch = score; save();
+    },
+    loc(id){ location = id; if (api){ set("cmi.core.lesson_location", id); commit(); } },
+    reset(){ if (api) return; Object.keys(rec).forEach(k => delete rec[k]); ch = 0; chn = 0; save(); }
+  };
+})();
+
+/* ---------- utilities ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function el(tag, attrs, html){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === "class") e.className = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ---------- progress (see track.js) ---------- */
+function modQuiz(m){ const b = m.blocks.find(b => b.type === "quiz"); return b ? b.qs : []; }
+function modDone(m){ return modQuiz(m).filter((q,i) => TRACK.done(m.id + ":" + i)).length; }
+
+/* ---------- C syntax highlighting ---------- */
+const KW = new Set("int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default".split(" "));
+const TOK = /(\/\/.*$|\/\*.*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^\s*#\s*\w+(?:\s*<[^>]*>)?|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g;
+function hl(line){
+  let out = "", last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(line))){
+    out += esc(line.slice(last, m.index));
+    const t = m[0]; let c = "";
+    if (t.startsWith("//") || t.startsWith("/*")) c = "c";
+    else if (t[0] === '"' || t[0] === "'") c = "s";
+    else if (/^\s*#/.test(t)) c = "p";
+    else if (KW.has(t)) c = "k";
+    else if (/^\d/.test(t)) c = "n";
+    else if (/^\s*\(/.test(line.slice(m.index + t.length))) c = "f";
+    out += c ? `<span class="tk-${c}">${esc(t)}</span>` : esc(t);
+    last = m.index + t.length;
+    if (t.length === 0) TOK.lastIndex++;
+  }
+  return out + esc(line.slice(last));
+}
+function defaultNote(code){
+  const t = code.trim();
+  if (/^[{}];?\s*(\/\/.*)?$/.test(t)) return "A curly brace marks where a block of statements starts or ends.";
+  if (/^#include\s*<stdio\.h>/.test(t)) return "Includes the standard input/output library, so printf() and scanf() can be used.";
+  if (/^#include\s*<string\.h>/.test(t)) return "Includes the string library (strcpy, strcmp, strlen, ...).";
+  if (/^int main\s*\(/.test(t)) return "main() is where every C program starts running.";
+  if (/^return 0;/.test(t)) return "Ends main() and reports that the program finished normally.";
+  if (/^else$/.test(t)) return "Runs the next statement when the if condition is false.";
+  if (/^printf\(/.test(t)) return "Prints to the screen. Each % placeholder is replaced by the matching value after the comma.";
+  return "Nothing tricky on this line. The lines with a marker on the left have the key explanations.";
+}
+
+/* ---------- code walkthrough component ---------- */
+function codeWalk(ex){
+  const lines = ex.code.split("\n").map(raw => {
+    const i = raw.indexOf(" ## ");
+    let code = i >= 0 ? raw.slice(0, i).replace(/\s+$/, "") : raw;
+    let note = i >= 0 ? raw.slice(i + 4).trim() : "";
+    let id = null;
+    const mm = note.match(/^@(\w+)\s*/);
+    if (mm){ id = mm[1]; note = note.slice(mm[0].length); }
+    return {code, note, id, explicit: !!note};
+  });
+  const wrap = el("div", {class:"block"});
+  wrap.classList.add("walkblock");
+  const titleRow = el("div", {class:"walkhead"});
+  titleRow.appendChild(el("h3", null, esc(ex.title)));
+  const bigBtn = el("button", {class:"btn small enlarge", type:"button", "aria-pressed":"false", title:"Show this code example full size"}, "⤢ Enlarge");
+  bigBtn.onclick = () => toggleBig(wrap, bigBtn);
+  titleRow.appendChild(bigBtn);
+  wrap.appendChild(titleRow);
+  if (ex.hint) wrap.appendChild(el("p", {class:"hint"}, ex.hint));
+  const walk = el("div", {class:"walk"});
+  const box = el("div", {class:"codebox"});
+  const ol = el("ol");
+  const btns = [];
+  lines.forEach((ln, idx) => {
+    const li = el("li");
+    const blank = !ln.code.trim();
+    const b = el(blank ? "span" : "button", {class:"ln" + (blank ? " blank" : "") + (ln.explicit ? " noted" : "")}, hl(ln.code) || " ");
+    if (!blank){
+      b.setAttribute("type","button");
+      b.setAttribute("aria-label", "Line " + (idx+1) + ": " + ln.code.trim());
+      b.addEventListener("click", () => showLine(idx));
+    }
+    btns.push(b); li.appendChild(b); ol.appendChild(li);
+  });
+  box.appendChild(ol); walk.appendChild(box);
+
+  const side = el("div", {class:"side"});
+  const exp = el("div", {class:"explain", "aria-live":"polite"}, `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`);
+  side.appendChild(exp);
+  walk.appendChild(side);
+  wrap.appendChild(walk);
+
+  function setOn(idx){ btns.forEach((b,i) => b.classList && b.classList.toggle("on", i === idx)); }
+  function noteOf(idx){ return lines[idx].note || defaultNote(lines[idx].code); }
+  function showLine(idx){
+    setOn(idx);
+    exp.innerHTML = `<div class="lbl">Line ${idx+1}</div><div class="txt">${noteOf(idx)}</div>`;
+  }
+
+  if (ex.trace || ex.runs){
+    const runs = ex.runs || [{label:"", trace:ex.trace}];
+    let steps = runs[0].trace;
+    let cur = -1;
+    if (ex.runs){
+      const pickRow = el("div", {class:"runpick"}, `<span class="stepc">Input:</span>`);
+      pickRow.appendChild(chipRow(runs.map(r => r.label), i => { steps = runs[i].trace; cur = -1; setOn(-1); markRan(-1); render(); }, 0));
+      side.appendChild(pickRow);
+    }
+    const ctrl = el("div", {class:"ctrl"});
+    const bStart = el("button", {class:"btn primary", type:"button"}, "Run step by step");
+    const bPrev = el("button", {class:"btn small", type:"button", "aria-label":"Previous step"}, "Back");
+    const bNext = el("button", {class:"btn small", type:"button", "aria-label":"Next step"}, "Next");
+    const bReset = el("button", {class:"btn small", type:"button"}, "Reset");
+    const cnt = el("span", {class:"stepc"});
+    ctrl.append(bStart, bPrev, bNext, bReset, cnt);
+    const memWrap = el("div");
+    const con = el("pre", {class:"console", "aria-live":"polite"});
+    side.append(ctrl, memWrap, con,
+      el("div", {class:"legend"}, CONFIG.legend));
+    const lineById = id => lines.findIndex(l => l.id === id);
+    function markRan(upto){
+      const set = new Set();
+      for (let i = 0; i <= upto; i++) set.add(lineById(steps[i].at));
+      btns.forEach((b, i) => b.classList && b.classList.toggle("ran", set.has(i)));
+    }
+    function render(){
+      const running = cur >= 0;
+      bStart.hidden = running; bPrev.hidden = bNext.hidden = bReset.hidden = !running;
+      bPrev.disabled = cur <= 0; bNext.disabled = cur >= steps.length - 1;
+      cnt.textContent = running ? `Step ${cur+1} of ${steps.length}` : "";
+      if (!running){
+        memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><td style="font-family:var(--sans);color:var(--muted)">Press Run step by step to start.</td></tr></table>`;
+        con.innerHTML = `<span class="lbl">Output</span>`;
+        return;
+      }
+      let mem = [], out = "";
+      for (let i = 0; i <= cur; i++){
+        if (steps[i].mem) mem = steps[i].mem;
+        else mem = mem.map(r => Object.assign({}, r, {f:(r.f||"").replace("c","")}));
+        if (steps[i].o) out += steps[i].o;
+      }
+      const s = steps[cur];
+      const li = lineById(s.at);
+      setOn(li); markRan(cur);
+      exp.innerHTML = `<div class="lbl">Step ${cur+1}: line ${li+1}</div><div class="txt">${s.say ? "<p style='margin:0 0 6px'><b>" + s.say + "</b></p>" : ""}${noteOf(li)}</div>`;
+      let rows = "";
+      const hasA = mem.some(r => r.a);
+      const nc = hasA ? 3 : 2;
+      if (!mem.length) rows = `<tr><td colspan="${nc}" style="font-family:var(--sans);color:var(--muted)">Nothing stored yet.</td></tr>`;
+      mem.forEach(r => {
+        if (r.f.includes("h")) { rows += `<tr class="frame"><td colspan="${nc}">${esc(r.n)}</td></tr>`; return; }
+        const p = r.f.includes("p");
+        rows += `<tr class="${r.f.includes("c") ? "chg" : ""}"><td>${esc(r.n)}</td><td class="v${p ? " p" : ""}">${esc(r.v)}${p && r.to ? ` <span class="to">→ ${esc(r.to)}</span>` : ""}</td>${hasA ? `<td class="a">${esc(r.a)}</td>` : ""}</tr>`;
+      });
+      memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><th>variable</th><th>value</th>${hasA ? "<th>address</th>" : ""}</tr>${rows}</table>`;
+      con.innerHTML = `<span class="lbl">Output</span>` + esc(out);
+    }
+    bStart.onclick = () => { cur = 0; render(); bNext.focus(); };
+    bNext.onclick = () => { if (cur < steps.length - 1){ cur++; render(); } };
+    bPrev.onclick = () => { if (cur > 0){ cur--; render(); } };
+    bReset.onclick = () => { cur = -1; setOn(-1); markRan(-1); exp.innerHTML = `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`; render(); bStart.focus(); };
+    render();
+  } else if (ex.output){
+    const bOut = el("button", {class:"btn", type:"button", "aria-expanded":"false"}, "Show output");
+    const con = el("pre", {class:"console"}); con.hidden = true;
+    con.innerHTML = `<span class="lbl">Output</span>` + esc(ex.output);
+    bOut.onclick = () => { con.hidden = !con.hidden; bOut.textContent = con.hidden ? "Show output" : "Hide output"; bOut.setAttribute("aria-expanded", String(!con.hidden)); };
+    side.append(el("div", {class:"ctrl"}), con);
+    side.children[1].appendChild(bOut);
+  }
+  if (ex.after) wrap.appendChild(el("p", {class:"hint", style:"margin:14px 0 0"}, ex.after));
+  return wrap;
+}
+
+/* ---------- quiz component ---------- */
+function norm(s){ return String(s).trim().replace(/^["']|["']$/g, "").replace(/\s+/g, " ").toLowerCase(); }
+function questionEl(q, key, onResult, oneShot, onAttempt){
+  const att = (ok, resp, rev) => { if (onAttempt) onAttempt(ok, resp, rev); };
+  const d = el("div", {class:"q"});
+  d.appendChild(el("p", {class:"qt"}, esc(q.q)));
+  if (q.code) d.appendChild(el("pre", null, q.code.split("\n").map(hl).join("\n")));
+  const fb = el("div", {"aria-live":"polite"});
+  let settled = false, tries = 0;
+  const done = (ok) => { if (!settled){ settled = true; onResult && onResult(ok, tries); } };
+  if (q.type === "text"){
+    const row = el("div", {class:"textans"});
+    const inp = el("input", {type:"text", "aria-label":"Your answer", autocomplete:"off", spellcheck:"false", placeholder:"Type your answer"});
+    const bt = el("button", {class:"btn", type:"button"}, "Check");
+    const show = el("button", {class:"btn small", type:"button"}, "Show answer"); show.hidden = true;
+    row.append(inp, bt, show); d.appendChild(row);
+    const check = () => {
+      if (settled || !inp.value.trim()) return;
+      tries++;
+      const ok = q.ans.some(a => norm(a) === norm(inp.value));
+      att(ok, inp.value.trim());
+      if (ok){
+        fb.innerHTML = `<div class="fb ok"><b>Correct.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; show.hidden = true; done(true);
+      } else if (oneShot){
+        fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${esc(q.ans[0])}.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; done(false);
+      } else {
+        fb.innerHTML = `<div class="fb no"><b>Not quite.</b>Trace it one line at a time and try again${tries > 1 ? ", or reveal the answer" : ""}.</div>`;
+        if (tries > 1) show.hidden = false;
+      }
+    };
+    bt.onclick = check;
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    show.onclick = () => { att(false, "", true); fb.innerHTML = `<div class="fb no"><b>Answer: ${esc(q.ans[0])}</b>${q.why}</div>`; inp.value = q.ans[0]; inp.disabled = bt.disabled = true; show.hidden = true; settled = true; };
+  } else {
+    const opts = q.opts.map(o => typeof o === "string" ? {t:o} : o);
+    const box = el("div", {class:"opts"});
+    const bs = opts.map((o, i) => {
+      const b = el("button", {class:"opt", type:"button"}, `<span class="k">${"ABCD"[i]}</span><span>${esc(o.t)}</span>`);
+      b.onclick = () => {
+        if (settled) return;
+        tries++;
+        att(i === q.a, "ABCD"[i] + ". " + o.t);
+        if (i === q.a){
+          b.classList.add("right");
+          bs.forEach(x => x.disabled = true);
+          fb.innerHTML = `<div class="fb ok"><b>${tries === 1 ? "Correct." : "Correct — you got there."}</b>${q.why}</div>`;
+          done(true);
+        } else {
+          b.classList.add("wrong"); b.disabled = true;
+          if (oneShot){
+            bs[q.a].classList.add("right"); bs.forEach(x => x.disabled = true);
+            fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${"ABCD"[q.a]}.</b>${o.fb ? o.fb + " " : ""}${q.why}</div>`;
+            done(false);
+          } else {
+            fb.innerHTML = `<div class="fb no"><b>Not quite.</b>${o.fb ? o.fb + " " : ""}Try another option.</div>`;
+          }
+        }
+      };
+      box.appendChild(b); return b;
+    });
+    d.appendChild(box);
+  }
+  d.appendChild(fb);
+  return d;
+}
+function quizBlock(m, qs){
+  const w = el("div", {class:"block"});
+  const head = el("h3", null, "Check your understanding");
+  const sc = el("p", {class:"hint"});
+  const upd = () => { const n = qs.filter((q,i) => TRACK.done(m.id + ":" + i)).length; sc.innerHTML = `<span class="score">${n} of ${qs.length}</span> answered correctly. Wrong answers explain why — keep trying until you get each one.`; };
+  w.append(head, sc);
+  qs.forEach((q, i) => {
+    const key = m.id + ":" + i;
+    const qe = questionEl(q, key, () => { upd(); renderNav(); }, false, (ok, resp, rev) => TRACK.record(key, ok, resp, rev));
+    restoreQuestion(qe, q, TRACK.rec(key));
+    w.appendChild(qe);
+  });
+  upd();
+  return w;
+}
+
+
+/* ---------- show a question in the state the student left it ---------- */
+function restoreQuestion(qe, q, r){
+  if (!r || !r.t) return;
+  const fb = qe.lastElementChild;
+  const tries = r.t + (r.t === 1 ? " try" : " tries");
+  if (r.c || r.v){
+    if (q.type === "text"){
+      const inp = qe.querySelector(".textans input");
+      if (inp){ inp.value = q.ans[0]; inp.disabled = true; }
+      qe.querySelectorAll(".textans button").forEach(b => { b.disabled = true; if (b.textContent === "Show answer") b.hidden = true; });
+    } else {
+      qe.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add("right"); });
+    }
+    fb.innerHTML = r.c
+      ? `<div class="fb ok"><b>✓ Answered correctly earlier${r.f ? " on the first try" : " (" + tries + ")"}.</b>${q.why}</div>`
+      : `<div class="fb no"><b>Answer revealed earlier: ${esc(q.type === "text" ? q.ans[0] : "ABCD"[q.a])}.</b>${q.why}</div>`;
+  } else {
+    qe.insertBefore(el("p", {class:"triedtag"}, `You've tried this ${r.t === 1 ? "once" : r.t + " times"} before and haven't got it yet. Have another go.`), qe.children[1]);
+  }
+}
+
+/* ---------- module rendering ---------- */
+function renderModule(m){
+  const main = $("#main");
+  main.innerHTML = "";
+  const head = el("div", {class:"mod-head"});
+  head.appendChild(el("h2", {tabindex:"-1", id:"modtitle"}, esc(m.title)));
+  head.appendChild(el("p", {class:"lead"}, esc(m.lead)));
+  main.appendChild(head);
+  m.blocks.forEach(b => {
+    if (b.type === "ideas"){
+      const w = el("div", {class:"block"}, `<h3>Key ideas</h3>`);
+      w.appendChild(el("ul", {class:"ideas"}, b.items.map(i => `<li>${i}</li>`).join("")));
+      main.appendChild(w);
+    } else if (b.type === "code") main.appendChild(codeWalk(b));
+    else if (b.type === "tool"){
+      const w = el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>`);
+      TOOLS[b.tool](w); main.appendChild(w);
+    } else if (b.type === "html"){
+      main.appendChild(el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>${b.html}`));
+    } else if (b.type === "pits"){
+      main.appendChild(el("div", {class:"block"}, `<h3>Common mistakes</h3><ul class="pits">${b.items.map(i => `<li>${i}</li>`).join("")}</ul>`));
+    } else if (b.type === "quiz") main.appendChild(quizBlock(m, b.qs));
+  });
+  addFlow(m.id);
+}
+function addFlow(id){
+  const ids = MODULES.map(m => m.id).concat(["challenge", "progress"]);
+  const i = ids.indexOf(id);
+  const f = el("div", {class:"flow"});
+  const title = x => x === "challenge" ? "Final challenge" : x === "progress" ? "My progress" : MODULES.find(m => m.id === x).title;
+  f.appendChild(i > 0 ? el("button", {class:"btn", type:"button", onclick:() => go(ids[i-1])}, "Previous: " + esc(title(ids[i-1]))) : el("span"));
+  if (i < ids.length - 1) f.appendChild(el("button", {class:"btn primary", type:"button", onclick:() => go(ids[i+1])}, "Next: " + esc(title(ids[i+1]))));
+  $("#main").appendChild(f);
+}
+
+/* ---------- final challenge ---------- */
+function renderChallenge(){
+  const main = $("#main"); main.innerHTML = "";
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">Final challenge</h2><p class="lead">Ten random questions from every module. One attempt each — this is how you find out what to revisit.</p>`));
+  const w = el("div", {class:"block"});
+  main.appendChild(w);
+  const start = () => {
+    const pool = [];
+    MODULES.forEach(m => modQuiz(m).forEach(q => pool.push({q, m})));
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const set = pool.slice(0, 10);
+    let idx = 0, score = 0; const missed = [];
+    const show = () => {
+      w.innerHTML = "";
+      if (idx >= set.length){
+        const mods = [...new Set(missed.map(x => x.m.id))];
+        TRACK.challenge(score, set.length);
+        w.innerHTML = `<h3>You scored ${score} out of ${set.length}</h3><p>${score === set.length ? "Every one right. You're ready for the lab test." : score >= 7 ? "Solid. Review the topics below to close the gaps." : "Worth another look at the topics below — step through their code examples again."}</p>`;
+        if (mods.length){
+          w.appendChild(el("p", {class:"hint"}, "Revisit:"));
+          const c = el("div", {class:"chips"});
+          mods.forEach(id => c.appendChild(el("button", {class:"chip", type:"button", onclick:() => go(id)}, esc(MODULES.find(m => m.id === id).title))));
+          w.appendChild(c);
+        }
+        w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Take a new set"));
+        return;
+      }
+      const it = set[idx];
+      w.appendChild(el("p", {class:"hint"}, `Question ${idx+1} of ${set.length} · from <b>${esc(it.m.title)}</b> · score so far ${score}`));
+      const next = el("button", {class:"btn primary", type:"button", style:"margin-top:12px"}, idx === set.length - 1 ? "See my result" : "Next question");
+      next.hidden = true;
+      next.onclick = () => { idx++; show(); };
+      w.appendChild(questionEl(it.q, null, ok => { if (ok) score++; else missed.push(it); next.hidden = false; next.focus(); }, true));
+      w.appendChild(next);
+    };
+    show();
+  };
+  w.innerHTML = `<h3>Ready?</h3><p>You'll see which topic each question comes from. At the end you get a score and links to the modules to revisit.</p>`;
+  w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Start the challenge"));
+  addFlow("challenge");
+}
+
+/* ---------- my progress ---------- */
+function niceName(n){ if (!n) return ""; const p = n.split(","); return p.length === 2 ? (p[1].trim() + " " + p[0].trim()) : n; }
+function renderMyProgress(){
+  const main = $("#main"); main.innerHTML = "";
+  const s = TRACK.stats();
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">My progress</h2><p class="lead">${TRACK.connected ? "Hi " + esc(niceName(TRACK.name)) + ". Your answers are being recorded in Moodle for your lecturer." : "This page isn't connected to Moodle, so this record is only stored in this browser."}</p>`));
+  const sum = el("div", {class:"block"});
+  sum.innerHTML = `<div class="stats">
+    <div><span class="big">${s.mark}%</span><span>Final mark</span></div>
+    <div><span class="big">${s.done}/${s.total}</span><span>Questions completed</span></div>
+    <div><span class="big">${s.tries}</span><span>Total attempts</span></div>
+    <div><span class="big">${s.wrong}</span><span>Wrong attempts</span></div>
+    <div><span class="big">${s.chn ? s.ch + "/" + s.chTotal : "–"}</span><span>Best final challenge${s.chn ? " (" + s.chn + " tr" + (s.chn > 1 ? "ies" : "y") + ")" : ""}</span></div></div>
+    <p class="hint" style="margin:14px 0 0">Final mark = questions answered correctly on the first attempt ÷ all ${s.total} questions. A question counts as completed once you get it right, even after several tries.</p>`;
+  main.appendChild(sum);
+  const tb = el("div", {class:"block"}, `<h3>By topic</h3>`);
+  let rows = "";
+  MODULES.forEach(m => {
+    const its = TRACK.questions().filter(it => it.m === m);
+    let d = 0, f = 0, t = 0, w = 0;
+    its.forEach(it => { const r = TRACK.rec(it.key); if (r){ t += r.t; w += r.w; if (r.c) d++; if (r.f) f++; } });
+    rows += `<tr><td><button class="linkbtn" type="button" data-go="${m.id}">${esc(m.title)}</button></td><td>${d}/${its.length}</td><td>${f}</td><td>${t}</td><td>${w}</td><td><b>${TRACK.modScore(m)}%</b></td></tr>`;
+  });
+  tb.innerHTML += `<div class="scroll"><table class="ref"><tr><th>Topic</th><th>Completed</th><th>First-try correct</th><th>Attempts</th><th>Wrong</th><th>Score</th></tr>${rows}</table></div>`;
+  tb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  main.appendChild(tb);
+  const det = el("div", {class:"block"}, `<details><summary><b>Every question</b></summary><div class="scroll" style="margin-top:10px"><table class="ref"><tr><th>Topic</th><th>#</th><th>Question</th><th>Attempts</th><th>Wrong</th><th>Status</th></tr>${
+    TRACK.questions().map(it => { const r = TRACK.rec(it.key) || {t:0,w:0};
+      const st = r.c ? (r.f ? `<span class="okc">First try</span>` : `<span class="okc">Completed</span>`) : r.v ? `<span class="warn">Answer revealed</span>` : r.t ? `<span class="warn">Not yet correct</span>` : `<span class="muted">Not attempted</span>`;
+      return `<tr><td>${esc(it.m.title)}</td><td>${it.i+1}</td><td>${esc(it.q.q)}</td><td>${r.t}</td><td>${r.w}</td><td>${st}</td></tr>`; }).join("")
+  }</table></div></details>`);
+  main.appendChild(det);
+  const ex = el("div", {class:"block"}, `<h3>Keep a copy</h3><p class="hint">Download your record as a spreadsheet file (CSV).</p>`);
+  ex.appendChild(el("button", {class:"btn primary", type:"button", onclick: downloadRecord}, "Download my record"));
+  main.appendChild(ex);
+  addFlow("progress");
+}
+function downloadRecord(){
+  const s = TRACK.stats(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [["Course topic", CONFIG.title], ["Student", niceName(TRACK.name) || "(not connected to Moodle)"], ["Exported", new Date().toLocaleString()],
+    ["Final mark (%)", s.mark], ["Questions completed", s.done + " of " + s.total], ["Total attempts", s.tries], ["Wrong attempts", s.wrong],
+    ["Best final challenge", s.chn ? s.ch + " of " + s.chTotal : "not taken"], [], ["Topic", "Question no.", "Question", "Attempts", "Wrong", "Completed", "First-try correct", "Answer revealed"]];
+  TRACK.questions().forEach(it => { const r = TRACK.rec(it.key) || {t:0,w:0,c:0,f:0,v:0}; lines.push([it.m.title, it.i + 1, it.q.q, r.t, r.w, r.c ? "Yes" : "No", r.f ? "Yes" : "No", r.v ? "Yes" : "No"]); });
+  const csv = "\ufeff" + lines.map(l => l.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = CONFIG.code + "-my-progress.csv";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- navigation ---------- */
+let current = MODULES[0].id;
+function renderNav(){
+  const nav = $("#nav");
+  let total = 0, got = 0;
+  const items = MODULES.map(m => {
+    const n = modQuiz(m).length, d = modDone(m); total += n; got += d;
+    const tick = d === n && n ? "✓" : d ? `${d}/${n}` : "";
+    return `<li><button type="button" data-id="${m.id}" ${m.id === current ? 'aria-current="true"' : ""}>${esc(m.title)}<span class="tick" aria-label="${d} of ${n} questions done">${tick}</span></button></li>`;
+  }).join("") + `<li class="final"><button type="button" data-id="challenge" ${current === "challenge" ? 'aria-current="true"' : ""}>Final challenge</button></li>`
+     + `<li class="final me"><button type="button" data-id="progress" ${current === "progress" ? 'aria-current="true"' : ""}>My progress</button></li>`;
+  const conn = TRACK.connected ? `<div class="conn on">● Saving to Moodle</div>` : `<div class="conn">○ Not connected to Moodle — saved in this browser only</div>`;
+  nav.innerHTML = `<h2>Topics</h2><ol>${items}</ol><div class="progress">${got} of ${total} questions correct<div class="bar"><i style="width:${total ? got/total*100 : 0}%"></i></div>${conn}</div>` + (TRACK.connected ? "" : `<button class="reset" type="button" id="resetp">Reset my progress</button>`);
+  nav.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
+  if ($("#resetp")) $("#resetp").onclick = () => { if (confirm("Clear all your saved answers?")){ TRACK.reset(); renderNav(); go(current); } };
+}
+function go(id){
+  current = id;
+  try { history.replaceState(null, "", "#" + id); } catch(e){}
+  TRACK.loc(id);
+  if (id === "challenge") renderChallenge();
+  else if (id === "progress") renderMyProgress();
+  else renderModule(MODULES.find(m => m.id === id) || MODULES[0]);
+  renderNav();
+  window.scrollTo(0, 0);
+  const t = $("#modtitle"); if (t) t.focus({preventScroll:true});
+}
+
+/* ---------- hero strip ---------- */
+function renderStrip(){
+  $("#strip").innerHTML = CONFIG.strip.map(c => `<div class="cell" tabindex="0" title="${esc(c.title||"")}"><div class="bits">${esc(c.top)}</div><div class="box">${esc(c.box)}</div><div class="ad">${esc(c.ad)}</div></div>`).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  TRACK.init();
+  renderStrip();
+  const valid = x => MODULES.some(m => m.id === x) || x === "challenge" || x === "progress";
+  const h = (location.hash || "").slice(1);
+  go(valid(h) ? h : valid(TRACK.location) ? TRACK.location : MODULES[0].id);
+});
+
+/* ---------- enlarge a code example to fill the lesson area ---------- */
+let bigOpen = null;
+function toggleBig(wrap, btn){
+  const on = !wrap.classList.contains("big");
+  if (bigOpen && bigOpen.wrap !== wrap) toggleBig(bigOpen.wrap, bigOpen.btn);
+  wrap.classList.toggle("big", on);
+  document.body.classList.toggle("bigopen", on);
+  btn.textContent = on ? "✕ Close" : "⤢ Enlarge";
+  btn.setAttribute("aria-pressed", String(on));
+  bigOpen = on ? {wrap, btn} : null;
+  if (on) { wrap.scrollTop = 0; btn.focus(); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && bigOpen) toggleBig(bigOpen.wrap, bigOpen.btn); });
+
+/* ---------- show / hide the topics sidebar ---------- */
+const NAVKEY = "lesson-nav-hidden";
+function setNav(hidden){
+  document.body.classList.toggle("navhidden", hidden);
+  const b = document.getElementById("navToggle");
+  if (b){ b.textContent = hidden ? "☰ Show topics" : "◂ Hide topics"; b.setAttribute("aria-expanded", String(!hidden)); }
+  try { localStorage.setItem(NAVKEY, hidden ? "1" : "0"); } catch(e){}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const layout = document.querySelector(".layout"); if (!layout) return;
+  const b = el("button", {id:"navToggle", class:"btn small navtoggle", type:"button", "aria-controls":"nav"});
+  b.onclick = () => setNav(!document.body.classList.contains("navhidden"));
+  layout.parentNode.insertBefore(b, layout);
+  let saved = null; try { saved = localStorage.getItem(NAVKEY); } catch(e){}
+  setNav(saved === null ? window.innerWidth < 1150 : saved === "1");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 8: MATLAB — interactive notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  --paper:#F4F6F9; --card:#FFFFFF; --ink:#16202C; --muted:#586374; --rule:#D8DEE7;
+  --code:#1A2030; --codeInk:#D8DFEB; --codeRule:#2A3246; --codeHi:#26314A;
+  --addr:#A8650A; --addrBg:#FFF1D6; --val:#146E57; --valBg:#DDF2EA;
+  --bad:#AE3520; --badBg:#FBE6E0; --focus:#2F6FEB; --sel:#2F6FEB;
+  --r:10px;
+  --sans:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:#E9EDF3;padding:.05em .35em;border-radius:4px}
+a{color:var(--focus)}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:28px 24px 26px}
+.hero-inner{max-width:1180px;margin:0 auto;display:flex;gap:32px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between}
+.hero h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:#B9C3D2;max-width:56ch}
+.strip{display:flex;gap:0}
+.cell{width:52px;text-align:center}
+.cell .box{height:52px;border:1.5px solid #5E6B80;margin-left:-1.5px;display:grid;place-items:center;font:600 24px var(--mono);color:#fff;background:#1F2B3B;transition:background .15s}
+.cell:first-child .box{margin-left:0;border-radius:6px 0 0 6px}
+.cell:last-child .box{border-radius:0 6px 6px 0;color:#F3B54A}
+.cell .ad{font:11px var(--mono);color:#F3B54A;margin-top:5px}
+.cell .bits{font:10px var(--mono);color:#8A97AB;height:14px}
+.cell:hover .box,.cell:focus-visible .box{background:#2E3E57}
+.strip-cap{font-size:13px;color:#8A97AB;margin-top:6px}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:28px;padding:24px}
+nav{position:sticky;top:12px;align-self:start}
+nav h2{font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:600}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:m}
+nav li{counter-increment:m}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.3}
+nav li button::before{content:counter(m);font:600 12px var(--mono);color:var(--muted);min-width:18px}
+nav li.final button::before{content:"★";color:var(--addr)}
+nav li button:hover{background:#E8ECF2}
+nav li button[aria-current="true"]{background:var(--ink);color:#fff}
+nav li button[aria-current="true"]::before{color:#F3B54A}
+nav .tick{margin-left:auto;font-size:13px;color:var(--val)}
+nav li button[aria-current="true"] .tick{color:#7FE0BE}
+.progress{margin:14px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:#DDE3EB;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--val);width:0;transition:width .3s}
+.reset{margin:10px;font-size:13px;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
+
+main{min-width:0}
+.mod-head h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px;line-height:1.15}
+.mod-head .lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.block{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px;margin:0 0 20px}
+.block h3{margin:0 0 10px;font-size:20px}
+.block > p,.block li{max-width:72ch}
+.ideas{margin:0;padding-left:1.2em}
+.ideas li{margin:.3em 0}
+.hint{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+
+/* code walkthrough */
+.walk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.codebox{align-self:start;background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 0;overflow-x:auto;font:14px/1.6 var(--mono)}
+.codebox ol{list-style:none;margin:0;padding:0;counter-reset:ln}
+.codebox li{counter-increment:ln;display:flex}
+.codebox li::before{content:counter(ln);min-width:38px;padding-right:12px;text-align:right;color:#5F6B82;user-select:none;flex:none}
+.codebox .ln{all:unset;display:block;white-space:pre;padding:0 14px 0 6px;flex:1;cursor:pointer;border-left:3px solid transparent;font:inherit}
+.codebox .ln.blank{cursor:default}
+.codebox .ln.noted{border-left-color:#3A4A6A}
+.codebox .ln:hover:not(.blank){background:#222A3D}
+.codebox .ln.on{background:var(--codeHi);border-left-color:#F3B54A}
+.codebox .ln:focus-visible{outline:2px solid #8FB4FF;outline-offset:-2px}
+.tk-k{color:#82AAFF}.tk-s{color:#C3E88D}.tk-n{color:#F78C6C}.tk-c{color:#7C879C;font-style:italic}.tk-p{color:#C792EA}.tk-f{color:#FFCB6B}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.explain{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;min-height:92px;background:#FAFBFD}
+.explain .lbl{font-size:13px;color:var(--muted);margin-bottom:4px}
+.explain .txt{font-size:16px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:6px 14px;font-size:15px;font-weight:600}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:3px 10px;font-size:14px}
+.stepc{font:13px var(--mono);color:var(--muted)}
+.mem{width:100%;border-collapse:collapse;font-size:14px}
+.mem caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
+.mem th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rule);padding:4px 6px}
+.mem td{padding:5px 6px;border-bottom:1px solid #EEF1F5;font-family:var(--mono);font-size:13px;vertical-align:top}
+.mem td.v{color:var(--val);font-weight:600}
+.mem td.v.p{color:var(--addr)}
+.mem td.a{color:var(--addr)}
+.mem tr.frame td{font-family:var(--sans);font-size:12px;color:var(--muted);background:#F1F4F8;font-weight:600;padding:3px 6px}
+.mem tr.chg td{background:#FFF8E6}
+.mem tr.chg td.v{animation:pop .5s}
+@keyframes pop{from{background:#FFE3A3}to{background:#FFF8E6}}
+.mem .to{font-family:var(--sans);font-size:12px;color:var(--addr);font-weight:400}
+.console{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:10px 12px;font:13px/1.5 var(--mono);white-space:pre-wrap;min-height:44px;margin:0}
+.console .lbl{display:block;color:#7C879C;font-size:11px;margin-bottom:2px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend b{font-weight:600}
+.legend .la{color:var(--addr)} .legend .lv{color:var(--val)}
+
+/* quiz */
+.q{border-top:1px solid var(--rule);padding:16px 0 4px}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q .qt{font-weight:600;margin:0 0 8px}
+.q pre{background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 14px;font:13.5px/1.55 var(--mono);overflow-x:auto;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{border:1.5px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 12px;text-align:left;font-size:16px;display:flex;gap:10px}
+.opt .k{font:600 13px var(--mono);color:var(--muted);padding-top:2px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--val);background:var(--valBg)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;border-radius:8px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--valBg);color:#0E4B3B}
+.fb.no{background:var(--badBg);color:#6E210F}
+.fb b{display:block;margin-bottom:2px}
+.textans{display:flex;gap:8px;flex-wrap:wrap}
+.textans input,.field input,.field select{font:15px var(--mono);padding:7px 10px;border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+.textans input{flex:1;min-width:200px}
+.score{font-weight:600}
+
+/* tools */
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1.5px solid var(--rule);background:var(--card);border-radius:20px;padding:4px 12px;font:14px var(--mono)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cells{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 4px}
+.c{min-width:56px;text-align:center}
+.c .b{height:44px;border:1.5px solid #9AA6B8;margin-left:-1.5px;display:grid;place-items:center;font:600 16px var(--mono);background:#fff;padding:0 4px}
+.c:first-child .b{margin-left:0}
+.c .i{font:11px var(--mono);color:var(--muted);margin-top:3px}
+.c .x{font:11px var(--mono);color:var(--addr)}
+.c.nul .b{background:var(--addrBg);color:var(--addr)}
+.c.hot .b{background:var(--valBg);border-color:var(--val);position:relative;z-index:1}
+.c.cmp .b{background:#E4ECFF;border-color:var(--sel);position:relative;z-index:1}
+.c.dim .b{color:#B5BDC9;background:#F6F7F9}
+.c.over .b{background:var(--badBg);border-color:var(--bad);color:var(--bad);position:relative;z-index:1}
+.c.ptr .i{color:var(--addr);font-weight:700}
+.byte{width:22px;height:22px;border:1.5px solid var(--addr);background:var(--addrBg);margin-right:3px;border-radius:3px;display:inline-block}
+.readout{font-size:15.5px;margin-top:10px}
+.readout .big{font:600 20px var(--mono)}
+.warn{color:var(--bad);font-weight:600}
+.okc{color:var(--val);font-weight:600}
+.grid2d{display:inline-grid;grid-template-columns:repeat(2,52px);gap:0;margin-right:30px;vertical-align:top}
+.grid2d div{height:44px;border:1.5px solid #9AA6B8;margin:-.75px;display:grid;place-items:center;font:600 16px var(--mono);cursor:pointer;background:#fff}
+.grid2d div.hot{background:var(--valBg);border-color:var(--val);position:relative}
+.twod{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.layoutmem{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.region{border:1.5px solid #9AA6B8;margin-top:-1.5px;padding:10px;text-align:center;font-weight:600;background:#fff;width:100%;display:block}
+.region.code{background:#FFF1D6}.region.glob{background:#E4ECFF}.region.heap{background:#DDF2EA;height:110px}.region.stack{background:#EDE6FA;height:110px;display:flex;align-items:flex-end;justify-content:center}
+.region.gap{height:40px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#F1F4F8 6px,#F1F4F8 12px);font-weight:400;color:var(--muted);font-size:13px;cursor:default}
+.region:hover:not(.gap){filter:brightness(.96)}
+.region.flash-ok{outline:3px solid var(--val)}
+.region.flash-no{outline:3px solid var(--bad)}
+.item-card{border:1.5px dashed var(--ink);border-radius:8px;padding:10px 14px;font:15px var(--mono);background:#fff;margin:6px 0 10px;display:inline-block}
+.flow{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.pits{margin:0;padding-left:1.2em}
+.pits li{margin:.45em 0}
+table.ref{border-collapse:collapse;font-size:14.5px;width:100%}
+table.ref th,table.ref td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+table.ref th{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.sr{position:absolute;left:-9999px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  nav{position:static}
+  nav ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:6px}
+  nav li button{white-space:nowrap}
+  .walk{grid-template-columns:1fr}
+  .layoutmem{grid-template-columns:1fr}
+  .cell{width:40px}.cell .box{height:42px;font-size:19px}
+  .block{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.la{color:var(--addr)}.lv{color:var(--val)}
+.muted{color:var(--muted)}
+
+[hidden]{display:none!important}
+.snip{font:14px/1.6 var(--mono);background:#E9EDF3;border-radius:8px;padding:8px 12px;margin:0 0 10px;overflow-x:auto;white-space:pre}
+
+.codebox .ln.ran{border-left-color:#3FB28F}
+.codebox .ln.ran.on{border-left-color:#F3B54A}
+.runpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.runpick .chips{margin:0}
+.cond{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:15px}
+.cond .st{font:600 13px var(--mono);padding:2px 8px;border-radius:6px;text-align:center}
+.st.t{background:var(--valBg);color:var(--val)}.st.f{background:var(--badBg);color:var(--bad)}.st.s{background:#EEF1F5;color:#8A94A6}
+.cond .skip{color:#9AA4B5}
+.numline{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.numline div{width:36px;text-align:center;border-radius:6px;padding:6px 0;font:600 14px var(--mono)}
+.numline .T{background:var(--valBg);color:var(--val)}.numline .F{background:#F1F3F6;color:#9AA4B5}
+.term{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap;min-height:120px;max-height:300px;overflow:auto}
+.term .in{color:#F3B54A}.term .sys{color:#7C879C}
+.tt{border-collapse:collapse;font:14px var(--mono)}
+.tt th,.tt td{border:1px solid var(--rule);padding:5px 12px;text-align:center}
+.tt tr.hot td{background:var(--valBg);font-weight:600}
+.toggle{display:flex;gap:6px;align-items:center}
+
+.snip{background:var(--code);color:var(--codeInk)}
+
+nav li.me button::before{content:"Σ";color:var(--val)}
+.conn{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.conn.on{color:var(--val);font-weight:600}
+.donetag{font-size:13.5px;color:var(--val);margin:-2px 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats > div{flex:1 1 150px;border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stats .big{font:600 28px var(--mono)}
+.stats span:last-child{font-size:13.5px;color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0;color:var(--focus);text-decoration:underline;text-align:left;font:inherit}
+details summary{cursor:pointer}
+
+.triedtag{font-size:13.5px;color:#8A5A0C;background:#FFF4DD;border-radius:6px;padding:4px 10px;margin:-2px 0 8px;display:inline-block}
+
+/* ---------- wider code: enlarge, hide topics, stacking ---------- */
+.walkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.walkhead h3{margin:0}
+.walkblock{container-type:inline-size}
+.walk{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+@container (max-width: 680px){ .walk{grid-template-columns:1fr} }
+/* long lines wrap with a hanging indent instead of disappearing off the right edge */
+.codebox .ln{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(6px + 4ch);text-indent:-4ch}
+.navtoggle{display:block;margin:14px auto 0;max-width:1180px;width:calc(100% - 48px);text-align:left;border-width:1px}
+body.navhidden .layout{grid-template-columns:1fr}
+body.navhidden nav{display:none}
+.walkblock.big{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow:auto;padding:18px 24px 30px;max-width:none}
+.walkblock.big .walk{grid-template-columns:minmax(0,1fr) 320px}
+.walkblock.big .codebox{font-size:15.5px;line-height:1.65}
+.walkblock.big .explain .txt{font-size:17px}
+.walkblock.big .walkhead{position:sticky;top:-18px;background:var(--card);padding:6px 0;z-index:2}
+body.bigopen{overflow:hidden}
+@media (max-width:760px){ .walkblock.big .walk{grid-template-columns:1fr} }
+</style>
+<style>.sitebar{background:#0E151F;color:#C9D3E0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 24px}
+.sitebar a{color:#fff;text-decoration:none;padding:4px 8px;border-radius:6px}.sitebar a:hover,.sitebar a:focus-visible{background:#26344A;outline:none}
+.sitebar .sp{flex:1}.sitebar .home{font-weight:600}@media print{.sitebar{display:none}}</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="Course"><a class="home" href="../../index.html">← EEEB1014 Programming for Engineers: all topics</a><span>Topic 8 of 8</span><span class="sp"></span><a href="../t7/index.html">‹ Topic 7</a></nav>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Topic 8: MATLAB</h1>
+      <p>The MATLAB environment, vectors and matrices, indexing from 1, the colon operator, * vs .*, functions in M-files, if/for/while, input and fprintf, strings, files and plotting. Try every command in a built-in Command Window, step through scripts, and check yourself as you go.</p>
+    </div>
+    <div>
+      <div class="strip" id="strip" aria-label="A MATLAB vector indexed from 1"></div>
+      <div class="strip-cap">MATLAB counts from 1: a(1) is the first element, and a(end) the last.</div>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Topics"></nav>
+  <main id="main"></main>
+</div>
+<script>const CONFIG = {
+  store: "t8-matlab-progress-v1",
+  code: "T8",
+  lang: "matlab",
+  title: "Topic 8: MATLAB",
+  legend: `<span><b class="lv">green</b> = current values</span><span>highlight = just changed</span><span><b style="color:#3FB28F">green bar</b> in code = lines that ran</span>`,
+  strip: [["1", "a(1)"], ["2", "a(2)"], ["3", "a(3)"], ["4", "a(4)"], ["…", "end"]].map((c, i) => ({top: i < 4 ? "index " + (i + 1) : "", box: c[0], ad: c[1], title: i < 4 ? "MATLAB counts from 1: a(" + (i + 1) + ")" : "a(end) is the last element"}))
+};
+function R(n, v, a, f, to){ return {n:n, v:v, a:a||"", f:f||"", to:to||""}; }
+function F(label){ return {n:label, f:"h"}; }
+function V(n, v, chg){ return R(n, String(v), "", chg ? "c" : ""); }
+
+const MODULES = [];
+
+/* ============ 1. MATLAB ENVIRONMENT ============ */
+MODULES.push({
+  id:"intro", title:"MATLAB and its environment",
+  lead:"MATrix LABoratory: a language built for engineering and scientific calculation.",
+  blocks:[
+    {type:"ideas", items:[
+      "MATLAB is a special-purpose language optimised for engineering and science. All data are <b>arrays</b>, so maths is written naturally.",
+      "It offers a huge set of predefined functions, built-in plotting, and links to other languages and to hardware. The main drawback: it's <b>expensive</b>. You can install it or use it online.",
+      "<b>At UNITEN:</b> create a MathWorks account with your UNITEN student email, activate it, then download MATLAB or use it online at matlab.mathworks.com.",
+      "The desktop: <b>Command Window</b> (type commands), <b>Workspace</b> (the variables you've created), <b>Current Folder</b> (your files) and the <b>Editor</b> (for scripts).",
+      "A <b>script</b> is a file of commands saved with the <code>.m</code> extension (an <b>M-file</b>). Create one with <b>Home → New Script</b>, save it, then press <b>Run</b>. MATLAB runs it line by line."
+    ]},
+    {type:"tool", tool:"cmdTool", title:"Command Window: try MATLAB here"},
+    {type:"quiz", qs:[
+      {q:"What does MATLAB stand for?", opts:["Mathematical Laboratory","MATrix LABoratory","Machine Learning Toolbox"], a:1, why:"Everything in MATLAB is a matrix (array)."},
+      {q:"Which panel lists the variables you've created?", opts:["Command Window","Workspace","Current Folder"], a:1, why:"The Workspace shows each variable's name and value."},
+      {q:"What extension does a MATLAB script have?", opts:[".mat",".m",".ml"], a:1, why:"Scripts and functions are M-files (.m)."},
+      {q:"What is the main disadvantage of MATLAB mentioned in the notes?", opts:["It's slow","It's expensive","It can't plot"], a:1, why:"UNITEN's subscription gives you free access with your student email."}
+    ]}
+  ]
+});
+
+/* ============ 2. VARIABLES AND ARRAYS ============ */
+MODULES.push({
+  id:"arrays", title:"Variables, vectors and matrices",
+  lead:"Every variable is an array, indexing starts at 1, and the colon operator does a lot of work.",
+  blocks:[
+    {type:"ideas", items:[
+      "Typing <code>a=1</code> creates a <b>1×1 array</b> and prints it. End a command with <code>;</code> to stop it printing. A result that isn't assigned goes into <code>ans</code>.",
+      "Numbers are stored as <code>double</code> by default. Other classes exist (<code>int16</code>, <code>single</code>, <code>uint32</code>, ...), and you convert with functions such as <code>int16(10)</code>.",
+      "<b>Row vector:</b> values separated by spaces, <code>a=[1 2 3 4]</code> (1×4). <b>Matrix:</b> rows separated by <code>;</code>, <code>b=[1 2 3 4; 5 6 7 8; 9 10 11 12]</code> (3×4).",
+      "Indexing uses round brackets and <b>starts at 1</b>: <code>a(1)</code> is the first element. For a matrix, it's <code>a(row, column)</code>. (Slide 12's comments say \"column 2, row 1\" for <code>a(2,1)</code>, but it's <b>row 2, column 1</b>.)",
+      "<b>Colon operator:</b> <code>j:k</code> gives j, j+1, ..., k. <code>j:i:k</code> steps by i. <code>a(:,n)</code> is all of column n, <code>a(m,:)</code> all of row m, and <code>a(2:3,2)</code> is rows 2–3 of column 2.",
+      "<b>Transpose</b> with <code>'</code>: <code>B = A'</code> turns an m×n matrix into n×m (rows become columns). <code>A.'</code> does the same for real numbers."
+    ]},
+    {type:"tool", tool:"cmdTool2", title:"Command Window: arrays and indexing"},
+    {type:"quiz", qs:[
+      {type:"text", q:"a = [10 20 30 40]; What is a(2)?", ans:["20"], why:"Indexing starts at 1, so a(2) is the second element."},
+      {type:"text", q:"b = [1 2 3; 4 5 6]; What is b(2,3)?", ans:["6"], why:"Row 2, column 3."},
+      {q:"x = 0:2:8 creates…", opts:["[0 2 4 6 8]","[0 2 8]","[2 4 6 8]"], a:0, why:"Start 0, step 2, up to 8 (inclusive)."},
+      {q:"What does a semicolon at the end of a command do?", opts:["Ends the program","Stops the result being printed","Creates a new row"], a:1, why:"The variable is still created; it just isn't displayed. (Inside [ ], ; starts a new row.)"},
+      {q:"A is 2×3. What size is A'?", opts:["2×3","3×2","6×1"], a:1, why:"Transposing swaps rows and columns."}
+    ]}
+  ]
+});
+
+/* ============ 3. OPERATORS ============ */
+MODULES.push({
+  id:"operators", title:"Matrix vs element-wise operators",
+  lead:"The most important MATLAB idea: * is matrix multiplication, and .* multiplies element by element.",
+  blocks:[
+    {type:"ideas", items:[
+      "Basic operators: <code>+</code> <code>-</code> <code>*</code> <code>/</code>, and <code>^</code> for power.",
+      "Because variables are matrices, <code>*</code> does <b>matrix multiplication</b> (rows × columns), and <code>^</code> is a matrix power.",
+      "Add a dot for <b>element-wise</b> operations: <code>.*</code> multiplies matching elements, <code>./</code> divides them, <code>.^</code> raises each element to a power. For example, <code>x.^2</code> squares every element of x.",
+      "Relational operators: <code>==</code>, <code>~=</code> (not equal, C's !=), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>.",
+      "Logical operators: <code>&amp;</code> (AND), <code>|</code> (OR), <code>~</code> (NOT). A comparison gives 1 (true) or 0 (false)."
+    ]},
+    {type:"tool", tool:"multTool", title:"Try it: a * b vs a .* b"},
+    {type:"quiz", qs:[
+      {q:"a = [1 2; 3 4]; b = [5 6; 7 8]; What is the top-left element of a*b?", opts:["5","19","12"], a:1, why:"Row 1 of a times column 1 of b: 1×5 + 2×7 = 19."},
+      {q:"With the same a and b, what is the top-left element of a.*b?", opts:["5","19","6"], a:0, why:"Element-wise: 1×5 = 5."},
+      {q:"x = [1 2 3]; Which squares each element?", opts:["x^2","x.^2","x*x"], a:1, why:"x^2 is a matrix power, which fails for a 1×3 vector. .^ works element by element."},
+      {q:"Which operator means \"not equal\" in MATLAB?", opts:["!=","~=","<>"], a:1, why:"MATLAB uses ~ for NOT."},
+      {type:"text", q:"What does 3 > 2 give in MATLAB?", ans:["1"], why:"True is shown as 1."}
+    ]}
+  ]
+});
+
+/* ============ 4. SCRIPTS, FUNCTIONS AND COMMENTS ============ */
+MODULES.push({
+  id:"functions", title:"Functions and comments",
+  lead:"A function lives in its own M-file with the same name, and can return several outputs.",
+  blocks:[
+    {type:"ideas", items:[
+      "Syntax: <code>function [outputs] = name(inputs)</code> ... <code>end</code>. MATLAB uses <b>end</b> to close every block: function, if, for and while.",
+      "Save each function in an M-file <b>with the same name</b>: <code>volRect</code> goes in <code>volRect.m</code>.",
+      "Call it from the Command Window or another script, using exactly that name.",
+      "<b>Multiple outputs:</b> <code>function [area, volume] = cylind(radius, height)</code>, called as <code>[A, V] = cylind(r, h)</code>.",
+      "Comments: <code>%</code> for one line; <code>%{</code> ... <code>%}</code> for several lines, each marker on its own line (slide 24 writes <code>}%</code>, which is wrong); and <code>%%</code> for a <b>section title</b>, which the Editor shows with a blue divider."
+    ]},
+    {type:"code", title:"volRect.m: one output (slides 22 and 25)",
+     hint:"Click each line.",
+     code:String.raw`% This function calculates volume of a rectangle ## A comment: MATLAB ignores everything after %.
+% The function takes 3 inputs and produce 1 output
+function volume = volRect(length, width, height) ## One output (volume), three inputs. The file must be named volRect.m. (Naming an input "length" hides MATLAB's built-in length() inside this function; a name like len would be safer.)
+    %% calculate area ## %% starts a section title: the Editor draws a blue divider.
+    area = length .* width; ## .* works element by element, so the function also works when length is a vector.
+    %% calculate volume
+    volume = area .* height; ## Whatever is in volume when the function ends is the output.
+end ## end closes the function.`},
+    {type:"code", title:"testing.m: calling volRect",
+     code:String.raw`l = [1 2 3 4]; ## Four lengths at once: a vector.
+w = 5;
+h = 6;
+volume = volRect(l,w,h) ## The call must use the exact function name. Slide 22 writes volRectangle(l,w,h), which gives "Unrecognized function or variable 'volRectangle'". It also stores the result in a variable called area. No semicolon, so the result is printed.`,
+     output:">> testing\n\nvolume =\n\n    30    60    90   120"},
+    {type:"code", title:"cylind.m: two outputs (slide 23)",
+     code:String.raw`function [area, volume] = cylind(radius, height) ## Two outputs, listed in square brackets.
+    area = pi .* (radius .^2); ## pi is built in. .^2 squares each radius.
+    volume = area .* height;
+end`,
+     output:">> r = [1 2 3 4 5 6];\n>> h = 7;\n>> [A V] = cylind(r,h)\n\nA =\n\n    3.1416   12.5664   28.2743   50.2655   78.5398  113.0973\n\nV =\n\n   21.9911   87.9646  197.9203  351.8584  549.7787  791.6813"},
+    {type:"quiz", qs:[
+      {q:"A function called gainCalc must be saved in…", opts:["any .m file","gainCalc.m","functions.m"], a:1, why:"The file name must match the function name."},
+      {q:"How do you get both outputs of [area, volume] = cylind(r, h)?", opts:["x = cylind(r, h)","[A, V] = cylind(r, h)","cylind(r, h, A, V)"], a:1, why:"List variables in square brackets on the left."},
+      {q:"Which keyword closes a function, if, for or while block?", opts:["}","end","endfunction"], a:1, why:"MATLAB uses end instead of braces."},
+      {q:"What does %% do in a script?", opts:["Starts a section title","Prints a % sign","Ends the script"], a:0, why:"It splits the script into sections."}
+    ]}
+  ]
+});
+
+/* ============ 5. SELECTION AND LOOPS ============ */
+MODULES.push({
+  id:"control", title:"if, for and while",
+  lead:"The same logic as C, with end in place of braces and 1-based indices.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>if</code> condition ... <code>elseif</code> condition ... <code>else</code> ... <code>end</code>. No brackets or colons are needed. (MATLAB also has switch.)",
+      "<code>for index = values</code> ... <code>end</code>. Write <code>1:n</code> to count from 1 to n, or <code>start:step:stop</code>. A negative step counts down.",
+      "<code>while</code> condition ... <code>end</code> repeats while the condition is true.",
+      "Array indices start at <b>1</b>, so loops over arrays usually run <code>for r = 1:s</code>.",
+      "Loops work, but MATLAB usually doesn't need them: <code>acos(A)</code> handles a whole matrix at once, and <code>factorial(5)</code> already exists. The loops on the slides are for learning."
+    ]},
+    {type:"code", title:"Solving a quadratic (slide 28)",
+     hint:"Try all three equations: two real roots, one root, and complex roots.",
+     code:String.raw`% solve quadratic equation
+function [x1,x2] = quadratic (a,b,c) ## @f Called from the Command Window as [x1,x2] = quadratic(5,6,1).
+    %% calculate discriminant
+    disc = b^2 - 4 * a * c; ## @d
+
+    %% solve roots
+    if disc > 0 ## @i No brackets, no colon, no braces.
+        x1 = (-b + sqrt(disc) ) / (2*a); ## @r1
+        x2 = (-b - sqrt(disc) ) / (2*a); ## @r2
+    elseif disc == 0 ## @ei elseif is one word.
+        x1 = (-b) / (2*a); ## @s1
+        x2 = (-b) / (2*a); ## @s2
+    else ## @el
+        real = (-b) / (2 * a); ## @c1
+        imag = sqrt ( abs (disc) ) / (2*a); ## @c2
+        x1 = real +1i*(imag); %create complex number ## @c3 1i is the imaginary unit.
+        x2 = real-1i*(imag); %create complex number ## @c4
+    end ## @e end closes the if-elseif-else.
+end`,
+     runs:[
+      {label:"quadratic(5,6,1)", trace:[
+        {at:"f", mem:[V("a", 5, 1), V("b", 6, 1), V("c", 1, 1)]},
+        {at:"d", mem:[V("a", 5), V("b", 6), V("c", 1), V("disc", 16, 1)], say:"6² − 4×5×1 = 16."},
+        {at:"i", say:"16 > 0 is true: two real roots."},
+        {at:"r1", mem:[V("disc", 16), V("x1", -0.2, 1)], say:"(−6 + 4) / 10 = −0.2"},
+        {at:"r2", mem:[V("disc", 16), V("x1", -0.2), V("x2", -1, 1)], o:"x1 =\n\n   -0.2000\n\nx2 =\n\n    -1\n"}]},
+      {label:"quadratic(1,6,9)", trace:[
+        {at:"f", mem:[V("a", 1, 1), V("b", 6, 1), V("c", 9, 1)]},
+        {at:"d", mem:[V("a", 1), V("b", 6), V("c", 9), V("disc", 0, 1)], say:"36 − 36 = 0."},
+        {at:"i", say:"0 > 0 is false."},
+        {at:"ei", say:"0 == 0 is true: one repeated root."},
+        {at:"s1", mem:[V("disc", 0), V("x1", -3, 1)]},
+        {at:"s2", mem:[V("disc", 0), V("x1", -3), V("x2", -3, 1)], o:"x1 =\n\n    -3\n\nx2 =\n\n    -3\n"}]},
+      {label:"quadratic(5,2,1)", trace:[
+        {at:"f", mem:[V("a", 5, 1), V("b", 2, 1), V("c", 1, 1)]},
+        {at:"d", mem:[V("a", 5), V("b", 2), V("c", 1), V("disc", -16, 1)], say:"4 − 20 = −16: negative."},
+        {at:"i", say:"−16 > 0 is false."}, {at:"ei", say:"−16 == 0 is false."}, {at:"el"},
+        {at:"c1", mem:[V("disc", -16), V("real", -0.2, 1)]},
+        {at:"c2", mem:[V("disc", -16), V("real", -0.2), V("imag", 0.4, 1)], say:"sqrt(|−16|) / 10 = 0.4"},
+        {at:"c3", mem:[V("real", -0.2), V("imag", 0.4), V("x1", "-0.2000 + 0.4000i", 1)]},
+        {at:"c4", mem:[V("real", -0.2), V("imag", 0.4), V("x1", "-0.2000 + 0.4000i"), V("x2", "-0.2000 - 0.4000i", 1)], o:"x1 =\n\n  -0.2000 + 0.4000i\n\nx2 =\n\n  -0.2000 - 0.4000i\n"}]}
+     ]},
+    {type:"code", title:"Factorial with a while loop (slide 31)",
+     hint:"Step through n = 5.",
+     code:String.raw`% calculate factorial of n, n! ## @c
+n = 5; ## @n
+fac = n; ## @f
+while n>1 ## @w Repeats while n > 1. end closes the loop.
+    n = n-1; ## @d
+    fac = fac * n; ## @m
+end
+disp(fac); ## @p disp shows the value without its name.`,
+     trace:(function(){
+       const st = [{at:"n", mem:[V("n", 5, 1)]}, {at:"f", mem:[V("n", 5), V("fac", 5, 1)]}];
+       let n = 5, fac = 5;
+       while (n > 1){ st.push({at:"w", say:n + " > 1 is true."}); n--; st.push({at:"d", mem:[V("n", n, 1), V("fac", fac)]}); fac *= n; st.push({at:"m", mem:[V("n", n), V("fac", fac, 1)]}); }
+       st.push({at:"w", say:"1 > 1 is false: the loop ends."}); st.push({at:"p", o:"   120\n"});
+       return st;
+     })()},
+    {type:"code", title:"for loops over a matrix (slide 30)",
+     code:String.raw`s = 5;
+% create 5x5 matrix with random values from 0-1
+A = rand(s);
+% calculate inverse cosine of A
+for r = 1:s ## Rows 1 to 5. Indices start at 1.
+    for c = 1:s ## Columns 1 to 5.
+        B(r,c) = acos(A(r,c)); ## Element (r, c) of B. MATLAB grows B automatically.
+    end
+end
+disp(B); ## The same result as B = acos(A): one line, no loops. That's the MATLAB way.`},
+    {type:"quiz", qs:[
+      {q:"Which is a correct MATLAB if?", opts:["if (x > 0) {","if x > 0","if x > 0:"], a:1, why:"No braces or colon. Close the block with end."},
+      {q:"for k = 10:-2:4 gives k values…", opts:["10 8 6 4","4 6 8 10","10 8 6"], a:0, why:"A negative step counts down, including 4."},
+      {type:"text", q:"How many times does this loop body run?", code:"for k = 1:3:10\n    disp(k)\nend", ans:["4"], why:"k = 1, 4, 7, 10."},
+      {q:"What is the MATLAB way to get acos of every element of A?", opts:["Two nested for loops","acos(A)"], a:1, why:"Most functions work on whole arrays at once."}
+    ]}
+  ]
+});
+
+/* ============ 6. INPUT, OUTPUT AND STRINGS ============ */
+MODULES.push({
+  id:"io", title:"input, disp, fprintf and strings",
+  lead:"Read and display values, and build text, in the Command Window.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>x = input('prompt')</code> shows the prompt and reads a value typed in the Command Window.",
+      "<code>disp(x)</code> shows a value <b>without</b> its name.",
+      "<code>fprintf('format', values)</code> works like C's printf: <code>%d</code>, <code>%f</code>, <code>\\n</code> and so on. It can also write to files.",
+      "Strings in single quotes are <b>character arrays</b>: <code>s = 'hello'</code>.",
+      "<code>strcat(s1, s2)</code> <b>joins</b> strings; with character arrays it drops trailing spaces, which is why 'Hello, ' + 'my name is Aiman' gives Hello,my name is Aiman. <code>strcmp(s1, s2)</code> <b>compares</b> two strings and gives 1 if they're identical (slide 34 calls this concatenating). <code>sprintf(format, values)</code> builds a string, like fprintf, but returns it."
+    ]},
+    {type:"code", title:"Strings (slide 35)",
+     code:String.raw`A = 'Hello, '; ## Note the space after the comma.
+B = 'my name is Aiman';
+C = strcat(A, B); ## strcat removes trailing spaces from character arrays, so the space after "Hello," disappears!
+disp(C);
+D = 'hello, ';
+if strcmp(A,D) ## strcmp is case-sensitive: 'Hello, ' isn't 'hello, ', so it gives 0 (false).
+    disp('Same');
+else
+    disp('Not the same');
+end
+
+for i = 1:5
+    s = sprintf('Data-%d', i); ## Builds 'Data-1', 'Data-2', ... as strings.
+    disp(s)
+end`,
+     output:"Hello,my name is Aiman\nNot the same\nData-1\nData-2\nData-3\nData-4\nData-5"},
+    {type:"code", title:"input and fprintf (slide 33)",
+     code:String.raw`disp('This program solves quadratic equation ax^2+bx+c = 0');
+a = input('Enter a: '); ## Waits for the user to type a value.
+b = input('Enter b: ');
+c = input('Enter c: ');
+disc = b^2 - 4 * a * c;
+if disc > 0
+    x1 = (-b + sqrt(disc) ) / (2*a);
+    x2 = (-b - sqrt(disc) ) / (2*a);
+    fprintf('%fx^2+(%f)x+(%f) = 0 has two real roots:\nx1=%f\nx2=%f\n', a,b,c,x1,x2); ## Placeholders and \n, just as in C.
+end`,
+     output:"This program solves quadratic equation ax^2+bx+c = 0\nEnter a: 5\nEnter b: 6\nEnter c: 1\n5.000000x^2+(6.000000)x+(1.000000) = 0 has two real roots:\nx1=-0.200000\nx2=-1.000000"},
+    {type:"tool", tool:"cmdTool3", title:"Command Window: disp, fprintf and strings"},
+    {type:"quiz", qs:[
+      {q:"x = 7; disp(x) shows…", opts:["x = 7","7","'7'"], a:1, why:"disp shows only the value."},
+      {q:"strcmp('abc', 'ABC') gives…", opts:["1","0"], a:1, why:"strcmp is case-sensitive, so the strings differ."},
+      {q:"Which function JOINS strings?", opts:["strcmp","strcat","sprintf"], a:1, why:"strcat concatenates; strcmp compares."},
+      {type:"text", q:"What does fprintf('%d-%d\\n', 3, 4) print?", ans:["3-4"], why:"Each %d takes the next value."}
+    ]}
+  ]
+});
+
+/* ============ 7. FILES AND PLOTTING ============ */
+MODULES.push({
+  id:"files", title:"Files, tables and plotting",
+  lead:"Load data from files, write results back, and plot them in a few lines.",
+  blocks:[
+    {type:"ideas", items:[
+      "MATLAB can import spreadsheets, text, images, audio and scientific data.",
+      "<code>readtable('data.csv')</code> loads a CSV into a <b>table</b>: columns can have different types and keep their headers.",
+      "<code>readmatrix('data.csv')</code> loads only the numbers into a plain matrix, skipping the header row.",
+      "To write, use <code>fid = fopen('abc.txt','w')</code>, then <code>fprintf(fid, ...)</code> and <code>fclose(fid)</code>, just as in C. <b>Careful:</b> fprintf reads a matrix <b>column by column</b>, so writing <code>a</code> puts its columns on the file's rows. Write <code>a'</code> to keep the rows as rows.",
+      "<code>plot(X, Y)</code> draws a 2-D line plot. Start with <code>figure</code>, then add <code>title('...')</code>, <code>xlabel('...')</code> and <code>ylabel('...')</code>. <code>plot(x, y, 'r')</code> draws in red."
+    ]},
+    {type:"code", title:"Reading a CSV file (slides 38–39)",
+     code:String.raw`a = readtable('data.csv'); ## Loads a table, keeping the column names Time, Voltage and Current.
+disp(a);
+m = readmatrix('data.csv'); ## Loads only the numbers: a 6×3 double matrix (no header row).
+disp(m);`,
+     output:"    Time    Voltage    Current\n    ____    _______    _______\n\n     1         1          1   \n     2         2          2   \n     3         2          2   \n     4         3          2   \n     5         7          2   \n     6         2          5   \n\n     1     1     1\n     2     2     2\n     3     2     2\n     4     3     2\n     5     7     2\n     6     2     5"},
+    {type:"code", title:"Writing to a file (slide 40)",
+     code:String.raw`a = rand(5); ## A 5×5 matrix of random numbers.
+disp(a);
+fid = fopen('abc.txt', 'w'); %open file ## The same idea as C: open for writing and get a file identifier.
+fprintf(fid,'Data1 Data2 Data3 Data4 Data 5\n'); %write header to file
+fprintf(fid, '%f %f %f %f %f\n', a); %write data to file ## Watch out: a is read COLUMN by column, so each line of the file holds one COLUMN of a. Use a' to write the rows as rows.
+fclose(fid); %close file`},
+    {type:"tool", tool:"plotTool", title:"Plot builder: write the code, see the figure"},
+    {type:"quiz", qs:[
+      {q:"Which function keeps the CSV header as column names?", opts:["readmatrix","readtable"], a:1, why:"readtable returns a table with named columns."},
+      {q:"a = [1 2; 3 4]; fprintf('%d %d\\n', a) prints…", opts:["1 2 then 3 4","1 3 then 2 4"], a:1, why:"fprintf takes the values column by column: 1, 3, 2, 4."},
+      {q:"Which command labels the x axis?", opts:["title('x')","xlabel('x')","xaxis('x')"], a:1, why:"xlabel and ylabel label the axes."},
+      {q:"What does plot(d, v, 'r') do?", opts:["Plots v against d in red","Reads a file","Plots d against v"], a:0, why:"The first argument is x, the second is y, and 'r' sets the colour."}
+    ]}
+  ]
+});
+
+/* ---------- a small MATLAB subset: numbers, matrices, operators, indexing, common functions ---------- */
+const MLAB = (function(){
+  class Err extends Error {}
+  const M = (r, c, d) => ({r, c, d, str:false});
+  const S = x => M(1, 1, [x]);
+  const isScalar = a => a.r === 1 && a.c === 1;
+  const at = (a, i, j) => a.d[i * a.c + j];
+  const numel = a => a.r * a.c;
+
+  /* ----- tokenizer (spaces matter inside [ ]) ----- */
+  function tokenize(src){
+    const t = []; let i = 0, depth = 0;
+    const prevIsValue = () => { const p = t[t.length - 1]; return p && (p.k === "num" || p.k === "id" || p.v === ")" || p.v === "]" || p.v === "'" || p.v === ".'" || p.k === "str"); };
+    while (i < src.length){
+      const ch = src[i];
+      if (ch === "%") break;
+      if (ch === " " || ch === "\t"){
+        let j = i; while (j < src.length && (src[j] === " " || src[j] === "\t")) j++;
+        if (depth > 0 && prevIsValue()){
+          const n = src[j], n2 = src[j + 1];
+          const startsValue = n && (/[\w.(\[']/.test(n) || ((n === "-" || n === "+") && n2 && n2 !== " "));
+          const isBinaryOpNext = n && /[*\/^=,;:<>~&|]/.test(n) || (n === "." && /[*\/^']/.test(n2 || "")) || n === "]" || n === ")";
+          if (startsValue && !isBinaryOpNext && !(n === "'" )) t.push({k:"op", v:","});
+        }
+        i = j; continue;
+      }
+      if (/\d/.test(ch) || (ch === "." && /\d/.test(src[i + 1] || ""))){
+        const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(src.slice(i)); t.push({k:"num", v:parseFloat(m[0])}); i += m[0].length; continue;
+      }
+      if (/[A-Za-z_]/.test(ch)){ const m = /^\w+/.exec(src.slice(i)); t.push({k:"id", v:m[0]}); i += m[0].length; continue; }
+      if (ch === "'"){
+        if (prevIsValue() && src[i - 1] !== " "){ t.push({k:"op", v:"'"}); i++; continue; }
+        let j = i + 1, s = "";
+        while (j < src.length){ if (src[j] === "'"){ if (src[j + 1] === "'"){ s += "'"; j += 2; continue; } break; } s += src[j++]; }
+        if (j >= src.length) throw new Err("String is not terminated properly.");
+        t.push({k:"str", v:s}); i = j + 1; continue;
+      }
+      const two = src.slice(i, i + 2);
+      if ([".*", "./", ".^", ".'", "==", "~=", "<=", ">=", "&&", "||"].includes(two)){ t.push({k:"op", v:two}); i += 2; continue; }
+      if ("+-*/^()[],;:=<>~&|".includes(ch)){
+        if (ch === "[" || ch === "(") depth += ch === "[" ? 1 : 0;
+        if (ch === "]") depth = Math.max(0, depth - 1);
+        t.push({k:"op", v:ch}); i++; continue;
+      }
+      throw new Err("Invalid text character: '" + ch + "' is not valid here.");
+    }
+    return t;
+  }
+
+  /* ----- helpers ----- */
+  function broadcast(a, b, f, opname){
+    if (isScalar(a)) return M(b.r, b.c, b.d.map(x => f(a.d[0], x)));
+    if (isScalar(b)) return M(a.r, a.c, a.d.map(x => f(x, b.d[0])));
+    if (a.r === b.r && a.c === b.c) return M(a.r, a.c, a.d.map((x, k) => f(x, b.d[k])));
+    throw new Err("Arrays have incompatible sizes for this operation.");
+  }
+  function matmul(a, b){
+    if (isScalar(a) || isScalar(b)) return broadcast(a, b, (x, y) => x * y);
+    if (a.c !== b.r) throw new Err("Incorrect dimensions for matrix multiplication. Check that the number of columns in the first matrix matches the number of rows in the second matrix. To operate on each element of the matrix individually, use TIMES (.*) for elementwise multiplication.");
+    const d = [];
+    for (let i = 0; i < a.r; i++) for (let j = 0; j < b.c; j++){ let s = 0; for (let k = 0; k < a.c; k++) s += at(a, i, k) * at(b, k, j); d.push(s); }
+    return M(a.r, b.c, d);
+  }
+  const transpose = a => { const d = []; for (let j = 0; j < a.c; j++) for (let i = 0; i < a.r; i++) d.push(at(a, i, j)); const r = M(a.c, a.r, d); r.str = a.str && a.r === 1 && false; return r; };
+  function range(a, s, b){
+    const st = s.d[0], lo = a.d[0], hi = b.d[0], d = [];
+    if (st === 0 || (st > 0 && lo > hi) || (st < 0 && lo < hi)) return M(1, 0, []);
+    const n = Math.floor((hi - lo) / st + 1e-10);
+    for (let k = 0; k <= n; k++) d.push(+(lo + k * st).toFixed(12));
+    return M(1, d.length, d);
+  }
+  const toIdx = (v, n) => {
+    if (v === ":") return Array.from({length:n}, (_, i) => i + 1);
+    return v.d.map(x => { if (x !== Math.floor(x) || x < 1) throw new Err("Index in position 1 is invalid. Array indices must be positive integers or logical values."); return x; });
+  };
+
+  /* ----- built-in functions ----- */
+  const elem = fn => args => { const a = args[0]; return M(a.r, a.c, a.d.map(fn)); };
+  const vecOrCols = (a, fn) => (a.r === 1 || a.c === 1) ? S(fn(a.d)) : M(1, a.c, Array.from({length:a.c}, (_, j) => fn(Array.from({length:a.r}, (_, i) => at(a, i, j)))));
+  const FN = {
+    sin: elem(Math.sin), cos: elem(Math.cos), tan: elem(Math.tan), asin: elem(Math.asin), acos: elem(Math.acos), atan: elem(Math.atan),
+    sqrt: elem(Math.sqrt), abs: elem(Math.abs), exp: elem(Math.exp), log: elem(Math.log), log10: elem(Math.log10),
+    round: elem(Math.round), floor: elem(Math.floor), ceil: elem(Math.ceil), deg2rad: elem(x => x * Math.PI / 180), rad2deg: elem(x => x * 180 / Math.PI),
+    factorial: elem(x => { let f = 1; for (let k = 2; k <= x; k++) f *= k; return f; }),
+    sum: a => vecOrCols(a[0], v => v.reduce((s, x) => s + x, 0)), mean: a => vecOrCols(a[0], v => v.reduce((s, x) => s + x, 0) / v.length),
+    max: a => vecOrCols(a[0], v => Math.max(...v)), min: a => vecOrCols(a[0], v => Math.min(...v)), prod: a => vecOrCols(a[0], v => v.reduce((s, x) => s * x, 1)),
+    length: a => S(numel(a[0]) ? Math.max(a[0].r, a[0].c) : 0), numel: a => S(numel(a[0])), size: a => M(1, 2, [a[0].r, a[0].c]),
+    zeros: a => { const r = a[0].d[0], c = a[1] ? a[1].d[0] : r; return M(r, c, Array(r * c).fill(0)); },
+    ones: a => { const r = a[0].d[0], c = a[1] ? a[1].d[0] : r; return M(r, c, Array(r * c).fill(1)); },
+    eye: a => { const n = a[0].d[0]; return M(n, n, Array.from({length:n * n}, (_, k) => (Math.floor(k / n) === k % n) ? 1 : 0)); },
+    rand: a => { const r = a.length ? a[0].d[0] : 1, c = a[1] ? a[1].d[0] : r; return M(r, c, Array.from({length:r * c}, () => Math.random())); },
+    linspace: a => { const lo = a[0].d[0], hi = a[1].d[0], n = a[2] ? a[2].d[0] : 100; return M(1, n, Array.from({length:n}, (_, k) => n === 1 ? hi : lo + (hi - lo) * k / (n - 1))); },
+    pi: () => S(Math.PI)
+  };
+
+  /* ----- parser / evaluator ----- */
+  function evaluate(tokens, ws){
+    let p = 0;
+    const peek = () => tokens[p], next = () => tokens[p++];
+    const isOp = v => peek() && peek().k === "op" && peek().v === v;
+    const expect = v => { if (!isOp(v)) throw new Err(v === ")" ? "Invalid expression. When calling a function or indexing a variable, use parentheses. Otherwise, check for mismatched delimiters." : "Invalid expression. Check for missing or extra characters."); p++; };
+    function expr(endCtx){ return comparison(endCtx); }
+    function comparison(c){
+      let a = rangeExpr(c);
+      while (peek() && peek().k === "op" && ["==", "~=", "<", ">", "<=", ">="].includes(peek().v)){
+        const op = next().v, b = rangeExpr(c);
+        const f = {"==":(x, y) => +(x === y), "~=":(x, y) => +(x !== y), "<":(x, y) => +(x < y), ">":(x, y) => +(x > y), "<=":(x, y) => +(x <= y), ">=":(x, y) => +(x >= y)}[op];
+        a = broadcast(a, b, f); a.logical = true;
+      }
+      return a;
+    }
+    function rangeExpr(c){
+      const a = additive(c);
+      if (isOp(":")){ next(); const b = additive(c); if (isOp(":")){ next(); const e = additive(c); return range(a, b, e); } return range(a, S(1), b); }
+      return a;
+    }
+    function additive(c){
+      let a = mult(c);
+      while (isOp("+") || isOp("-")){ const op = next().v, b = mult(c); a = broadcast(a, b, op === "+" ? (x, y) => x + y : (x, y) => x - y); }
+      return a;
+    }
+    function mult(c){
+      let a = unary(c);
+      while (peek() && peek().k === "op" && ["*", "/", ".*", "./"].includes(peek().v)){
+        const op = next().v, b = unary(c);
+        if (op === "*") a = matmul(a, b);
+        else if (op === ".*") a = broadcast(a, b, (x, y) => x * y);
+        else if (op === "./") a = broadcast(a, b, (x, y) => x / y);
+        else { if (!isScalar(b)) throw new Err("Matrix division (/) with a non-scalar divisor isn't supported in this simulator. Use ./ for element-wise division."); a = broadcast(a, b, (x, y) => x / y); }
+      }
+      return a;
+    }
+    function unary(c){
+      if (isOp("-")){ next(); const a = unary(c); return M(a.r, a.c, a.d.map(x => -x)); }
+      if (isOp("+")){ next(); return unary(c); }
+      if (isOp("~")){ next(); const a = unary(c); return M(a.r, a.c, a.d.map(x => +!x)); }
+      return power(c);
+    }
+    function power(c){
+      let a = postfix(c);
+      while (isOp("^") || isOp(".^")){
+        const op = next().v; let b;
+        if (isOp("-")){ next(); const u = postfix(c); b = M(u.r, u.c, u.d.map(x => -x)); } else b = postfix(c);
+        if (op === "^" && !isScalar(a)){
+          if (a.r !== a.c || !isScalar(b) || b.d[0] !== Math.floor(b.d[0]) || b.d[0] < 1) throw new Err("Incorrect dimensions for raising a matrix to a power. Check that the matrix is square and the power is a scalar. To operate on each element of the matrix individually, use POWER (.^) for elementwise power.");
+          let r = a; for (let k = 1; k < b.d[0]; k++) r = matmul(r, a); a = r;
+        } else a = broadcast(a, b, Math.pow);
+      }
+      return a;
+    }
+    function postfix(c){
+      let a = primary(c);
+      while (isOp("'") || isOp(".'")){ next(); a = transpose(a); }
+      return a;
+    }
+    function args(target){
+      const list = [];
+      if (isOp(")")){ next(); return list; }
+      while (true){
+        if (isOp(":") && tokens[p + 1] && tokens[p + 1].k === "op" && (tokens[p + 1].v === "," || tokens[p + 1].v === ")")){ next(); list.push(":"); }
+        else { const saveEnd = ws.__end; ws.__endTarget = {target, pos:list.length}; list.push(expr()); ws.__end = saveEnd; }
+        if (isOp(",")){ next(); continue; }
+        expect(")"); break;
+      }
+      return list;
+    }
+    function primary(c){
+      const t = next();
+      if (!t) throw new Err("Invalid expression. Check for missing or extra characters.");
+      if (t.k === "num") return S(t.v);
+      if (t.k === "str"){ const r = M(1, t.v.length, [...t.v].map(ch => ch.charCodeAt(0))); r.str = true; return r; }
+      if (t.k === "op" && t.v === "("){ const v = expr(); expect(")"); return v; }
+      if (t.k === "op" && t.v === "["){
+        const rows = [[]];
+        while (!isOp("]")){
+          if (!peek()) throw new Err("Invalid expression. When calling a function or indexing a variable, use parentheses. Otherwise, check for mismatched delimiters.");
+          if (isOp(",")){ next(); continue; }
+          if (isOp(";")){ next(); rows.push([]); continue; }
+          rows[rows.length - 1].push(expr());
+        }
+        next();
+        const rowMats = rows.filter(r => r.length).map(r => {
+          const h = Math.max(...r.map(m => m.r)); if (r.some(m => m.r !== h && numel(m))) throw new Err("Dimensions of arrays being concatenated are not consistent.");
+          const d = []; for (let i = 0; i < h; i++) r.forEach(m => { for (let j = 0; j < m.c; j++) d.push(at(m, i, j)); });
+          const out = M(h, r.reduce((s, m) => s + m.c, 0), d); out.str = r.every(m => m.str); return out;
+        });
+        if (!rowMats.length) return M(0, 0, []);
+        const w = rowMats[0].c; if (rowMats.some(m => m.c !== w)) throw new Err("Dimensions of arrays being concatenated are not consistent.");
+        const out = M(rowMats.reduce((s, m) => s + m.r, 0), w, rowMats.flatMap(m => m.d)); out.str = rowMats.every(m => m.str); return out;
+      }
+      if (t.k === "id"){
+        if (t.v === "end" && ws.__endTarget){ const {target, pos} = ws.__endTarget; return S(pos === 0 && ws.__nargs === 1 ? numel(target) : pos === 0 ? target.r : target.c); }
+        if (Object.prototype.hasOwnProperty.call(ws.vars, t.v)){
+          const v = ws.vars[t.v];
+          if (isOp("(")){
+            next();
+            const save = ws.__nargs; ws.__nargs = countArgs(); const a = args(v); ws.__nargs = save;
+            return index(v, a);
+          }
+          return v;
+        }
+        if (FN[t.v]){
+          let a = [];
+          if (isOp("(")){ next(); a = args(null); }
+          return FN[t.v](a);
+        }
+        if (t.v === "i" || t.v === "j") throw new Err("Complex numbers aren't supported in this simulator.");
+        throw new Err(`Unrecognized function or variable '${t.v}'.`);
+      }
+      throw new Err("Invalid expression. Check for missing or extra characters.");
+    }
+    function countArgs(){ let d = 0, n = 1; for (let k = p; k < tokens.length; k++){ const x = tokens[k]; if (x.k !== "op") continue; if (x.v === "(" || x.v === "[") d++; else if (x.v === ")" || x.v === "]"){ if (d === 0) break; d--; } else if (x.v === "," && d === 0) n++; } return n; }
+    function index(v, a){
+      if (a.length === 1){
+        const idx = toIdx(a[0], numel(v));
+        idx.forEach(k => { if (k > numel(v)) throw new Err(`Index exceeds the number of array elements. Index must not exceed ${numel(v)}.`); });
+        const colMajor = k => { const i = (k - 1) % v.r, j = Math.floor((k - 1) / v.r); return at(v, i, j); };
+        const d = idx.map(colMajor); const out = (v.c === 1 && v.r > 1) ? M(d.length, 1, d) : M(1, d.length, d); out.str = v.str; return out;
+      }
+      if (a.length === 2){
+        const ri = toIdx(a[0], v.r), ci = toIdx(a[1], v.c);
+        ri.forEach(k => { if (k > v.r) throw new Err(`Index in position 1 exceeds array bounds. Index must not exceed ${v.r}.`); });
+        ci.forEach(k => { if (k > v.c) throw new Err(`Index in position 2 exceeds array bounds. Index must not exceed ${v.c}.`); });
+        const d = []; ri.forEach(i => ci.forEach(j => d.push(at(v, i - 1, j - 1))));
+        return M(ri.length, ci.length, d);
+      }
+      throw new Err("This simulator supports one or two indices.");
+    }
+    const v = expr();
+    if (p < tokens.length) throw new Err("Invalid expression. Check for missing multiplication operator, missing or unbalanced delimiters, or other syntax error.");
+    return v;
+  }
+
+  /* ----- MATLAB-style display (format short, simplified) ----- */
+  function fmt(x, allInt, w){
+    if (Number.isNaN(x)) return "NaN";
+    if (!Number.isFinite(x)) return x > 0 ? "Inf" : "-Inf";
+    if (allInt) return String(x);
+    if (x === 0) return "0";
+    return x.toFixed(4);
+  }
+  function display(name, v){
+    if (v.str) return `${name} =\n\n    '${String.fromCharCode(...v.d)}'\n`;
+    if (!numel(v)) return `${name} =\n\n     []\n`;
+    const allInt = v.d.every(x => Number.isInteger(x) && Math.abs(x) < 1e9);
+    const big = !allInt && v.d.some(x => Math.abs(x) >= 1e5);
+    const cells = v.d.map(x => big ? x.toExponential(4) : fmt(x, allInt));
+    const w = Math.max(...cells.map(s => s.length)) + (allInt ? 4 : 3);
+    const lines = [];
+    for (let i = 0; i < v.r; i++){ let line = ""; for (let j = 0; j < v.c; j++) line += cells[i * v.c + j].padStart(w); lines.push(line); }
+    return `${name} =\n\n${lines.join("\n")}\n`;
+  }
+  function dispOnly(v){ return display("x", v).split("\n").slice(2).join("\n").replace(/\n$/, ""); }
+
+  /* ----- run one command line ----- */
+  function run(line, ws){
+    const src = line.trim();
+    if (!src || src.startsWith("%")) return {out:""};
+    try {
+      let statements = splitTop(src);
+      let out = "";
+      for (const st of statements){
+        let code = st.code.trim(); if (!code) continue;
+        const quiet = st.semi;
+        if (/^clc$/.test(code)) { out += "\u0000CLC"; continue; }
+        if (/^clear$/.test(code)){ ws.vars = {}; continue; }
+        if (/^(disp|fprintf)\s*\(/.test(code)){
+          const fn = code.match(/^(\w+)/)[1];
+          const inner = code.slice(code.indexOf("(") + 1, code.lastIndexOf(")"));
+          if (fn === "disp"){ const v = evaluate(tokenize(inner), ws); out += (v.str ? String.fromCharCode(...v.d) : dispOnly(v)) + "\n"; }
+          else {
+            const parts = splitArgs(inner); const f = evaluate(tokenize(parts[0]), ws);
+            const vals = parts.slice(1).flatMap(x => { const v = evaluate(tokenize(x), ws); const cm = []; for (let j = 0; j < v.c; j++) for (let i = 0; i < v.r; i++) cm.push(at(v, i, j)); return cm; });
+            out += cFormat(String.fromCharCode(...f.d), vals);
+          }
+          continue;
+        }
+        const m = /^([A-Za-z_]\w*)\s*=(?!=)\s*(.*)$/s.exec(code);
+        if (m){
+          if (FN[m[1]] && !ws.vars[m[1]]) { /* allowed: shadowing a function name */ }
+          const v = evaluate(tokenize(m[2]), ws); ws.vars[m[1]] = v;
+          if (!quiet) out += display(m[1], v);
+        } else if (/^[A-Za-z_]\w*\s*\(.*\)\s*=[^=]/.test(code)){
+          throw new Err("Assigning to individual elements isn't supported in this simulator. Create the whole array instead.");
+        } else {
+          const v = evaluate(tokenize(code), ws); ws.vars.ans = v;
+          if (!quiet) out += display("ans", v);
+        }
+      }
+      return {out};
+    } catch(e){
+      if (e instanceof Err) return {err:e.message};
+      return {err:"Invalid expression. Check for missing or extra characters."};
+    }
+  }
+  function splitTop(src){
+    const out = []; let d = 0, q = false, cur = "";
+    for (let i = 0; i < src.length; i++){
+      const ch = src[i];
+      if (ch === "'" && (q || !/[\w)\]]/.test(src[i - 1] || ""))) q = !q;
+      if (!q){ if (ch === "(" || ch === "[") d++; if (ch === ")" || ch === "]") d--; if (ch === "%") break; }
+      if (!q && d === 0 && (ch === ";" || ch === ",")){ out.push({code:cur, semi:ch === ";"}); cur = ""; continue; }
+      cur += ch;
+    }
+    if (cur.trim()) out.push({code:cur, semi:false});
+    return out;
+  }
+  function splitArgs(s){ const out = []; let d = 0, q = false, cur = ""; for (const ch of s){ if (ch === "'") q = !q; if (!q){ if ("([".includes(ch)) d++; if (")]".includes(ch)) d--; if (ch === "," && d === 0){ out.push(cur); cur = ""; continue; } } cur += ch; } out.push(cur); return out; }
+  function cFormat(f, vals){
+    f = f.replace(/\\n/g, "\n").replace(/\\t/g, "\t");
+    let out = "", k = 0;
+    const once = () => f.replace(/%(-?\d*)(?:\.(\d+))?([dfges%])/g, (m, w, pr, t) => {
+      if (t === "%") return "%";
+      if (k >= vals.length) return "";
+      const v = vals[k++]; let s;
+      if (t === "d") s = Number.isInteger(v) ? String(v) : v.toExponential(6).replace(/e([+-])(\d)$/, "e$10$2");
+      else if (t === "f") s = v.toFixed(pr === undefined ? 6 : +pr);
+      else if (t === "e") s = v.toExponential(pr === undefined ? 6 : +pr).replace(/e([+-])(\d)$/, "e$10$2");
+      else s = String(+v.toPrecision(pr === undefined ? 5 : +pr));
+      const wd = parseInt(w || "0", 10); return wd < 0 ? s.padEnd(-wd) : s.padStart(wd);
+    });
+    if (!/%[-\d.]*[dfge]/.test(f)) return f;
+    do { out += once(); } while (k < vals.length);
+    return out;
+  }
+  return {run, newWorkspace: () => ({vars:{}}), describe: v => v.str ? `1×${v.c} char` : `${v.r}×${v.c} double`, preview: v => v.str ? "'" + String.fromCharCode(...v.d) + "'" : isScalar(v) ? (Number.isInteger(v.d[0]) ? String(v.d[0]) : v.d[0].toFixed(4)) : `${v.r}×${v.c} double`};
+})();
+if (typeof module !== "undefined") module.exports = MLAB;
+
+const TOOLS = {};
+function chipRow(labels, onPick, start){
+  const row = el("div", {class:"chips", role:"group"});
+  const bs = labels.map((l, i) => {
+    const b = el("button", {class:"chip", type:"button", "aria-pressed": String(i === start)}, esc(l));
+    b.onclick = () => { bs.forEach(x => x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); onPick(i); };
+    row.appendChild(b); return b;
+  });
+  return row;
+}
+function field(label, input){ const l = el("label", {class:"field"}, esc(label)); l.appendChild(input); return l; }
+
+/* ---------- Command Window ---------- */
+function commandWindow(w, intro, presets){
+  const ws = MLAB.newWorkspace();
+  const hist = []; let hpos = 0;
+  const wrap = el("div", {style:"display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:12px"});
+  const cw = el("pre", {class:"console", style:"height:280px;overflow:auto;margin:0;white-space:pre-wrap"});
+  const wsBox = el("div", {style:"border:1px solid var(--rule);border-radius:8px;padding:8px;font-size:13px;max-height:280px;overflow:auto"});
+  wrap.append(cw, wsBox);
+  const inp = el("input", {type:"text", placeholder:"type a command, e.g. a = [1 2 3]", style:"flex:1;font:15px var(--mono);padding:8px", "aria-label":"MATLAB command"});
+  const go = el("button", {class:"btn primary", type:"button"}, "Enter");
+  const clr = el("button", {class:"btn small", type:"button"}, "clear all");
+  const line = el("div", {style:"display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"}); line.append(el("span", {style:"font:15px var(--mono);align-self:center"}, "&gt;&gt;"), inp, go, clr);
+  const pre = el("div", {class:"chips"});
+  presets.forEach(c => { const b = el("button", {class:"chip", type:"button"}, esc(c)); b.onclick = () => { inp.value = c; exec(); }; pre.appendChild(b); });
+  w.append(el("p", {class:"hint"}, intro + " This is a simplified MATLAB (no plotting or files), but it follows MATLAB's rules, and its error messages are MATLAB's own."), el("p", {class:"hint", style:"margin:6px 0 2px"}, "Tap a command, or type your own:"), pre, wrap, line);
+  let text = "";
+  function render(){
+    cw.innerHTML = `<span class="lbl">Command Window</span>` + text;
+    cw.scrollTop = cw.scrollHeight;
+    const names = Object.keys(ws.vars).sort();
+    wsBox.innerHTML = `<b>Workspace</b>` + (names.length ? `<table class="ref" style="margin-top:4px"><tr><th>Name</th><th>Value</th></tr>${names.map(n => `<tr><td><code>${esc(n)}</code></td><td>${esc(MLAB.preview(ws.vars[n]))}</td></tr>`).join("")}</table>` : `<p class="hint" style="margin:6px 0 0">Empty: no variables yet.</p>`);
+  }
+  function exec(){
+    const c = inp.value; if (!c.trim()) return;
+    hist.push(c); hpos = hist.length;
+    const r = MLAB.run(c, ws);
+    text += `<span style="color:#93C5FD">&gt;&gt; ${esc(c)}</span>\n`;
+    if (r.err) text += `<span style="color:#FCA5A5">${esc(r.err)}</span>\n\n`;
+    else if (r.out.includes("\u0000CLC")) text = "";
+    else if (r.out) text += esc(r.out) + "\n";
+    inp.value = ""; render(); inp.focus();
+  }
+  go.onclick = exec;
+  clr.onclick = () => { ws.vars = {}; text = ""; render(); };
+  inp.onkeydown = e => {
+    if (e.key === "Enter"){ e.preventDefault(); exec(); }
+    else if (e.key === "ArrowUp" && hist.length){ e.preventDefault(); hpos = Math.max(0, hpos - 1); inp.value = hist[hpos]; }
+    else if (e.key === "ArrowDown" && hist.length){ e.preventDefault(); hpos = Math.min(hist.length, hpos + 1); inp.value = hist[hpos] || ""; }
+  };
+  render();
+}
+TOOLS.cmdTool = w => commandWindow(w, "Commands run as you enter them, and the Workspace on the right updates.",
+  ["a=1", "b=2", "c = a + b", "cos(c)", "a=1;", "sin(c)", "ans + 1", "x = 10/4", "whos_is_this + 1"]);
+TOOLS.cmdTool2 = w => commandWindow(w, "Build vectors and matrices, then index them. Remember: (row, column), starting at 1.",
+  ["a = [1 2 3 4]", "b = [1 2 3 4; 5 6 7 8; 9 10 11 12]", "b(2,1)", "b(3,4)", "b(:,2)", "b(3,:)", "b(2:3,2)", "b(end)", "a(5)", "x = 5:0.5:8", "y = 10:-3:1", "b'", "size(b)"]);
+TOOLS.cmdTool3 = w => commandWindow(w, "Try disp, fprintf and character arrays.",
+  ["x = 7;", "disp(x)", "fprintf('x is %d\\n', x)", "s = 'Hello'", "disp(s)", "v = [3.5 1.25 8];", "fprintf('%.2f\\n', v)", "fprintf('%d %d\\n', [1 2; 3 4])", "n = length(s)"]);
+
+/* ---------- * vs .* ---------- */
+TOOLS.multTool = function(w){
+  const vals = [[1, 2, 3, 4], [5, 6, 7, 8]];
+  const inputs = vals.map(v => v.map(x => el("input", {type:"number", value:String(x), style:"width:58px"})));
+  const grid = (lab, ins) => { const g = el("div", {style:"display:inline-grid;grid-template-columns:auto auto;gap:4px;margin-right:18px;vertical-align:top"}); ins.forEach(i => g.appendChild(i)); const box = el("div", {style:"display:inline-block;margin:0 14px 10px 0"}); box.append(el("div", {class:"hint"}, lab), g); return box; };
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Edit the two 2×2 matrices. See how each element of the result is formed."), grid("a =", inputs[0]), grid("b =", inputs[1]), out);
+  const box = (cells, formulas) => `<div style="display:inline-grid;grid-template-columns:auto auto;gap:6px;margin:6px 18px 6px 0">${cells.map((c, k) => `<div style="border:1.5px solid var(--rule);border-radius:6px;padding:6px 10px;text-align:center;min-width:110px"><b style="font-size:18px">${c}</b><div class="hint" style="font-family:var(--mono);font-size:11px">${formulas[k]}</div></div>`).join("")}</div>`;
+  function draw(){
+    const A = inputs[0].map(i => +i.value || 0), B = inputs[1].map(i => +i.value || 0);
+    const at = (M, r, c) => M[r * 2 + c];
+    const mm = [], mf = [], em = [], ef = [];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++){
+      mm.push(at(A, r, 0) * at(B, 0, c) + at(A, r, 1) * at(B, 1, c)); mf.push(`${at(A, r, 0)}×${at(B, 0, c)} + ${at(A, r, 1)}×${at(B, 1, c)}`);
+      em.push(at(A, r, c) * at(B, r, c)); ef.push(`${at(A, r, c)}×${at(B, r, c)}`);
+    }
+    out.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:10px"><div><p style="margin:4px 0"><code>c = a*b</code> (matrix multiplication)</p>${box(mm, mf)}<p class="hint" style="margin:0">Row of a × column of b, then add.</p></div>
+      <div><p style="margin:4px 0"><code>d = a.*b</code> (element-wise)</p>${box(em, ef)}<p class="hint" style="margin:0">Matching positions only.</p></div></div>`;
+  }
+  inputs.flat().forEach(i => i.oninput = draw); draw();
+};
+
+/* ---------- plot builder ---------- */
+TOOLS.plotTool = function(w){
+  const FN = [["sin(deg2rad(x))", x => Math.sin(x * Math.PI / 180), [0, 360], "sin(x)"], ["cos(deg2rad(x))", x => Math.cos(x * Math.PI / 180), [-360, 360], "cos(x)"],
+              ["x.^2", x => x * x, [-5, 5], "x^2"], ["exp(-x/2).*sin(2*x)", x => Math.exp(-x / 2) * Math.sin(2 * x), [0, 10], "damped sine"]];
+  let k = 0;
+  const colour = el("select", null, ["blue (default)", "'r' red", "'g' green", "'k' black"].map(c => `<option>${c}</option>`).join(""));
+  const ttl = el("input", {type:"text", value:"sin(x) graph", style:"width:170px"});
+  const xl = el("input", {type:"text", value:"x (deg)", style:"width:120px"}), yl = el("input", {type:"text", value:"y = sin(x)", style:"width:120px"});
+  const f = el("div", {class:"fields"}); f.append(field("Colour", colour), field("title", ttl), field("xlabel", xl), field("ylabel", yl));
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Choose what to plot and customise it. The MATLAB code updates with the figure."), chipRow(FN.map(x => "y = " + x[0]), i => { k = i; draw(); }, 0), f, out);
+  function draw(){
+    const [expr, fn, [lo, hi]] = FN[k];
+    const col = ["#0072BD", "#D62728", "#2CA02C", "#111111"][colour.selectedIndex], code = ["", ", 'r'", ", 'g'", ", 'k'"][colour.selectedIndex];
+    const N = 300, xs = Array.from({length:N}, (_, i) => lo + (hi - lo) * i / (N - 1)), ys = xs.map(fn);
+    const ymin = Math.min(...ys), ymax = Math.max(...ys), pad = (ymax - ymin) * 0.08 || 1;
+    const X = x => 50 + (x - lo) / (hi - lo) * 340, Y = y => 30 + (1 - (y - (ymin - pad)) / ((ymax + pad) - (ymin - pad))) * 160;
+    const pts = xs.map((x, i) => X(x).toFixed(1) + "," + Y(ys[i]).toFixed(1)).join(" ");
+    const zeroY = (ymin - pad) < 0 && (ymax + pad) > 0 ? `<line x1="50" x2="390" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#E5E7EB"/>` : "";
+    const lines = ["% create x axis data", `x = linspace(${lo},${hi},1000);`, "% calculate y", `y = ${expr};`, "% plot", "figure", `plot(x, y${code})`];
+    if (ttl.value) lines.push(`title('${ttl.value}')`); if (xl.value) lines.push(`xlabel('${xl.value}')`); if (yl.value) lines.push(`ylabel('${yl.value}')`);
+    out.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start"><pre class="snip" style="flex:1;min-width:240px;margin:0">${lines.map(hl).join("\n")}</pre>
+      <svg viewBox="0 0 400 225" width="400" style="max-width:100%;background:#fff;border:1px solid var(--rule);border-radius:8px" role="img" aria-label="Plot of ${esc(expr)}">
+        ${ttl.value ? `<text x="220" y="18" text-anchor="middle" font-size="12" font-weight="700" font-family="sans-serif">${esc(ttl.value)}</text>` : ""}
+        <rect x="50" y="30" width="340" height="160" fill="none" stroke="#9CA3AF"/>${zeroY}
+        <polyline fill="none" stroke="${col}" stroke-width="1.8" points="${pts}"/>
+        <text x="50" y="203" font-size="10" text-anchor="middle" font-family="sans-serif">${lo}</text><text x="390" y="203" font-size="10" text-anchor="middle" font-family="sans-serif">${hi}</text>
+        <text x="46" y="34" font-size="10" text-anchor="end" font-family="sans-serif">${(ymax + pad).toFixed(2)}</text><text x="46" y="192" font-size="10" text-anchor="end" font-family="sans-serif">${(ymin - pad).toFixed(2)}</text>
+        ${xl.value ? `<text x="220" y="218" text-anchor="middle" font-size="11" font-family="sans-serif">${esc(xl.value)}</text>` : ""}
+        ${yl.value ? `<text x="14" y="110" text-anchor="middle" font-size="11" font-family="sans-serif" transform="rotate(-90 14 110)">${esc(yl.value)}</text>` : ""}</svg></div>`;
+  }
+  [colour, ttl, xl, yl].forEach(e => e.oninput = draw); draw();
+};
+
+/* ---------- progress tracking: SCORM 1.2 (Moodle) with a local fallback ---------- */
+const TRACK = (function(){
+  let api = null;
+  function findAPI(win){
+    let n = 0;
+    try {
+      while (win && !win.API && win.parent && win.parent !== win && n < 10){ win = win.parent; n++; }
+      return win && win.API ? win.API : null;
+    } catch(e){ return null; }
+  }
+  api = findAPI(window);
+  if (!api){ try { if (window.opener) api = findAPI(window.opener); } catch(e){ api = null; } }
+
+  const t0 = Date.now();
+  let name = "", location = "", finished = false;
+  const Q = [];            // flat list of questions: {key, m, i, q, n}
+  const rec = {};          // key -> {t: tries, w: wrong, c: completed, f: first-try correct, v: revealed}
+  let ch = 0, chn = 0, chTotal = 10; // best challenge score, challenge attempts
+  const LS = CONFIG.store + "-rec";
+
+  const get = k => { try { return api ? String(api.LMSGetValue(k)) : ""; } catch(e){ return ""; } };
+  const set = (k, v) => { try { if (api) api.LMSSetValue(k, String(v)); } catch(e){} };
+  const commit = () => { try { if (api) api.LMSCommit(""); } catch(e){} };
+  const clip = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n || 250);
+  const hms = ms => { const s = Math.floor(ms/1000); const p = x => String(x).padStart(2,"0"); return String(Math.floor(s/3600)).padStart(4,"0") + ":" + p(Math.floor(s/60)%60) + ":" + p(s%60); };
+  const clock = () => { const d = new Date(), p = x => String(x).padStart(2,"0"); return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); };
+  const qid = it => CONFIG.code + "-" + it.m.id + "-Q" + (it.i + 1);
+  const answerText = q => q.type === "text" ? q.ans[0] : (typeof q.opts[q.a] === "string" ? q.opts[q.a] : q.opts[q.a].t);
+
+  /* compact save format: "n:t:w:c:f:v;..." | ch | chn */
+  function pack(){
+    const parts = Q.filter(it => rec[it.key]).map(it => { const r = rec[it.key]; return [it.n, r.t, r.w, r.c, r.f, r.v || 0].join(":"); });
+    return "v1|" + parts.join(";") + "|" + ch + "|" + chn;
+  }
+  function unpack(s){
+    if (!s || s.indexOf("v1|") !== 0) return;
+    const [, qs, a, b] = s.split("|");
+    (qs || "").split(";").filter(Boolean).forEach(p => {
+      const [n, t, w, c, f, v] = p.split(":").map(Number);
+      if (Q[n]) rec[Q[n].key] = {t, w, c, f, v};
+    });
+    ch = +a || 0; chn = +b || 0;
+  }
+
+  function modScore(m){
+    const items = Q.filter(it => it.m === m);
+    return items.length ? Math.round(100 * items.filter(it => rec[it.key] && rec[it.key].f).length / items.length) : 0;
+  }
+  function stats(){
+    let done = 0, first = 0, tries = 0, wrong = 0, attempted = 0;
+    Q.forEach(it => { const r = rec[it.key]; if (!r) return; attempted++; tries += r.t; wrong += r.w; if (r.c) done++; if (r.f) first++; });
+    return {total:Q.length, attempted, done, first, tries, wrong, mark: Q.length ? Math.round(100 * first / Q.length) : 0, ch, chn, chTotal};
+  }
+
+  function pushQuestion(it){
+    const r = rec[it.key]; if (!r || !api) return;
+    const base = "cmi.interactions." + it.n + ".";
+    set(base + "id", qid(it));
+    set(base + "student_response", clip((r.last || (r.c ? "correct" : "-")) + " | tries " + r.t + " | wrong " + r.w + (r.v ? " | answer revealed" : "")));
+    set(base + "result", r.c ? "correct" : "wrong");
+    set(base + "time", clock());
+  }
+  function pushObjectives(){
+    if (!api) return;
+    MODULES.forEach((m, k) => {
+      const items = Q.filter(it => it.m === m), any = items.some(it => rec[it.key]);
+      const all = items.length && items.every(it => rec[it.key] && rec[it.key].c);
+      set("cmi.objectives." + k + ".score.raw", modScore(m));
+      set("cmi.objectives." + k + ".status", all ? "completed" : any ? "incomplete" : "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".score.raw", Math.round(100 * ch / chTotal));
+    set("cmi.objectives." + k + ".status", chn ? "completed" : "not attempted");
+  }
+  function save(){
+    const s = stats();
+    if (api){
+      set("cmi.core.score.min", 0); set("cmi.core.score.max", 100);
+      set("cmi.core.score.raw", s.mark);
+      set("cmi.core.lesson_status", s.done === s.total ? "completed" : "incomplete");
+      set("cmi.core.lesson_location", location);
+      set("cmi.suspend_data", pack());
+      pushObjectives();
+      commit();
+    } else {
+      try { localStorage.setItem(LS, pack()); } catch(e){}
+    }
+  }
+  /* SCORM 1.2 in Moodle creates list entries in order, so set every question and topic up once, in sequence */
+  function initLists(){
+    Q.forEach(it => {
+      const base = "cmi.interactions." + it.n + ".";
+      set(base + "id", qid(it));
+      set(base + "type", "fill-in");
+      set(base + "weighting", 1);
+      set(base + "correct_responses.0.pattern", clip(answerText(it.q)));
+    });
+    MODULES.forEach((m, k) => {
+      set("cmi.objectives." + k + ".id", CONFIG.code + "-" + m.id);
+      set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+      set("cmi.objectives." + k + ".status", "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".id", CONFIG.code + "-final-challenge");
+    set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+    set("cmi.objectives." + k + ".status", "not attempted");
+  }
+
+  function init(){
+    MODULES.forEach(m => { const b = m.blocks.find(b => b.type === "quiz"); (b ? b.qs : []).forEach((q, i) => Q.push({key: m.id + ":" + i, m, i, q, n: Q.length})); });
+    if (api){
+      try { api.LMSInitialize(""); } catch(e){}
+      name = get("cmi.core.student_name");
+      location = get("cmi.core.lesson_location");
+      unpack(get("cmi.suspend_data"));
+      const st = get("cmi.core.lesson_status");
+      const icount = parseInt(get("cmi.interactions._count"), 10) || 0;
+      if (icount < Q.length) initLists();
+      if (!st || st === "not attempted") set("cmi.core.lesson_status", "incomplete");
+      set("cmi.core.exit", "suspend");
+      commit();
+    } else {
+      try { unpack(localStorage.getItem(LS)); } catch(e){}
+    }
+  }
+  function finish(){
+    if (finished || !api) return;
+    finished = true;
+    set("cmi.core.session_time", hms(Date.now() - t0));
+    set("cmi.core.exit", "suspend");
+    save();
+    try { api.LMSFinish(""); } catch(e){}
+  }
+  window.addEventListener("pagehide", finish);
+  window.addEventListener("beforeunload", finish);
+
+  return {
+    init, stats, modScore,
+    get connected(){ return !!api; },
+    get name(){ return name; },
+    get location(){ return location; },
+    questions: () => Q,
+    rec: key => rec[key],
+    done: key => !!(rec[key] && rec[key].c),
+    record(key, ok, resp, revealed){
+      const it = Q.find(x => x.key === key); if (!it) return;
+      const r = rec[key] || (rec[key] = {t:0, w:0, c:0, f:0, v:0});
+      if (r.c) return;                       // already completed: further answers are practice
+      r.t++;
+      if (revealed){ r.w++; r.v = 1; }
+      else if (ok){ r.c = 1; if (r.t === 1) r.f = 1; }
+      else r.w++;
+      r.last = resp;
+      pushQuestion(it); save();
+    },
+    challenge(score, of){
+      chTotal = of || 10; chn++; if (score > ch) ch = score; save();
+    },
+    loc(id){ location = id; if (api){ set("cmi.core.lesson_location", id); commit(); } },
+    reset(){ if (api) return; Object.keys(rec).forEach(k => delete rec[k]); ch = 0; chn = 0; save(); }
+  };
+})();
+
+
+/* ---------- utilities ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function el(tag, attrs, html){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === "class") e.className = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ---------- progress (see track.js) ---------- */
+function modQuiz(m){ const b = m.blocks.find(b => b.type === "quiz"); return b ? b.qs : []; }
+function modDone(m){ return modQuiz(m).filter((q,i) => TRACK.done(m.id + ":" + i)).length; }
+
+/* ---------- C syntax highlighting ---------- */
+/* ---------- syntax highlighting: C (default), Arduino, Python, MATLAB ---------- */
+const LANG = (typeof CONFIG !== "undefined" && CONFIG.lang) || "c";
+const KWS = {
+  c: "int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default",
+  arduino: "int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default bool byte HIGH LOW INPUT OUTPUT INPUT_PULLUP true false",
+  python: "def return if elif else for while in range import from as with and or not True False None pass break continue print input int float str len open lambda class",
+  matlab: "function end if elseif else for while switch case otherwise return break continue true false"
+};
+const KW = new Set(KWS[LANG].split(" "));
+const TOKS = {
+  c: /(\/\/.*$|\/\*.*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^\s*#\s*\w+(?:\s*<[^>]*>)?|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g,
+  python: /(#.*$|[fF]?"(?:\\.|[^"\\])*"|[fF]?'(?:\\.|[^'\\])*'|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g,
+  matlab: /(%.*$|"(?:[^"])*"|(?<![\w)\]}'.])'(?:[^']|'')*'|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?(?:e-?\d+)?\b)/g
+};
+const TOK = TOKS[LANG === "arduino" ? "c" : LANG] || TOKS.c;
+function hl(line){
+  let out = "", last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(line))){
+    out += esc(line.slice(last, m.index));
+    const t = m[0]; let c = "";
+    if (t.startsWith("//") || t.startsWith("/*") || (LANG === "python" && t[0] === "#") || (LANG === "matlab" && t[0] === "%")) c = "c";
+    else if (/^[fF]?["']/.test(t)) c = "s";
+    else if (/^\s*#/.test(t)) c = "p";
+    else if (KW.has(t)) c = "k";
+    else if (/^\d/.test(t)) c = "n";
+    else if (/^\s*\(/.test(line.slice(m.index + t.length))) c = "f";
+    out += c ? `<span class="tk-${c}">${esc(t)}</span>` : esc(t);
+    last = m.index + t.length;
+    if (t.length === 0) TOK.lastIndex++;
+  }
+  return out + esc(line.slice(last));
+}
+function defaultNote(code){
+  const t = code.trim();
+  const generic = "Nothing tricky on this line. The lines with a marker on the left have the key explanations.";
+  if (LANG === "python"){
+    if (/^print\(/.test(t)) return "print() shows the value on the screen and moves to a new line.";
+    if (/^#/.test(t)) return "A comment: Python ignores everything after #.";
+    return generic;
+  }
+  if (LANG === "matlab"){
+    if (/^end\b/.test(t)) return "end closes the block that was opened by function, if, for or while.";
+    if (/^%/.test(t)) return "A comment: MATLAB ignores everything after %.";
+    if (/^disp\(/.test(t)) return "disp() shows a value in the Command Window, without the variable's name.";
+    return generic;
+  }
+  if (/^[{}];?\s*(\/\/.*)?$/.test(t)) return "A curly brace marks where a block of statements starts or ends.";
+  if (/^#include\s*<stdio\.h>/.test(t)) return "Includes the standard input/output library, so printf() and scanf() can be used.";
+  if (/^#include\s*<string\.h>/.test(t)) return "Includes the string library (strcpy, strcmp, strlen, ...).";
+  if (/^int main\s*\(/.test(t)) return "main() is where every C program starts running.";
+  if (/^return 0;/.test(t)) return "Ends main() and reports that the program finished normally.";
+  if (/^else$/.test(t)) return "Runs the next statement when the if condition is false.";
+  if (/^printf\(/.test(t)) return "Prints to the screen. Each % placeholder is replaced by the matching value after the comma.";
+  return generic;
+}
+
+/* ---------- code walkthrough component ---------- */
+function codeWalk(ex){
+  const lines = ex.code.split("\n").map(raw => {
+    const i = raw.indexOf(" ## ");
+    let code = i >= 0 ? raw.slice(0, i).replace(/\s+$/, "") : raw;
+    let note = i >= 0 ? raw.slice(i + 4).trim() : "";
+    let id = null;
+    const mm = note.match(/^@(\w+)\s*/);
+    if (mm){ id = mm[1]; note = note.slice(mm[0].length); }
+    return {code, note, id, explicit: !!note};
+  });
+  const wrap = el("div", {class:"block"});
+  wrap.classList.add("walkblock");
+  const titleRow = el("div", {class:"walkhead"});
+  titleRow.appendChild(el("h3", null, esc(ex.title)));
+  const bigBtn = el("button", {class:"btn small enlarge", type:"button", "aria-pressed":"false", title:"Show this code example full size"}, "⤢ Enlarge");
+  bigBtn.onclick = () => toggleBig(wrap, bigBtn);
+  titleRow.appendChild(bigBtn);
+  wrap.appendChild(titleRow);
+  if (ex.hint) wrap.appendChild(el("p", {class:"hint"}, ex.hint));
+  const walk = el("div", {class:"walk"});
+  const box = el("div", {class:"codebox"});
+  const ol = el("ol");
+  const btns = [];
+  lines.forEach((ln, idx) => {
+    const li = el("li");
+    const blank = !ln.code.trim();
+    const b = el(blank ? "span" : "button", {class:"ln" + (blank ? " blank" : "") + (ln.explicit ? " noted" : "")}, hl(ln.code) || " ");
+    if (!blank){
+      b.setAttribute("type","button");
+      b.setAttribute("aria-label", "Line " + (idx+1) + ": " + ln.code.trim());
+      b.addEventListener("click", () => showLine(idx));
+    }
+    btns.push(b); li.appendChild(b); ol.appendChild(li);
+  });
+  box.appendChild(ol); walk.appendChild(box);
+
+  const side = el("div", {class:"side"});
+  const exp = el("div", {class:"explain", "aria-live":"polite"}, `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`);
+  side.appendChild(exp);
+  walk.appendChild(side);
+  wrap.appendChild(walk);
+
+  function setOn(idx){ btns.forEach((b,i) => b.classList && b.classList.toggle("on", i === idx)); }
+  function noteOf(idx){ return lines[idx].note || defaultNote(lines[idx].code); }
+  function showLine(idx){
+    setOn(idx);
+    exp.innerHTML = `<div class="lbl">Line ${idx+1}</div><div class="txt">${noteOf(idx)}</div>`;
+  }
+
+  if (ex.trace || ex.runs){
+    const runs = ex.runs || [{label:"", trace:ex.trace}];
+    let steps = runs[0].trace;
+    let cur = -1;
+    if (ex.runs){
+      const pickRow = el("div", {class:"runpick"}, `<span class="stepc">Input:</span>`);
+      pickRow.appendChild(chipRow(runs.map(r => r.label), i => { steps = runs[i].trace; cur = -1; setOn(-1); markRan(-1); render(); }, 0));
+      side.appendChild(pickRow);
+    }
+    const ctrl = el("div", {class:"ctrl"});
+    const bStart = el("button", {class:"btn primary", type:"button"}, "Run step by step");
+    const bPrev = el("button", {class:"btn small", type:"button", "aria-label":"Previous step"}, "Back");
+    const bNext = el("button", {class:"btn small", type:"button", "aria-label":"Next step"}, "Next");
+    const bReset = el("button", {class:"btn small", type:"button"}, "Reset");
+    const cnt = el("span", {class:"stepc"});
+    ctrl.append(bStart, bPrev, bNext, bReset, cnt);
+    const memWrap = el("div");
+    const con = el("pre", {class:"console", "aria-live":"polite"});
+    side.append(ctrl, memWrap, con,
+      el("div", {class:"legend"}, CONFIG.legend));
+    const lineById = id => lines.findIndex(l => l.id === id);
+    function markRan(upto){
+      const set = new Set();
+      for (let i = 0; i <= upto; i++) set.add(lineById(steps[i].at));
+      btns.forEach((b, i) => b.classList && b.classList.toggle("ran", set.has(i)));
+    }
+    function render(){
+      const running = cur >= 0;
+      bStart.hidden = running; bPrev.hidden = bNext.hidden = bReset.hidden = !running;
+      bPrev.disabled = cur <= 0; bNext.disabled = cur >= steps.length - 1;
+      cnt.textContent = running ? `Step ${cur+1} of ${steps.length}` : "";
+      if (!running){
+        memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><td style="font-family:var(--sans);color:var(--muted)">Press Run step by step to start.</td></tr></table>`;
+        con.innerHTML = `<span class="lbl">Output</span>`;
+        return;
+      }
+      let mem = [], out = "";
+      for (let i = 0; i <= cur; i++){
+        if (steps[i].mem) mem = steps[i].mem;
+        else mem = mem.map(r => Object.assign({}, r, {f:(r.f||"").replace("c","")}));
+        if (steps[i].o) out += steps[i].o;
+      }
+      const s = steps[cur];
+      const li = lineById(s.at);
+      setOn(li); markRan(cur);
+      exp.innerHTML = `<div class="lbl">Step ${cur+1}: line ${li+1}</div><div class="txt">${s.say ? "<p style='margin:0 0 6px'><b>" + s.say + "</b></p>" : ""}${lines[li].note || (s.say ? "" : defaultNote(lines[li].code))}</div>`;
+      let rows = "";
+      const hasA = mem.some(r => r.a);
+      const nc = hasA ? 3 : 2;
+      if (!mem.length) rows = `<tr><td colspan="${nc}" style="font-family:var(--sans);color:var(--muted)">Nothing stored yet.</td></tr>`;
+      mem.forEach(r => {
+        if (r.f.includes("h")) { rows += `<tr class="frame"><td colspan="${nc}">${esc(r.n)}</td></tr>`; return; }
+        const p = r.f.includes("p");
+        rows += `<tr class="${r.f.includes("c") ? "chg" : ""}"><td>${esc(r.n)}</td><td class="v${p ? " p" : ""}">${esc(r.v)}${p && r.to ? ` <span class="to">→ ${esc(r.to)}</span>` : ""}</td>${hasA ? `<td class="a">${esc(r.a)}</td>` : ""}</tr>`;
+      });
+      memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><th>variable</th><th>value</th>${hasA ? "<th>address</th>" : ""}</tr>${rows}</table>`;
+      con.innerHTML = `<span class="lbl">Output</span>` + esc(out);
+    }
+    bStart.onclick = () => { cur = 0; render(); bNext.focus(); };
+    bNext.onclick = () => { if (cur < steps.length - 1){ cur++; render(); } };
+    bPrev.onclick = () => { if (cur > 0){ cur--; render(); } };
+    bReset.onclick = () => { cur = -1; setOn(-1); markRan(-1); exp.innerHTML = `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`; render(); bStart.focus(); };
+    render();
+  } else if (ex.output){
+    const bOut = el("button", {class:"btn", type:"button", "aria-expanded":"false"}, "Show output");
+    const con = el("pre", {class:"console"}); con.hidden = true;
+    con.innerHTML = `<span class="lbl">Output</span>` + esc(ex.output);
+    bOut.onclick = () => { con.hidden = !con.hidden; bOut.textContent = con.hidden ? "Show output" : "Hide output"; bOut.setAttribute("aria-expanded", String(!con.hidden)); };
+    side.append(el("div", {class:"ctrl"}), con);
+    side.children[1].appendChild(bOut);
+  }
+  if (ex.after) wrap.appendChild(el("p", {class:"hint", style:"margin:14px 0 0"}, ex.after));
+  return wrap;
+}
+
+/* ---------- quiz component ---------- */
+function norm(s){ return String(s).trim().replace(/^["']|["']$/g, "").replace(/\s+/g, " ").toLowerCase(); }
+function questionEl(q, key, onResult, oneShot, onAttempt){
+  const att = (ok, resp, rev) => { if (onAttempt) onAttempt(ok, resp, rev); };
+  const d = el("div", {class:"q"});
+  d.appendChild(el("p", {class:"qt"}, esc(q.q)));
+  if (q.code) d.appendChild(el("pre", null, q.code.split("\n").map(hl).join("\n")));
+  const fb = el("div", {"aria-live":"polite"});
+  let settled = false, tries = 0;
+  const done = (ok) => { if (!settled){ settled = true; onResult && onResult(ok, tries); } };
+  if (q.type === "text"){
+    const row = el("div", {class:"textans"});
+    const inp = el("input", {type:"text", "aria-label":"Your answer", autocomplete:"off", spellcheck:"false", placeholder:"Type your answer"});
+    const bt = el("button", {class:"btn", type:"button"}, "Check");
+    const show = el("button", {class:"btn small", type:"button"}, "Show answer"); show.hidden = true;
+    row.append(inp, bt, show); d.appendChild(row);
+    const check = () => {
+      if (settled || !inp.value.trim()) return;
+      tries++;
+      const ok = q.ans.some(a => norm(a) === norm(inp.value));
+      att(ok, inp.value.trim());
+      if (ok){
+        fb.innerHTML = `<div class="fb ok"><b>Correct.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; show.hidden = true; done(true);
+      } else if (oneShot){
+        fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${esc(q.ans[0])}.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; done(false);
+      } else {
+        fb.innerHTML = `<div class="fb no"><b>Not quite.</b>Trace it one line at a time and try again${tries > 1 ? ", or reveal the answer" : ""}.</div>`;
+        if (tries > 1) show.hidden = false;
+      }
+    };
+    bt.onclick = check;
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    show.onclick = () => { att(false, "", true); fb.innerHTML = `<div class="fb no"><b>Answer: ${esc(q.ans[0])}</b>${q.why}</div>`; inp.value = q.ans[0]; inp.disabled = bt.disabled = true; show.hidden = true; settled = true; };
+  } else {
+    const opts = q.opts.map(o => typeof o === "string" ? {t:o} : o);
+    const box = el("div", {class:"opts"});
+    const bs = opts.map((o, i) => {
+      const b = el("button", {class:"opt", type:"button"}, `<span class="k">${"ABCD"[i]}</span><span>${esc(o.t)}</span>`);
+      b.onclick = () => {
+        if (settled) return;
+        tries++;
+        att(i === q.a, "ABCD"[i] + ". " + o.t);
+        if (i === q.a){
+          b.classList.add("right");
+          bs.forEach(x => x.disabled = true);
+          fb.innerHTML = `<div class="fb ok"><b>${tries === 1 ? "Correct." : "Correct — you got there."}</b>${q.why}</div>`;
+          done(true);
+        } else {
+          b.classList.add("wrong"); b.disabled = true;
+          if (oneShot){
+            bs[q.a].classList.add("right"); bs.forEach(x => x.disabled = true);
+            fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${"ABCD"[q.a]}.</b>${o.fb ? o.fb + " " : ""}${q.why}</div>`;
+            done(false);
+          } else {
+            fb.innerHTML = `<div class="fb no"><b>Not quite.</b>${o.fb ? o.fb + " " : ""}Try another option.</div>`;
+          }
+        }
+      };
+      box.appendChild(b); return b;
+    });
+    d.appendChild(box);
+  }
+  d.appendChild(fb);
+  return d;
+}
+function quizBlock(m, qs){
+  const w = el("div", {class:"block"});
+  const head = el("h3", null, "Check your understanding");
+  const sc = el("p", {class:"hint"});
+  const upd = () => { const n = qs.filter((q,i) => TRACK.done(m.id + ":" + i)).length; sc.innerHTML = `<span class="score">${n} of ${qs.length}</span> answered correctly. Wrong answers explain why — keep trying until you get each one.`; };
+  w.append(head, sc);
+  qs.forEach((q, i) => {
+    const key = m.id + ":" + i;
+    const qe = questionEl(q, key, () => { upd(); renderNav(); }, false, (ok, resp, rev) => TRACK.record(key, ok, resp, rev));
+    restoreQuestion(qe, q, TRACK.rec(key));
+    w.appendChild(qe);
+  });
+  upd();
+  return w;
+}
+
+
+/* ---------- show a question in the state the student left it ---------- */
+function restoreQuestion(qe, q, r){
+  if (!r || !r.t) return;
+  const fb = qe.lastElementChild;
+  const tries = r.t + (r.t === 1 ? " try" : " tries");
+  if (r.c || r.v){
+    if (q.type === "text"){
+      const inp = qe.querySelector(".textans input");
+      if (inp){ inp.value = q.ans[0]; inp.disabled = true; }
+      qe.querySelectorAll(".textans button").forEach(b => { b.disabled = true; if (b.textContent === "Show answer") b.hidden = true; });
+    } else {
+      qe.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add("right"); });
+    }
+    fb.innerHTML = r.c
+      ? `<div class="fb ok"><b>✓ Answered correctly earlier${r.f ? " on the first try" : " (" + tries + ")"}.</b>${q.why}</div>`
+      : `<div class="fb no"><b>Answer revealed earlier: ${esc(q.type === "text" ? q.ans[0] : "ABCD"[q.a])}.</b>${q.why}</div>`;
+  } else {
+    qe.insertBefore(el("p", {class:"triedtag"}, `You've tried this ${r.t === 1 ? "once" : r.t + " times"} before and haven't got it yet. Have another go.`), qe.children[1]);
+  }
+}
+
+/* ---------- module rendering ---------- */
+function renderModule(m){
+  const main = $("#main");
+  main.innerHTML = "";
+  const head = el("div", {class:"mod-head"});
+  head.appendChild(el("h2", {tabindex:"-1", id:"modtitle"}, esc(m.title)));
+  head.appendChild(el("p", {class:"lead"}, esc(m.lead)));
+  main.appendChild(head);
+  m.blocks.forEach(b => {
+    if (b.type === "ideas"){
+      const w = el("div", {class:"block"}, `<h3>Key ideas</h3>`);
+      w.appendChild(el("ul", {class:"ideas"}, b.items.map(i => `<li>${i}</li>`).join("")));
+      main.appendChild(w);
+    } else if (b.type === "code") main.appendChild(codeWalk(b));
+    else if (b.type === "tool"){
+      const w = el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>`);
+      TOOLS[b.tool](w); main.appendChild(w);
+    } else if (b.type === "html"){
+      main.appendChild(el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>${b.html}`));
+    } else if (b.type === "pits"){
+      main.appendChild(el("div", {class:"block"}, `<h3>Common mistakes</h3><ul class="pits">${b.items.map(i => `<li>${i}</li>`).join("")}</ul>`));
+    } else if (b.type === "quiz") main.appendChild(quizBlock(m, b.qs));
+  });
+  addFlow(m.id);
+}
+function addFlow(id){
+  const ids = MODULES.map(m => m.id).concat(["challenge", "progress"]);
+  const i = ids.indexOf(id);
+  const f = el("div", {class:"flow"});
+  const title = x => x === "challenge" ? "Final challenge" : x === "progress" ? "My progress" : MODULES.find(m => m.id === x).title;
+  f.appendChild(i > 0 ? el("button", {class:"btn", type:"button", onclick:() => go(ids[i-1])}, "Previous: " + esc(title(ids[i-1]))) : el("span"));
+  if (i < ids.length - 1) f.appendChild(el("button", {class:"btn primary", type:"button", onclick:() => go(ids[i+1])}, "Next: " + esc(title(ids[i+1]))));
+  $("#main").appendChild(f);
+}
+
+/* ---------- final challenge ---------- */
+function renderChallenge(){
+  const main = $("#main"); main.innerHTML = "";
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">Final challenge</h2><p class="lead">Ten random questions from every module. One attempt each — this is how you find out what to revisit.</p>`));
+  const w = el("div", {class:"block"});
+  main.appendChild(w);
+  const start = () => {
+    const pool = [];
+    MODULES.forEach(m => modQuiz(m).forEach(q => pool.push({q, m})));
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const set = pool.slice(0, 10);
+    let idx = 0, score = 0; const missed = [];
+    const show = () => {
+      w.innerHTML = "";
+      if (idx >= set.length){
+        const mods = [...new Set(missed.map(x => x.m.id))];
+        TRACK.challenge(score, set.length);
+        w.innerHTML = `<h3>You scored ${score} out of ${set.length}</h3><p>${score === set.length ? "Every one right. You're ready for the lab test." : score >= 7 ? "Solid. Review the topics below to close the gaps." : "Worth another look at the topics below — step through their code examples again."}</p>`;
+        if (mods.length){
+          w.appendChild(el("p", {class:"hint"}, "Revisit:"));
+          const c = el("div", {class:"chips"});
+          mods.forEach(id => c.appendChild(el("button", {class:"chip", type:"button", onclick:() => go(id)}, esc(MODULES.find(m => m.id === id).title))));
+          w.appendChild(c);
+        }
+        w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Take a new set"));
+        return;
+      }
+      const it = set[idx];
+      w.appendChild(el("p", {class:"hint"}, `Question ${idx+1} of ${set.length} · from <b>${esc(it.m.title)}</b> · score so far ${score}`));
+      const next = el("button", {class:"btn primary", type:"button", style:"margin-top:12px"}, idx === set.length - 1 ? "See my result" : "Next question");
+      next.hidden = true;
+      next.onclick = () => { idx++; show(); };
+      w.appendChild(questionEl(it.q, null, ok => { if (ok) score++; else missed.push(it); next.hidden = false; next.focus(); }, true));
+      w.appendChild(next);
+    };
+    show();
+  };
+  w.innerHTML = `<h3>Ready?</h3><p>You'll see which topic each question comes from. At the end you get a score and links to the modules to revisit.</p>`;
+  w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Start the challenge"));
+  addFlow("challenge");
+}
+
+/* ---------- my progress ---------- */
+function niceName(n){ if (!n) return ""; const p = n.split(","); return p.length === 2 ? (p[1].trim() + " " + p[0].trim()) : n; }
+function renderMyProgress(){
+  const main = $("#main"); main.innerHTML = "";
+  const s = TRACK.stats();
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">My progress</h2><p class="lead">${TRACK.connected ? "Hi " + esc(niceName(TRACK.name)) + ". Your answers are being recorded in Moodle for your lecturer." : "This page isn't connected to Moodle, so this record is only stored in this browser."}</p>`));
+  const sum = el("div", {class:"block"});
+  sum.innerHTML = `<div class="stats">
+    <div><span class="big">${s.mark}%</span><span>Final mark</span></div>
+    <div><span class="big">${s.done}/${s.total}</span><span>Questions completed</span></div>
+    <div><span class="big">${s.tries}</span><span>Total attempts</span></div>
+    <div><span class="big">${s.wrong}</span><span>Wrong attempts</span></div>
+    <div><span class="big">${s.chn ? s.ch + "/" + s.chTotal : "–"}</span><span>Best final challenge${s.chn ? " (" + s.chn + " tr" + (s.chn > 1 ? "ies" : "y") + ")" : ""}</span></div></div>
+    <p class="hint" style="margin:14px 0 0">Final mark = questions answered correctly on the first attempt ÷ all ${s.total} questions. A question counts as completed once you get it right, even after several tries.</p>`;
+  main.appendChild(sum);
+  const tb = el("div", {class:"block"}, `<h3>By topic</h3>`);
+  let rows = "";
+  MODULES.forEach(m => {
+    const its = TRACK.questions().filter(it => it.m === m);
+    let d = 0, f = 0, t = 0, w = 0;
+    its.forEach(it => { const r = TRACK.rec(it.key); if (r){ t += r.t; w += r.w; if (r.c) d++; if (r.f) f++; } });
+    rows += `<tr><td><button class="linkbtn" type="button" data-go="${m.id}">${esc(m.title)}</button></td><td>${d}/${its.length}</td><td>${f}</td><td>${t}</td><td>${w}</td><td><b>${TRACK.modScore(m)}%</b></td></tr>`;
+  });
+  tb.innerHTML += `<div class="scroll"><table class="ref"><tr><th>Topic</th><th>Completed</th><th>First-try correct</th><th>Attempts</th><th>Wrong</th><th>Score</th></tr>${rows}</table></div>`;
+  tb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  main.appendChild(tb);
+  const det = el("div", {class:"block"}, `<details><summary><b>Every question</b></summary><div class="scroll" style="margin-top:10px"><table class="ref"><tr><th>Topic</th><th>#</th><th>Question</th><th>Attempts</th><th>Wrong</th><th>Status</th></tr>${
+    TRACK.questions().map(it => { const r = TRACK.rec(it.key) || {t:0,w:0};
+      const st = r.c ? (r.f ? `<span class="okc">First try</span>` : `<span class="okc">Completed</span>`) : r.v ? `<span class="warn">Answer revealed</span>` : r.t ? `<span class="warn">Not yet correct</span>` : `<span class="muted">Not attempted</span>`;
+      return `<tr><td>${esc(it.m.title)}</td><td>${it.i+1}</td><td>${esc(it.q.q)}</td><td>${r.t}</td><td>${r.w}</td><td>${st}</td></tr>`; }).join("")
+  }</table></div></details>`);
+  main.appendChild(det);
+  const ex = el("div", {class:"block"}, `<h3>Keep a copy</h3><p class="hint">Download your record as a spreadsheet file (CSV).</p>`);
+  ex.appendChild(el("button", {class:"btn primary", type:"button", onclick: downloadRecord}, "Download my record"));
+  main.appendChild(ex);
+  addFlow("progress");
+}
+function downloadRecord(){
+  const s = TRACK.stats(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [["Course topic", CONFIG.title], ["Student", niceName(TRACK.name) || "(not connected to Moodle)"], ["Exported", new Date().toLocaleString()],
+    ["Final mark (%)", s.mark], ["Questions completed", s.done + " of " + s.total], ["Total attempts", s.tries], ["Wrong attempts", s.wrong],
+    ["Best final challenge", s.chn ? s.ch + " of " + s.chTotal : "not taken"], [], ["Topic", "Question no.", "Question", "Attempts", "Wrong", "Completed", "First-try correct", "Answer revealed"]];
+  TRACK.questions().forEach(it => { const r = TRACK.rec(it.key) || {t:0,w:0,c:0,f:0,v:0}; lines.push([it.m.title, it.i + 1, it.q.q, r.t, r.w, r.c ? "Yes" : "No", r.f ? "Yes" : "No", r.v ? "Yes" : "No"]); });
+  const csv = "\ufeff" + lines.map(l => l.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = CONFIG.code + "-my-progress.csv";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- navigation ---------- */
+let current = MODULES[0].id;
+function renderNav(){
+  const nav = $("#nav");
+  let total = 0, got = 0;
+  const items = MODULES.map(m => {
+    const n = modQuiz(m).length, d = modDone(m); total += n; got += d;
+    const tick = d === n && n ? "✓" : d ? `${d}/${n}` : "";
+    return `<li><button type="button" data-id="${m.id}" ${m.id === current ? 'aria-current="true"' : ""}>${esc(m.title)}<span class="tick" aria-label="${d} of ${n} questions done">${tick}</span></button></li>`;
+  }).join("") + `<li class="final"><button type="button" data-id="challenge" ${current === "challenge" ? 'aria-current="true"' : ""}>Final challenge</button></li>`
+     + `<li class="final me"><button type="button" data-id="progress" ${current === "progress" ? 'aria-current="true"' : ""}>My progress</button></li>`;
+  const conn = TRACK.connected ? `<div class="conn on">● Saving to Moodle</div>` : `<div class="conn">○ Not connected to Moodle — saved in this browser only</div>`;
+  nav.innerHTML = `<h2>Topics</h2><ol>${items}</ol><div class="progress">${got} of ${total} questions correct<div class="bar"><i style="width:${total ? got/total*100 : 0}%"></i></div>${conn}</div>` + (TRACK.connected ? "" : `<button class="reset" type="button" id="resetp">Reset my progress</button>`);
+  nav.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
+  if ($("#resetp")) $("#resetp").onclick = () => { if (confirm("Clear all your saved answers?")){ TRACK.reset(); renderNav(); go(current); } };
+}
+function go(id){
+  current = id;
+  try { history.replaceState(null, "", "#" + id); } catch(e){}
+  TRACK.loc(id);
+  if (id === "challenge") renderChallenge();
+  else if (id === "progress") renderMyProgress();
+  else renderModule(MODULES.find(m => m.id === id) || MODULES[0]);
+  renderNav();
+  window.scrollTo(0, 0);
+  const t = $("#modtitle"); if (t) t.focus({preventScroll:true});
+}
+
+/* ---------- hero strip ---------- */
+function renderStrip(){
+  $("#strip").innerHTML = CONFIG.strip.map(c => `<div class="cell" tabindex="0" title="${esc(c.title||"")}"><div class="bits">${esc(c.top)}</div><div class="box">${esc(c.box)}</div><div class="ad">${esc(c.ad)}</div></div>`).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  TRACK.init();
+  renderStrip();
+  const valid = x => MODULES.some(m => m.id === x) || x === "challenge" || x === "progress";
+  const h = (location.hash || "").slice(1);
+  go(valid(h) ? h : valid(TRACK.location) ? TRACK.location : MODULES[0].id);
+});
+
+/* ---------- enlarge a code example to fill the lesson area ---------- */
+let bigOpen = null;
+function toggleBig(wrap, btn){
+  const on = !wrap.classList.contains("big");
+  if (bigOpen && bigOpen.wrap !== wrap) toggleBig(bigOpen.wrap, bigOpen.btn);
+  wrap.classList.toggle("big", on);
+  document.body.classList.toggle("bigopen", on);
+  btn.textContent = on ? "✕ Close" : "⤢ Enlarge";
+  btn.setAttribute("aria-pressed", String(on));
+  bigOpen = on ? {wrap, btn} : null;
+  if (on) { wrap.scrollTop = 0; btn.focus(); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && bigOpen) toggleBig(bigOpen.wrap, bigOpen.btn); });
+
+/* ---------- show / hide the topics sidebar ---------- */
+const NAVKEY = "lesson-nav-hidden";
+function setNav(hidden){
+  document.body.classList.toggle("navhidden", hidden);
+  const b = document.getElementById("navToggle");
+  if (b){ b.textContent = hidden ? "☰ Show topics" : "◂ Hide topics"; b.setAttribute("aria-expanded", String(!hidden)); }
+  try { localStorage.setItem(NAVKEY, hidden ? "1" : "0"); } catch(e){}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const layout = document.querySelector(".layout"); if (!layout) return;
+  const b = el("button", {id:"navToggle", class:"btn small navtoggle", type:"button", "aria-controls":"nav"});
+  b.onclick = () => setNav(!document.body.classList.contains("navhidden"));
+  layout.parentNode.insertBefore(b, layout);
+  let saved = null; try { saved = localStorage.getItem(NAVKEY); } catch(e){}
+  setNav(saved === null ? window.innerWidth < 1150 : saved === "1");
+});
+</script>
+</body>
+</html>

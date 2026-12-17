@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use these lessons, please cite them as below."
+title: "EEEB1014 Programming for Engineers: Interactive lessons"
+type: software
+authors:
+  - given-names: "Prajindra Sankar"
+    family-names: "Krishnan"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"   (optional: add your ORCID)
+    affiliation: "Institute of Sustainable Energy, Universiti Tenaga Nasional (UNITEN)"
+version: 1.0.0
+date-released: 2026-12-04
+license: CC-BY-NC-SA-4.0
+repository-code: "https://github.com/YOUR-USERNAME/eeeb1014-interactive-lessons"
+url: "https://YOUR-USERNAME.github.io/eeeb1014-interactive-lessons/"
+keywords:
+  - programming education
+  - C programming
+  - Python
+  - MATLAB
+  - SCORM
+  - Moodle
+  - adaptive learning
+  - interactive learning
+  - engineering education
+abstract: "Interactive self-study lessons for a first-year engineering programming course (C, hardware interfacing, Python and MATLAB), with line-by-line code explanations, step-by-step execution, simulators, quizzes, SCORM 1.2 packages for Moodle, an adaptive lesson with mastery checks, and a lecturer dashboard."

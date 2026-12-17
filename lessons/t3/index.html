@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T3 Structured Programming — interactive notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  --paper:#F4F6F9; --card:#FFFFFF; --ink:#16202C; --muted:#586374; --rule:#D8DEE7;
+  --code:#1A2030; --codeInk:#D8DFEB; --codeRule:#2A3246; --codeHi:#26314A;
+  --addr:#A8650A; --addrBg:#FFF1D6; --val:#146E57; --valBg:#DDF2EA;
+  --bad:#AE3520; --badBg:#FBE6E0; --focus:#2F6FEB; --sel:#2F6FEB;
+  --r:10px;
+  --sans:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:#E9EDF3;padding:.05em .35em;border-radius:4px}
+a{color:var(--focus)}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:28px 24px 26px}
+.hero-inner{max-width:1180px;margin:0 auto;display:flex;gap:32px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between}
+.hero h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:#B9C3D2;max-width:56ch}
+.strip{display:flex;gap:0}
+.cell{width:52px;text-align:center}
+.cell .box{height:52px;border:1.5px solid #5E6B80;margin-left:-1.5px;display:grid;place-items:center;font:600 24px var(--mono);color:#fff;background:#1F2B3B;transition:background .15s}
+.cell:first-child .box{margin-left:0;border-radius:6px 0 0 6px}
+.cell:last-child .box{border-radius:0 6px 6px 0;color:#F3B54A}
+.cell .ad{font:11px var(--mono);color:#F3B54A;margin-top:5px}
+.cell .bits{font:10px var(--mono);color:#8A97AB;height:14px}
+.cell:hover .box,.cell:focus-visible .box{background:#2E3E57}
+.strip-cap{font-size:13px;color:#8A97AB;margin-top:6px}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:28px;padding:24px}
+nav{position:sticky;top:12px;align-self:start}
+nav h2{font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:600}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:m}
+nav li{counter-increment:m}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.3}
+nav li button::before{content:counter(m);font:600 12px var(--mono);color:var(--muted);min-width:18px}
+nav li.final button::before{content:"★";color:var(--addr)}
+nav li button:hover{background:#E8ECF2}
+nav li button[aria-current="true"]{background:var(--ink);color:#fff}
+nav li button[aria-current="true"]::before{color:#F3B54A}
+nav .tick{margin-left:auto;font-size:13px;color:var(--val)}
+nav li button[aria-current="true"] .tick{color:#7FE0BE}
+.progress{margin:14px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:#DDE3EB;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--val);width:0;transition:width .3s}
+.reset{margin:10px;font-size:13px;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
+
+main{min-width:0}
+.mod-head h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px;line-height:1.15}
+.mod-head .lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.block{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px;margin:0 0 20px}
+.block h3{margin:0 0 10px;font-size:20px}
+.block > p,.block li{max-width:72ch}
+.ideas{margin:0;padding-left:1.2em}
+.ideas li{margin:.3em 0}
+.hint{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+
+/* code walkthrough */
+.walk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.codebox{align-self:start;background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 0;overflow-x:auto;font:14px/1.6 var(--mono)}
+.codebox ol{list-style:none;margin:0;padding:0;counter-reset:ln}
+.codebox li{counter-increment:ln;display:flex}
+.codebox li::before{content:counter(ln);min-width:38px;padding-right:12px;text-align:right;color:#5F6B82;user-select:none;flex:none}
+.codebox .ln{all:unset;display:block;white-space:pre;padding:0 14px 0 6px;flex:1;cursor:pointer;border-left:3px solid transparent;font:inherit}
+.codebox .ln.blank{cursor:default}
+.codebox .ln.noted{border-left-color:#3A4A6A}
+.codebox .ln:hover:not(.blank){background:#222A3D}
+.codebox .ln.on{background:var(--codeHi);border-left-color:#F3B54A}
+.codebox .ln:focus-visible{outline:2px solid #8FB4FF;outline-offset:-2px}
+.tk-k{color:#82AAFF}.tk-s{color:#C3E88D}.tk-n{color:#F78C6C}.tk-c{color:#7C879C;font-style:italic}.tk-p{color:#C792EA}.tk-f{color:#FFCB6B}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.explain{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;min-height:92px;background:#FAFBFD}
+.explain .lbl{font-size:13px;color:var(--muted);margin-bottom:4px}
+.explain .txt{font-size:16px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:6px 14px;font-size:15px;font-weight:600}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:3px 10px;font-size:14px}
+.stepc{font:13px var(--mono);color:var(--muted)}
+.mem{width:100%;border-collapse:collapse;font-size:14px}
+.mem caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
+.mem th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rule);padding:4px 6px}
+.mem td{padding:5px 6px;border-bottom:1px solid #EEF1F5;font-family:var(--mono);font-size:13px;vertical-align:top}
+.mem td.v{color:var(--val);font-weight:600}
+.mem td.v.p{color:var(--addr)}
+.mem td.a{color:var(--addr)}
+.mem tr.frame td{font-family:var(--sans);font-size:12px;color:var(--muted);background:#F1F4F8;font-weight:600;padding:3px 6px}
+.mem tr.chg td{background:#FFF8E6}
+.mem tr.chg td.v{animation:pop .5s}
+@keyframes pop{from{background:#FFE3A3}to{background:#FFF8E6}}
+.mem .to{font-family:var(--sans);font-size:12px;color:var(--addr);font-weight:400}
+.console{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:10px 12px;font:13px/1.5 var(--mono);white-space:pre-wrap;min-height:44px;margin:0}
+.console .lbl{display:block;color:#7C879C;font-size:11px;margin-bottom:2px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend b{font-weight:600}
+.legend .la{color:var(--addr)} .legend .lv{color:var(--val)}
+
+/* quiz */
+.q{border-top:1px solid var(--rule);padding:16px 0 4px}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q .qt{font-weight:600;margin:0 0 8px}
+.q pre{background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 14px;font:13.5px/1.55 var(--mono);overflow-x:auto;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{border:1.5px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 12px;text-align:left;font-size:16px;display:flex;gap:10px}
+.opt .k{font:600 13px var(--mono);color:var(--muted);padding-top:2px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--val);background:var(--valBg)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;border-radius:8px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--valBg);color:#0E4B3B}
+.fb.no{background:var(--badBg);color:#6E210F}
+.fb b{display:block;margin-bottom:2px}
+.textans{display:flex;gap:8px;flex-wrap:wrap}
+.textans input,.field input,.field select{font:15px var(--mono);padding:7px 10px;border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+.textans input{flex:1;min-width:200px}
+.score{font-weight:600}
+
+/* tools */
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1.5px solid var(--rule);background:var(--card);border-radius:20px;padding:4px 12px;font:14px var(--mono)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cells{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 4px}
+.c{min-width:56px;text-align:center}
+.c .b{height:44px;border:1.5px solid #9AA6B8;margin-left:-1.5px;display:grid;place-items:center;font:600 16px var(--mono);background:#fff;padding:0 4px}
+.c:first-child .b{margin-left:0}
+.c .i{font:11px var(--mono);color:var(--muted);margin-top:3px}
+.c .x{font:11px var(--mono);color:var(--addr)}
+.c.nul .b{background:var(--addrBg);color:var(--addr)}
+.c.hot .b{background:var(--valBg);border-color:var(--val);position:relative;z-index:1}
+.c.cmp .b{background:#E4ECFF;border-color:var(--sel);position:relative;z-index:1}
+.c.dim .b{color:#B5BDC9;background:#F6F7F9}
+.c.over .b{background:var(--badBg);border-color:var(--bad);color:var(--bad);position:relative;z-index:1}
+.c.ptr .i{color:var(--addr);font-weight:700}
+.byte{width:22px;height:22px;border:1.5px solid var(--addr);background:var(--addrBg);margin-right:3px;border-radius:3px;display:inline-block}
+.readout{font-size:15.5px;margin-top:10px}
+.readout .big{font:600 20px var(--mono)}
+.warn{color:var(--bad);font-weight:600}
+.okc{color:var(--val);font-weight:600}
+.grid2d{display:inline-grid;grid-template-columns:repeat(2,52px);gap:0;margin-right:30px;vertical-align:top}
+.grid2d div{height:44px;border:1.5px solid #9AA6B8;margin:-.75px;display:grid;place-items:center;font:600 16px var(--mono);cursor:pointer;background:#fff}
+.grid2d div.hot{background:var(--valBg);border-color:var(--val);position:relative}
+.twod{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.layoutmem{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.region{border:1.5px solid #9AA6B8;margin-top:-1.5px;padding:10px;text-align:center;font-weight:600;background:#fff;width:100%;display:block}
+.region.code{background:#FFF1D6}.region.glob{background:#E4ECFF}.region.heap{background:#DDF2EA;height:110px}.region.stack{background:#EDE6FA;height:110px;display:flex;align-items:flex-end;justify-content:center}
+.region.gap{height:40px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#F1F4F8 6px,#F1F4F8 12px);font-weight:400;color:var(--muted);font-size:13px;cursor:default}
+.region:hover:not(.gap){filter:brightness(.96)}
+.region.flash-ok{outline:3px solid var(--val)}
+.region.flash-no{outline:3px solid var(--bad)}
+.item-card{border:1.5px dashed var(--ink);border-radius:8px;padding:10px 14px;font:15px var(--mono);background:#fff;margin:6px 0 10px;display:inline-block}
+.flow{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.pits{margin:0;padding-left:1.2em}
+.pits li{margin:.45em 0}
+table.ref{border-collapse:collapse;font-size:14.5px;width:100%}
+table.ref th,table.ref td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+table.ref th{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.sr{position:absolute;left:-9999px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  nav{position:static}
+  nav ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:6px}
+  nav li button{white-space:nowrap}
+  .walk{grid-template-columns:1fr}
+  .layoutmem{grid-template-columns:1fr}
+  .cell{width:40px}.cell .box{height:42px;font-size:19px}
+  .block{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.la{color:var(--addr)}.lv{color:var(--val)}
+.muted{color:var(--muted)}
+
+[hidden]{display:none!important}
+.snip{font:14px/1.6 var(--mono);background:#E9EDF3;border-radius:8px;padding:8px 12px;margin:0 0 10px;overflow-x:auto;white-space:pre}
+
+.codebox .ln.ran{border-left-color:#3FB28F}
+.codebox .ln.ran.on{border-left-color:#F3B54A}
+.runpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.runpick .chips{margin:0}
+.cond{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:15px}
+.cond .st{font:600 13px var(--mono);padding:2px 8px;border-radius:6px;text-align:center}
+.st.t{background:var(--valBg);color:var(--val)}.st.f{background:var(--badBg);color:var(--bad)}.st.s{background:#EEF1F5;color:#8A94A6}
+.cond .skip{color:#9AA4B5}
+.numline{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.numline div{width:36px;text-align:center;border-radius:6px;padding:6px 0;font:600 14px var(--mono)}
+.numline .T{background:var(--valBg);color:var(--val)}.numline .F{background:#F1F3F6;color:#9AA4B5}
+.term{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap;min-height:120px;max-height:300px;overflow:auto}
+.term .in{color:#F3B54A}.term .sys{color:#7C879C}
+.tt{border-collapse:collapse;font:14px var(--mono)}
+.tt th,.tt td{border:1px solid var(--rule);padding:5px 12px;text-align:center}
+.tt tr.hot td{background:var(--valBg);font-weight:600}
+.toggle{display:flex;gap:6px;align-items:center}
+
+.snip{background:var(--code);color:var(--codeInk)}
+
+nav li.me button::before{content:"Σ";color:var(--val)}
+.conn{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.conn.on{color:var(--val);font-weight:600}
+.donetag{font-size:13.5px;color:var(--val);margin:-2px 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats > div{flex:1 1 150px;border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stats .big{font:600 28px var(--mono)}
+.stats span:last-child{font-size:13.5px;color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0;color:var(--focus);text-decoration:underline;text-align:left;font:inherit}
+details summary{cursor:pointer}
+
+.triedtag{font-size:13.5px;color:#8A5A0C;background:#FFF4DD;border-radius:6px;padding:4px 10px;margin:-2px 0 8px;display:inline-block}
+
+/* ---------- wider code: enlarge, hide topics, stacking ---------- */
+.walkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.walkhead h3{margin:0}
+.walkblock{container-type:inline-size}
+.walk{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+@container (max-width: 680px){ .walk{grid-template-columns:1fr} }
+/* long lines wrap with a hanging indent instead of disappearing off the right edge */
+.codebox .ln{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(6px + 4ch);text-indent:-4ch}
+.navtoggle{display:block;margin:14px auto 0;max-width:1180px;width:calc(100% - 48px);text-align:left;border-width:1px}
+body.navhidden .layout{grid-template-columns:1fr}
+body.navhidden nav{display:none}
+.walkblock.big{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow:auto;padding:18px 24px 30px;max-width:none}
+.walkblock.big .walk{grid-template-columns:minmax(0,1fr) 320px}
+.walkblock.big .codebox{font-size:15.5px;line-height:1.65}
+.walkblock.big .explain .txt{font-size:17px}
+.walkblock.big .walkhead{position:sticky;top:-18px;background:var(--card);padding:6px 0;z-index:2}
+body.bigopen{overflow:hidden}
+@media (max-width:760px){ .walkblock.big .walk{grid-template-columns:1fr} }
+</style>
+<style>.sitebar{background:#0E151F;color:#C9D3E0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 24px}
+.sitebar a{color:#fff;text-decoration:none;padding:4px 8px;border-radius:6px}.sitebar a:hover,.sitebar a:focus-visible{background:#26344A;outline:none}
+.sitebar .sp{flex:1}.sitebar .home{font-weight:600}@media print{.sitebar{display:none}}</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="Course"><a class="home" href="../../index.html">← EEEB1014 Programming for Engineers: all topics</a><span>Topic 3 of 8</span><span class="sp"></span><a href="../t2/index.html">‹ Topic 2</a><a href="../t4/index.html">Topic 4 ›</a></nav>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Topic 3: Structured Programming</h1>
+      <p>Conditions, if-else, switch, and while, for and do-while loops. Click any line of code to have it explained, try different inputs to see which lines run, and check yourself as you go.</p>
+    </div>
+    <div>
+      <div class="strip" id="strip" aria-label="A loop counter going from 0 to 5"></div>
+      <div class="strip-cap">for (count = 0; count &lt; 5; count++) — five passes, then exit.</div>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Topics"></nav>
+  <main id="main"></main>
+</div>
+<script>const CONFIG = {
+  store: "t3-structured-progress-v1",
+  code: "T3",
+  title: "Topic 3: Structured Programming",
+  legend: `<span><b class="lv">green</b> = current values</span><span>highlight = just changed</span><span><b style="color:#3FB28F">green bar</b> in code = lines that ran</span>`,
+  strip: [0,1,2,3,4].map(i => ({top:i + " < 5", box:String(i), ad:"pass " + (i+1), title:"count = " + i + ": condition TRUE, body runs"}))
+          .concat([{top:"5 < 5", box:"5", ad:"exit", title:"count = 5: condition FALSE, loop ends"}])
+};
+function R(n, v, a, f, to){ return {n:n, v:v, a:a||"", f:f||"", to:to||""}; }
+function F(label){ return {n:label, f:"h"}; }
+function V(n, v, chg){ return R(n, String(v), "", chg ? "c" : ""); }
+
+const MODULES = [];
+
+/* ============ 1. BOOLEAN EXPRESSIONS ============ */
+MODULES.push({
+  id:"boolean", title:"Boolean expressions",
+  lead:"Every decision a program makes comes down to a question with a yes (1) or no (0) answer.",
+  blocks:[
+    {type:"ideas", items:[
+      "So far, code has run top to bottom, one statement after another: the <b>sequence</b> structure. Real programs also need <b>selection</b> (choose between alternatives) and <b>repetition</b> (do it again).",
+      "Both depend on a <b>condition</b>: a Boolean expression that evaluates to TRUE or FALSE.",
+      "In C, the comparison operators return <b>1 for TRUE</b> and <b>0 for FALSE</b> — plain integers you can print or store.",
+      "Equality: <code>==</code> (equal to), <code>!=</code> (not equal to). Relational: <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>.",
+      "Write <code>&lt;=</code> and <code>&gt;=</code> with the <code>&lt;</code> or <code>&gt;</code> first. And <code>==</code> compares, while a single <code>=</code> assigns."
+    ]},
+    {type:"tool", tool:"cmpTool", title:"Try it: comparison tester"},
+    {type:"code", title:"Printing the result of each comparison",
+     hint:"Run it step by step, or click any line.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int x = 3, y = 4, z = 3; ## @a Three ints to compare.
+    printf("x == y : %d\n", x == y); ## @b Is 3 equal to 4? No → the expression gives 0, and %d prints 0.
+    printf("x == z : %d\n", x == z); ## @c Is 3 equal to 3? Yes → 1.
+    printf("x != y : %d\n", x != y); ## @d Is 3 NOT equal to 4? Yes, they're different → 1.
+    printf("x < y  : %d\n", x < y); ## @e Is 3 less than 4? Yes → 1.
+    printf("x > y  : %d\n", x > y); ## @f Is 3 greater than 4? No → 0.
+    printf("x >= y : %d\n", x >= y); ## @g Is 3 greater than or equal to 4? No → 0.
+    printf("x <= y : %d\n", x <= y); ## @h Is 3 less than or equal to 4? Yes → 1.
+    printf("x >= z : %d\n", x >= z); ## @i Is 3 greater than or equal to 3? Yes — the "equal" part makes it TRUE → 1.
+    return 0;
+}`,
+     trace:[
+      {at:"a", mem:[V("x",3,1),V("y",4,1),V("z",3,1)]},
+      {at:"b", o:"x == y : 0\n", say:"3 == 4 is FALSE → 0"},
+      {at:"c", o:"x == z : 1\n", say:"3 == 3 is TRUE → 1"},
+      {at:"d", o:"x != y : 1\n", say:"3 != 4 is TRUE → 1"},
+      {at:"e", o:"x < y  : 1\n", say:"3 < 4 is TRUE → 1"},
+      {at:"f", o:"x > y  : 0\n", say:"3 > 4 is FALSE → 0"},
+      {at:"g", o:"x >= y : 0\n", say:"3 >= 4 is FALSE → 0"},
+      {at:"h", o:"x <= y : 1\n", say:"3 <= 4 is TRUE → 1"},
+      {at:"i", o:"x >= z : 1\n", say:"3 >= 3 is TRUE → 1"}
+     ]},
+    {type:"code", title:"Storing a comparison in a variable",
+     code:String.raw`int x = 3, y = 4, z = 3;
+int ans1, ans2;
+
+ans1 = x == y; ## The comparison x == y happens first (0), then the single = assigns that 0 to ans1. Two different operators on one line!
+ans2 = x != z; ## 3 != 3 is FALSE, so ans2 gets 0.
+
+printf("\n ans1 = %d", ans1);
+printf("\n ans2 = %d", ans2);`,
+     output:"\n ans1 = 0\n ans2 = 0"},
+    {type:"quiz", qs:[
+      {q:"What does the expression 5 > 3 evaluate to in C?", opts:["TRUE (the word)","1","0","5"], a:1, why:"Comparisons produce the integer 1 for TRUE."},
+      {type:"text", q:"What does this print?", code:"printf(\"%d\", 7 != 7);", ans:["0"], why:"7 is equal to 7, so \"not equal\" is FALSE → 0."},
+      {q:"int a = (4 <= 4); — what is a?", opts:["0","1","4"], a:1, why:"4 is less than OR EQUAL to 4 — the equal part holds, so 1."},
+      {q:"Which line compares x with 5?", opts:[
+        {t:"x = 5", fb:"A single = assigns 5 to x. It doesn't compare."},
+        {t:"x == 5"},
+        {t:"x => 5", fb:"=> isn't a C operator. For \"greater or equal\" write >=."}], a:1, why:"== is the equality operator."},
+      {q:"Which operator means \"is not equal to\"?", opts:["<>","!=","=!","~="], a:1, why:"!= is C's not-equal operator."}
+    ]}
+  ]
+});
+
+/* ============ 2. IF and IF-ELSE ============ */
+MODULES.push({
+  id:"ifelse", title:"if and if-else",
+  lead:"Run a block only when a condition is TRUE — and optionally a different block when it's FALSE.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>if (condition) { ... }</code> — single alternative: the body runs only if the condition is TRUE, otherwise it's skipped.",
+      "<code>if (condition) { ... } else { ... }</code> — two alternatives: exactly one of the two bodies runs.",
+      "<b>No semicolon</b> after <code>if (condition)</code>. <b>No condition</b> after <code>else</code>.",
+      "Curly braces mark where a body begins and ends. Without them, only the <em>next single statement</em> belongs to the if or else.",
+      "Whatever comes after the whole if-else runs no matter what the condition was."
+    ]},
+    {type:"code", title:"if-else: pass or fail",
+     hint:"Pick an input, then Run step by step. The green bar shows which lines actually ran.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int grade; ## @a
+    printf("Enter grade: ");
+    scanf("%d", &grade); ## @b Reads the grade typed by the user.
+    if (grade >= 40) ## @c The condition. The computer evaluates grade >= 40 and gets 1 (TRUE) or 0 (FALSE). No semicolon here!
+    { ## Start of the if body.
+        printf("Pass!\n"); ## @d if body: runs only when the condition is TRUE.
+    }
+    else ## @e else has no condition. Its body runs only when the if condition was FALSE.
+    {
+        printf("Failed!\n"); ## @f else body, first statement.
+        printf("You must take this course again.\n"); ## @g else body, second statement. Both are inside the braces, so both belong to else.
+    }
+
+    printf("End of program"); ## @h After the if-else: runs regardless of the condition.
+    return 0;
+}`,
+     runs:[
+      {label:"grade = 60", trace:[
+        {at:"a", mem:[V("grade","?",1)]},
+        {at:"b", mem:[V("grade",60,1)], o:"Enter grade: 60\n"},
+        {at:"c", say:"60 >= 40 is TRUE (1), so go into the if body."},
+        {at:"d", o:"Pass!\n"},
+        {at:"h", o:"End of program", say:"The else body was skipped entirely. Now the program continues."}]},
+      {label:"grade = 39", trace:[
+        {at:"a", mem:[V("grade","?",1)]},
+        {at:"b", mem:[V("grade",39,1)], o:"Enter grade: 39\n"},
+        {at:"c", say:"39 >= 40 is FALSE (0), so skip the if body and jump to else."},
+        {at:"e", say:"else: no condition to check — it runs because the if was FALSE."},
+        {at:"f", o:"Failed!\n"},
+        {at:"g", o:"You must take this course again.\n"},
+        {at:"h", o:"End of program"}]},
+      {label:"grade = 40", trace:[
+        {at:"a", mem:[V("grade","?",1)]},
+        {at:"b", mem:[V("grade",40,1)], o:"Enter grade: 40\n"},
+        {at:"c", say:"40 >= 40 is TRUE — \"or equal\" counts. A boundary value like this is always worth testing."},
+        {at:"d", o:"Pass!\n"},
+        {at:"h", o:"End of program"}]}
+     ]},
+    {type:"code", title:"if on its own (one alternative)",
+     code:String.raw`if (score >= 60) ## Only one alternative: do something or do nothing.
+{
+    printf("Pass!!\n"); ## Printed only when score is 60 or more. Otherwise nothing is printed and the program simply carries on.
+}`},
+    {type:"pits", items:[
+      "<code>if (grade &gt;= 40);</code> — the semicolon ends the if right there, with an empty body. The block below then runs every time.",
+      "<code>if (grade = 40)</code> — assigns 40 to grade, and the condition is always TRUE (40 is non-zero).",
+      "Writing <code>else (grade &lt; 40)</code>. else never takes a condition.",
+      "Leaving out braces around a body with two or more statements. Only the first one is controlled by the if/else."
+    ]},
+    {type:"quiz", qs:[
+      {q:"score is 30. What is printed?", code:"if (score >= 60);\nprintf(\"Pass\");", opts:["Nothing","Pass"], a:1,
+        why:"The semicolon after the condition gives the if an empty body. printf is a separate statement that always runs."},
+      {type:"text", q:"What does this print?", code:"int g = 40;\nif (g > 40)\n    printf(\"A\");\nelse\n    printf(\"B\");", ans:["B"],
+        why:"40 > 40 is FALSE (it's equal, not greater), so the else runs."},
+      {q:"x is −1. What is printed?", code:"if (x > 0)\n    printf(\"a\");\n    printf(\"b\");", opts:["ab","b","a","nothing"], a:1,
+        why:"Without braces, only printf(\"a\") belongs to the if. The indentation of printf(\"b\") fools the eye, not the compiler."},
+      {q:"Where does a condition go in an if-else?", opts:["After if only","After else only","After both if and else"], a:0, why:"else runs when the if condition is FALSE — it needs no condition of its own."}
+    ]}
+  ]
+});
+
+/* ============ 3. ELSE IF ============ */
+MODULES.push({
+  id:"elseif", title:"Multiple alternatives: else if",
+  lead:"Check conditions one after another. The first TRUE one wins and the rest are skipped.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>if ... else if ... else if ... else</code> chooses one of many alternatives.",
+      "Each <code>else if</code> is only checked when every condition above it was FALSE.",
+      "As soon as one condition is TRUE, its body runs and <b>all the remaining conditions are ignored</b>.",
+      "The final <code>else</code> runs only if <b>all</b> conditions were FALSE. It's optional.",
+      "Because of this, the <b>order</b> of the conditions matters."
+    ]},
+    {type:"code", title:"Grade A, B, C or F",
+     hint:"Try each input and watch which conditions are even checked.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int grade;
+    printf("Enter grade: ");
+    scanf("%d", &grade); ## @r
+    if (grade >= 80) ## @c1 Checked first.
+    {
+        printf("A"); ## @pa
+    } // end if
+    else if (grade >= 60) ## @c2 Only checked if grade >= 80 was FALSE. So here we already know grade is below 80.
+    {
+        printf("B"); ## @pb
+    } // end else if
+    else if (grade >= 40) ## @c3 Only checked if both conditions above were FALSE.
+    {
+        printf("C"); ## @pc
+    } // end else if
+    else ## @el Runs only when ALL the conditions above are FALSE (grade below 40).
+    {
+        printf("F"); ## @pf
+    } // end else
+    return 0;
+}`,
+     runs:[
+      {label:"grade = 82", trace:[
+        {at:"r", mem:[V("grade",82,1)], o:"Enter grade: 82\n"},
+        {at:"c1", say:"82 >= 80 is TRUE."},
+        {at:"pa", o:"A", say:"Print A. Every remaining else if and else is skipped — only one condition was checked."}]},
+      {label:"grade = 60", trace:[
+        {at:"r", mem:[V("grade",60,1)], o:"Enter grade: 60\n"},
+        {at:"c1", say:"60 >= 80 is FALSE → check the next condition."},
+        {at:"c2", say:"60 >= 60 is TRUE."},
+        {at:"pb", o:"B", say:"Print B and skip the rest."}]},
+      {label:"grade = 45", trace:[
+        {at:"r", mem:[V("grade",45,1)], o:"Enter grade: 45\n"},
+        {at:"c1", say:"45 >= 80 is FALSE."},
+        {at:"c2", say:"45 >= 60 is FALSE."},
+        {at:"c3", say:"45 >= 40 is TRUE."},
+        {at:"pc", o:"C"}]},
+      {label:"grade = 39", trace:[
+        {at:"r", mem:[V("grade",39,1)], o:"Enter grade: 39\n"},
+        {at:"c1", say:"39 >= 80 is FALSE."},
+        {at:"c2", say:"39 >= 60 is FALSE."},
+        {at:"c3", say:"39 >= 40 is FALSE."},
+        {at:"el", say:"All conditions were FALSE, so the else body runs."},
+        {at:"pf", o:"F"}]}
+     ]},
+    {type:"tool", tool:"ladderTool", title:"Try it: why the order of conditions matters"},
+    {type:"quiz", qs:[
+      {type:"text", q:"With the grade program above, what is printed for grade = 75?", ans:["B"], why:"75 >= 80 is FALSE, 75 >= 60 is TRUE → B."},
+      {q:"For grade = 82, how many conditions does the program check?", opts:["1","2","3","4"], a:0, why:"The first one is TRUE, so every else if after it is skipped."},
+      {q:"Someone writes the conditions in the order >= 40 (C), >= 60 (B), >= 80 (A). What does grade = 95 print?", opts:["A","B","C","F"], a:2,
+        why:"95 >= 40 is TRUE on the very first check, so it prints C and never looks further. Put the strictest condition first."},
+      {q:"When does the final else run?", opts:["When the first condition is FALSE","When all conditions are FALSE","Always, after the matching branch"], a:1,
+        why:"else is the \"none of the above\" branch."}
+    ]}
+  ]
+});
+
+/* ============ 4. SWITCH ============ */
+MODULES.push({
+  id:"switch", title:"switch",
+  lead:"Pick one case from many by matching a variable against constant values.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>switch (variable)</code> compares the variable with each <code>case</code> label in turn.",
+      "When one matches, the statements from that case run until a <code>break;</code> — which jumps out of the whole switch.",
+      "Without <code>break</code>, execution <b>falls through</b> into the next case's statements too.",
+      "<code>default:</code> works like else: it runs when no case matches.",
+      "Case labels must be <b>integer or character constants</b>: <code>case 1:</code>, <code>case 'R':</code>. Not variables, not decimals, not ranges. The order of the cases doesn't matter."
+    ]},
+    {type:"code", title:"Number to words",
+     hint:"Pick an input and step through. Notice how break jumps straight to the end.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int number;
+    printf("Enter a positive integer number: ");
+    scanf("%d", &number); ## @r
+    switch (number) ## @s The value of number is compared with each case label.
+    {
+        case 1: ## @c1 Does number equal 1?
+            printf("One!!\n"); ## @p1
+            break; ## @b1 Exit the switch now — skip all the other cases.
+        case 2: ## @c2 Does number equal 2?
+            printf("Two!!\n"); ## @p2
+            break; ## @b2
+        case 3: ## @c3 Does number equal 3?
+            printf("Three!!\n"); ## @p3
+            break; ## @b3
+        default: ## @d No case matched: this is the "else" of a switch.
+            printf("Others\n"); ## @pd
+            break; ## @bd Not strictly needed on the last one, but a good habit.
+    }
+    return 0; ## @e
+}`,
+     runs:[
+      {label:"number = 1", trace:[
+        {at:"r", mem:[V("number",1,1)], o:"Enter a positive integer number: 1\n"},
+        {at:"s"}, {at:"c1", say:"1 matches case 1."}, {at:"p1", o:"One!!\n"}, {at:"b1", say:"break: jump out of the switch."}, {at:"e"}]},
+      {label:"number = 3", trace:[
+        {at:"r", mem:[V("number",3,1)], o:"Enter a positive integer number: 3\n"},
+        {at:"s"}, {at:"c1", say:"3 is not 1."}, {at:"c2", say:"3 is not 2."}, {at:"c3", say:"3 matches case 3."}, {at:"p3", o:"Three!!\n"}, {at:"b3"}, {at:"e"}]},
+      {label:"number = 7", trace:[
+        {at:"r", mem:[V("number",7,1)], o:"Enter a positive integer number: 7\n"},
+        {at:"s"}, {at:"c1", say:"7 is not 1."}, {at:"c2", say:"7 is not 2."}, {at:"c3", say:"7 is not 3."}, {at:"d", say:"No case matched, so default runs."}, {at:"pd", o:"Others\n"}, {at:"bd"}, {at:"e"}]}
+     ]},
+    {type:"tool", tool:"switchTool", title:"Try it: what happens without break?"},
+    {type:"code", title:"Character cases",
+     code:String.raw`switch (color) { ## color is a char variable.
+    case 'R': ## Character constants are allowed as case labels, in single quotes.
+        printf("Red\n");
+        break;
+    case 'G':
+        printf("Green\n");
+        break;
+    default:
+        printf("Unknown colour\n");
+}`},
+    {type:"quiz", qs:[
+      {q:"The break after case 1 is missing. The user enters 1. What is printed?", code:"case 1:\n    printf(\"One!!\\n\");\ncase 2:\n    printf(\"Two!!\\n\");\n    break;", opts:["One!!","One!! then Two!!","Two!!"], a:1,
+        why:"Without break, execution falls through into case 2's statements until it meets a break."},
+      {q:"Which case label is NOT allowed?", opts:["case 10:","case 'A':","case 2.5:"], a:2, why:"Case labels must be integer or character constants. 2.5 is a floating-point value."},
+      {q:"In a switch, default is most like…", opts:["if","else","break"], a:1, why:"It runs when nothing else matched."},
+      {q:"Does the order of the case labels change which one matches?", opts:["Yes","No"], a:1, why:"Each case is an exact match, so order doesn't affect which case is chosen (only fall-through order)."}
+    ]}
+  ]
+});
+
+/* trace builder for the "add 5 numbers" loops */
+function sumTrace(kind, nums){
+  const st = []; let sum = 0, count = 0;
+  const mem = (cn, cs, cc) => [V("num", st.num === undefined ? "?" : st.num, cn), V("sum", sum, cs), V("count", count, cc)];
+  st.num = undefined;
+  if (kind === "for"){
+    st.push({at:"a", mem:[V("num","?",1),V("sum",0,1),V("count","?",1)]});
+    st.push({at:"f", mem:mem(0,0,1), say:"Part 1, initialize: count = 0. Then part 2, the condition: 0 < 5 is TRUE → run the body."});
+  } else {
+    st.push({at:"a", mem:[V("num","?",1),V("sum",0,1)]});
+    st.push({at:"b", mem:mem(0,0,1)});
+  }
+  for (let i = 0; i < nums.length; i++){
+    if (kind === "while") st.push({at:"w", mem:mem(), say:"count = " + count + ". Is " + count + " < 5? TRUE → run the body."});
+    if (kind === "do" && i === 0) st.push({at:"d", say:"do: go straight into the body. No condition is checked yet."});
+    st.num = nums[i];
+    st.push({at:"r", mem:mem(1), o:"Enter number: " + nums[i] + "\n"});
+    sum += nums[i];
+    st.push({at:"s", mem:mem(0,1), say:"sum = " + (sum - nums[i]) + " + " + nums[i] + " = " + sum});
+    if (kind === "for"){
+      count++;
+      st.push({at:"f", mem:mem(0,0,1), say:"End of body: part 3, count++ → " + count + ". Then check " + count + " < 5: " + (count < 5 ? "TRUE → body again." : "FALSE → leave the loop.")});
+    } else {
+      count++;
+      st.push({at:"c", mem:mem(0,0,1), say:"count++ → " + count});
+      if (kind === "do") st.push({at:"w", mem:mem(), say:"Now the condition: " + count + " < 5 is " + (count < 5 ? "TRUE → back to do." : "FALSE → leave the loop.")});
+    }
+  }
+  if (kind === "while") st.push({at:"w", mem:mem(), say:"count = 5. Is 5 < 5? FALSE → skip the body and leave the loop."});
+  st.push({at:"p", mem:mem(), o:"sum: " + sum});
+  return st;
+}
+
+/* ============ 5. WHILE ============ */
+MODULES.push({
+  id:"while", title:"Loops and the while loop",
+  lead:"Loops repeat statements without you writing them again and again.",
+  blocks:[
+    {type:"ideas", items:[
+      "Adding 3 numbers by copying the same 3 lines three times works — but imagine 1000 numbers. A loop writes it once and repeats it.",
+      "<b>Counter-controlled</b> loops run a known number of times. <b>Sentinel-controlled</b> loops run until a special value (or condition) says stop.",
+      "A counter-controlled loop needs four things: a loop control variable, its <b>initial value</b>, a <b>condition</b> testing its final value, and an <b>update</b> each time round.",
+      "<code>while (condition) { ... }</code> checks the condition <b>before</b> every pass. TRUE → run the body, then check again. FALSE → continue after the loop.",
+      "C has three loops: <code>while</code>, <code>for</code> and <code>do...while</code>."
+    ]},
+    {type:"code", title:"Adding 5 numbers with while",
+     hint:"Step through and watch count, num and sum change each pass. The inputs are 5, 4, 9, 7 and 2.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    //program to add 5 ints.
+    int num, sum = 0; ## @a sum starts at 0 so the first addition is correct.
+    int count = 0; ## @b 1. Initialize the loop control variable.
+    while (count < 5) ## @w 2. The condition is tested at the START of every pass.
+    {
+        printf("Enter number: ");
+        scanf("%d", &num); ## @r Read the next number into num (overwriting the previous one).
+        sum = sum + num; ## @s Add it to the running total.
+        count++; ## @c 3. Update the control variable. IMPORTANT: without this line, count stays 0 and the loop never ends.
+    }
+    printf("sum: %d", sum); ## @p Runs once the condition becomes FALSE.
+    return 0;
+}`,
+     trace:sumTrace("while", [5,4,9,7,2])},
+    {type:"code", title:"A simple counting while loop",
+     code:String.raw`int total;
+total = 0; ## Initialize the loop control variable.
+while (total < 5) { ## Loop repetition condition. It stays TRUE for total = 0, 1, 2, 3, 4.
+    printf("Total = %d\n", total);
+    total++; ## Update. When total becomes 5, the condition is FALSE and the loop ends — after 5 passes.
+}`,
+     output:"Total = 0\nTotal = 1\nTotal = 2\nTotal = 3\nTotal = 4"},
+    {type:"pits", items:[
+      "Forgetting the update (<code>count++</code>): the condition never becomes FALSE — an <b>infinite loop</b>.",
+      "Forgetting braces: <code>while (i &lt; 10) x = x + i; i++;</code> repeats only <code>x = x + i;</code> — and i never changes.",
+      "A semicolon after the condition: <code>while (count &lt; 5);</code> is an empty loop body that repeats forever."
+    ]},
+    {type:"quiz", qs:[
+      {q:"count starts at 0, the condition is count < 5 and count++ is at the end of the body. How many times does the body run?", opts:["4","5","6"], a:1, why:"count = 0, 1, 2, 3, 4 → 5 passes."},
+      {type:"text", q:"What does this print?", code:"int t = 0;\nwhile (t < 3) {\n    printf(\"%d\", t);\n    t++;\n}", ans:["012"], why:"Prints 0, 1, 2 with no spaces or newlines between them. At t = 3 the loop stops."},
+      {q:"What happens if count++ is removed from the sum program?", opts:["The loop runs 5 times anyway","The loop never ends","It doesn't compile"], a:1, why:"count stays 0, so count < 5 is always TRUE."},
+      {q:"What does this print?", code:"int total = 10;\nwhile (total < 10) {\n    printf(\"Total = %d\\n\", total);\n    total++;\n}\nprintf(\"Bye..\");", opts:["Total = 10 then Bye..","Only Bye..","Nothing"], a:1,
+        why:"10 < 10 is FALSE on the very first check, so the body never runs."}
+    ]}
+  ]
+});
+
+/* ============ 6. FOR ============ */
+MODULES.push({
+  id:"for", title:"The for loop",
+  lead:"for puts the initialization, the condition and the update on one line.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>for (expression1; expression2; expression3)</code> — initialize; condition; update. Separated by <b>semicolons</b>, not commas.",
+      "Order of events: initialize once → check condition → body → update → check condition → body → ...",
+      "It does exactly what the matching while loop does, just more compactly.",
+      "Any expression except the condition can be left out, keeping the semicolons: <code>for ( ; total &lt; 5; total++)</code>",
+      "Style: loop variables are often named <code>i</code>, <code>j</code>, <code>k</code>. You can declare one inside the for: <code>for (int i = 0; ...)</code> — but then it doesn't exist after the loop."
+    ]},
+    {type:"code", title:"Adding 5 numbers with for",
+     hint:"Watch the for line: it's visited at the start (initialize + check) and again after every pass (update + check).",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    //program to add 5 ints.
+    int num, sum = 0; ## @a
+    int count;
+    for (count = 0; count < 5; count++) ## @f Three parts: count = 0 runs once at the start; count < 5 is checked before every pass; count++ runs after every pass.
+    {
+        printf("Enter number: ");
+        scanf("%d", &num); ## @r
+        sum = sum + num; ## @s Notice there's no count++ in the body — the for line takes care of it.
+    }
+    printf("sum: %d", sum); ## @p
+    return 0;
+}`,
+     trace:sumTrace("for", [5,4,9,7,2])},
+    {type:"tool", tool:"loopTool", title:"Loop builder: predict how many times it runs"},
+    {type:"html", title:"for and while side by side", html:`<div class="scroll"><table class="ref">
+      <tr><th>for</th><th>while</th></tr>
+      <tr><td><pre class="snip">int count;
+for (count = 0; count &lt; 5; count++)
+{
+    printf("Total = %d\\n", count);
+}</pre></td><td><pre class="snip">int count = 0;
+while (count &lt; 5)
+{
+    printf("Total = %d\\n", count);
+    count++;
+}</pre></td></tr></table></div>`},
+    {type:"quiz", qs:[
+      {q:"How many times does the body of for (i = 0; i < 10; i += 2) run?", opts:["10","5","4","6"], a:1, why:"i = 0, 2, 4, 6, 8 → 5 times. At i = 10 the condition fails."},
+      {type:"text", q:"What does this print?", code:"int i;\nfor (i = 5; i > 0; i--)\n    printf(\"%d\", i);", ans:["54321"], why:"Counting down from 5 while i > 0."},
+      {q:"What separates the three parts of a for loop?", opts:["Commas","Semicolons","Colons"], a:1, why:"for (init; condition; update) — semicolons."},
+      {q:"What happens here?", code:"for (int i = 0; i < 3; i++) {\n    printf(\"%d\", i);\n}\nprintf(\"%d\", i);", opts:["Prints 0123","Prints 012 then 3","Compile error on the last line"], a:2,
+        why:"i was declared inside the for, so it only exists inside the loop."},
+      {type:"text", q:"How many times does this print \"Hi\"?", code:"int k;\nfor (k = 1; k <= 4; k++)\n    printf(\"Hi\");", ans:["4"], why:"k = 1, 2, 3, 4. The <= includes 4."}
+    ]}
+  ]
+});
+
+/* ============ 7. DO...WHILE ============ */
+MODULES.push({
+  id:"dowhile", title:"do...while",
+  lead:"The body runs first, and the condition is checked afterwards — so it always runs at least once.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>do { ... } while (condition);</code> — note the <b>semicolon</b> after the condition. Only do...while has it.",
+      "while and for are <b>pre-test</b> loops: they may run zero times. do...while is a <b>post-test</b> loop: it runs at least once.",
+      "Use it when the body must happen before you can decide whether to repeat — e.g. reading input and then checking it."
+    ]},
+    {type:"code", title:"Adding 5 numbers with do...while",
+     hint:"Notice the condition is checked at the bottom.",
+     code:String.raw`#include <stdio.h>
+
+int main(void)
+{
+    //program to add 5 ints.
+    int num, sum = 0; ## @a
+    int count = 0; ## @b
+    do ## @d Enter the body immediately — no check first.
+    {
+        printf("Enter number: ");
+        scanf("%d", &num); ## @r
+        sum = sum + num; ## @s
+        count++; ## @c
+    } while (count < 5); ## @w Condition checked AFTER each pass. TRUE → go back up to do. Don't forget the semicolon.
+    printf("sum: %d", sum); ## @p
+    return 0;
+}`,
+     trace:sumTrace("do", [5,4,9,7,2])},
+    {type:"code", title:"The difference: a condition that's FALSE from the start",
+     hint:"Both loops below use the condition count < 0, which is FALSE right away. Compare the two runs.",
+     code:String.raw`int num, sum = 0;
+int count = 0; ## @a
+do ## @d
+{
+    printf("Enter number: ");
+    scanf("%d", &num); ## @r
+    sum = sum + num; ## @s
+    count++; ## @c
+} while (count < 0); ## @w Only now is the condition checked: 1 < 0 is FALSE.
+printf("sum: %d", sum); ## @p`,
+     runs:[
+      {label:"do...while", trace:[
+        {at:"a", mem:[V("num","?",1),V("sum",0,1),V("count",0,1)]},
+        {at:"d", say:"do...while doesn't check anything yet."},
+        {at:"r", mem:[V("num",5,1),V("sum",0),V("count",0)], o:"Enter number: 5\n"},
+        {at:"s", mem:[V("num",5),V("sum",5,1),V("count",0)]},
+        {at:"c", mem:[V("num",5),V("sum",5),V("count",1,1)]},
+        {at:"w", say:"1 < 0 is FALSE → leave the loop. The body ran once anyway."},
+        {at:"p", o:"sum: 5"}]},
+      {label:"if it were a while", trace:[
+        {at:"a", mem:[V("num","?",1),V("sum",0,1),V("count",0,1)]},
+        {at:"w", say:"Imagine this condition sat at the TOP, as in a while loop: 0 < 0 is FALSE immediately, so the body is skipped completely."},
+        {at:"p", o:"sum: 0", say:"The body never ran. This is the output of the while version in your slides."}]}
+     ]},
+    {type:"quiz", qs:[
+      {q:"How many times is \"Hi\" printed?", code:"do {\n    printf(\"Hi\");\n} while (0);", opts:["0","1","Forever"], a:1, why:"The body runs once before the (FALSE) condition is ever checked."},
+      {type:"text", q:"What does this print?", code:"int total = 10;\ndo {\n    printf(\"%d\", total);\n    total++;\n} while (total < 10);", ans:["10"], why:"The body runs once, printing 10. Then 11 < 10 is FALSE."},
+      {q:"Which loop needs a semicolon right after its condition?", opts:["while","for","do...while"], a:2, why:"} while (condition); — the semicolon ends the do...while statement."},
+      {q:"A menu must be shown at least once before checking whether the user wants to quit. Which loop fits best?", opts:["while","do...while","for"], a:1, why:"do...while guarantees at least one pass."}
+    ]}
+  ]
+});
+
+/* ============ 8. USER COUNT & SENTINEL ============ */
+MODULES.push({
+  id:"sentinel", title:"User-set counts and sentinel loops",
+  lead:"Let the user decide how many times to loop — or loop until they type a special stop value.",
+  blocks:[
+    {type:"ideas", items:[
+      "<b>User-determined count</b>: read n first, then use it in the condition: <code>for (int i = 0; i &lt; n; i++)</code>.",
+      "<b>Sentinel-controlled</b>: the number of items is unknown. The user types a special <b>sentinel value</b> after the last item, and the loop stops when it sees it.",
+      "Pick a sentinel that can never be real data — e.g. a negative number when adding bank notes.",
+      "Sentinel loops don't need a counter update: the value read each time controls the loop.",
+      "<code>total += num;</code> is short for <code>total = total + num;</code>"
+    ]},
+    {type:"code", title:"Adding n numbers (n chosen by the user)",
+     hint:"The user asks for 4 numbers: 2, 4, 6 and 5.",
+     code:String.raw`int n, num, total = 0; ## @a
+printf("Enter number of ints to add, n:");
+scanf("%d", &n); ## @n n is read BEFORE the loop starts.
+for (int i = 0; i < n; i++) ## @f n is the limit, so the loop repeats n times.
+{
+    printf("Enter number #%d: ", i+1); ## @q i+1 only calculates a value to print. It doesn't change i (no assignment), so the numbering shows 1, 2, 3... while i is 0, 1, 2...
+    scanf("%d", &num); ## @r
+    total += num; ## @t Short for total = total + num.
+}
+printf("Total: %d", total); ## @p`,
+     trace:(function(){
+       const v = [2,4,6,5], st = []; let t = 0;
+       st.push({at:"a", mem:[V("n","?",1),V("num","?",1),V("total",0,1)]});
+       st.push({at:"n", mem:[V("n",4,1),V("num","?"),V("total",0)], o:"Enter number of ints to add, n:4\n"});
+       v.forEach((x, i) => {
+         st.push({at:"f", mem:[V("n",4),V("num",i ? v[i-1] : "?"),V("total",t),V("i",i,1)], say:(i ? "i++ → " + i + ". " : "i = 0. ") + i + " < 4 is TRUE."});
+         st.push({at:"q", o:"Enter number #" + (i+1) + ": ", say:"Prints i+1 = " + (i+1) + ". i itself is still " + i + "."});
+         st.push({at:"r", mem:[V("n",4),V("num",x,1),V("total",t),V("i",i)], o:x + "\n"});
+         t += x;
+         st.push({at:"t", mem:[V("n",4),V("num",x),V("total",t,1),V("i",i)]});
+       });
+       st.push({at:"f", mem:[V("n",4),V("num",5),V("total",t),V("i",4,1)], say:"i++ → 4. 4 < 4 is FALSE → loop ends."});
+       st.push({at:"p", mem:[V("n",4),V("num",5),V("total",t)], o:"Total: " + t});
+       return st;
+     })()},
+    {type:"code", title:"Totaling bank notes until a negative value",
+     hint:"The user enters 20, 50, 10 and then −1 to stop. Watch the order: add first, then read.",
+     code:String.raw`int note = 0, total = 0; ## @a note starts at 0, so the first "add" does nothing harmful.
+do ## @d do...while makes sure the body runs at least once.
+{
+    total = total + note; ## @t Adds the note read on the PREVIOUS pass. This ordering is why the sentinel (−1) never gets added.
+    printf("Enter bank note value. ");
+    printf("Enter -ve value to stop.");
+    scanf("%d", &note); ## @r Read the next note (or the sentinel).
+} while (note >= 0); ## @w The value just read controls the loop. Negative → stop.
+printf("Total amount: %d", total); ## @p`,
+     trace:(function(){
+       const v = [20,50,10,-1], st = []; let total = 0, note = 0;
+       st.push({at:"a", mem:[V("note",0,1),V("total",0,1)]});
+       st.push({at:"d"});
+       v.forEach((x, i) => {
+         total += note;
+         st.push({at:"t", mem:[V("note",note),V("total",total,1)], say:"total = " + (total - note) + " + " + note + " = " + total});
+         note = x;
+         st.push({at:"r", mem:[V("note",note,1),V("total",total)], o:"Enter bank note value. Enter -ve value to stop." + x + "\n"});
+         st.push({at:"w", say: x >= 0 ? x + " >= 0 is TRUE → repeat." : "−1 >= 0 is FALSE → stop. The −1 was never added, because the loop ends before reaching the addition again."});
+       });
+       st.push({at:"p", o:"Total amount: " + total});
+       return st;
+     })()},
+    {type:"tool", tool:"sentinelTool", title:"Try it: be the user"},
+    {type:"code", title:"Using a loop to reject bad input",
+     hint:"Click each line. This loop keeps asking until the value makes sense.",
+     code:String.raw`int resistor, Req;
+
+printf("This program calculates the total resistance");
+printf("\nof 3 equivalent resistors in series.\n");
+printf("\nPlease enter resistor value> ");
+scanf("%d", &resistor); ## First read, before the loop.
+while (resistor <= 0) { ## Invalid value? Keep looping. A valid value on the first try skips the loop entirely.
+    printf("Warning: Resistance cannot be <= 0");
+    printf("\nPlease re-enter resistor value> ");
+    scanf("%d", &resistor); ## Read again. This is what eventually makes the condition FALSE.
+}
+Req = resistor * 3; ## Only reached with a valid (positive) value.
+printf("\nReq = %d", Req);`,
+     output:"This program calculates the total resistance\nof 3 equivalent resistors in series.\n\nPlease enter resistor value> -10\nWarning: Resistance cannot be <= 0\nPlease re-enter resistor value> 0\nWarning: Resistance cannot be <= 0\nPlease re-enter resistor value> 30\n\nReq = 90"},
+    {type:"quiz", qs:[
+      {q:"A program reads exam marks (0–100) until the user is done. Which is the best sentinel value?", opts:["0","50","−1","100"], a:2, why:"0, 50 and 100 are all real marks. −1 can never be a mark."},
+      {q:"The bank note program is rewritten with while (note >= 0) at the top, but note starts at −5. What happens?", opts:["It works normally","The loop body never runs","It loops forever"], a:1,
+        why:"With a while loop, the first check must be TRUE. That's why note is initialized to 0 (or any positive value)."},
+      {q:"\"Read temperatures until the user types 999.\" What kind of loop is this?", opts:["Counter-controlled","Sentinel-controlled"], a:1, why:"The number of readings is unknown; a special value stops it."},
+      {type:"text", q:"n is 3. What does this print? (Type it exactly, with the spaces.)", code:"for (int i = 0; i < n; i++)\n    printf(\"#%d \", i + 1);", ans:["#1 #2 #3"], why:"i goes 0, 1, 2 and each time i + 1 is printed."},
+      {q:"total += num; means…", opts:["total = num","total = total + num","total = total + 1"], a:1, why:"It's a compound assignment: add num to total."}
+    ]}
+  ]
+});
+
+/* ============ 9. LOGICAL OPERATORS ============ */
+MODULES.push({
+  id:"logical", title:"Logical operators: && || !",
+  lead:"Combine several conditions into one: both must hold, either may hold, or flip the answer.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>&amp;&amp;</code> (AND): 1 only if <b>both</b> sides are TRUE.",
+      "<code>||</code> (OR): 1 if <b>either or both</b> sides are TRUE. 0 only when both are FALSE.",
+      "<code>!</code> (NOT): takes one operand and flips it: <code>!1</code> is 0, <code>!0</code> is 1.",
+      "C treats <b>any non-zero value as TRUE</b>: <code>2 &amp;&amp; 2</code> is 1, <code>!-2</code> is 0.",
+      "Maths lets you write 0 &lt; num ≤ 10. In C you must write <code>(num &gt; 0) &amp;&amp; (num &lt;= 10)</code>. Put brackets around each condition to avoid mistakes."
+    ]},
+    {type:"tool", tool:"truthTool", title:"Try it: truth tables"},
+    {type:"code", title:"&&, || and ! in action",
+     hint:"Click each line, then check your predictions against the output.",
+     code:String.raw`int ans;
+
+ans = (3==4) && (3==3); ## FALSE && TRUE → 0. AND needs both sides TRUE.
+printf("(3==4) && (3==3) = %d\n", ans);
+ans = (3==4) || (3==3); ## FALSE || TRUE → 1. OR needs only one side TRUE.
+printf("(3==4) || (3==3) = %d\n", ans);
+ans = (3==4) || (3!=3); ## FALSE || FALSE → 0. The only way OR gives 0.
+printf("(3==4) || (3!=3) = %d\n", ans);
+ans = !(3==4); ## (3==4) is 0, and NOT flips it to 1.
+printf("!(3==4) = %d\n", ans);
+ans = !((3==4) && (3==4)); ## Inside first: FALSE && FALSE = 0. Then ! flips it: 1.
+printf("!((3==4) && (3==4)) = %d\n", ans);
+printf("2 && 0 = %d\n", 2 && 0); ## 2 is non-zero, so TRUE. 0 is FALSE. TRUE && FALSE → 0.
+printf("!-2 = %d\n", !-2); ## −2 is non-zero, so TRUE. NOT TRUE → 0.`,
+     output:"(3==4) && (3==3) = 0\n(3==4) || (3==3) = 1\n(3==4) || (3!=3) = 0\n!(3==4) = 1\n!((3==4) && (3==4)) = 1\n2 && 0 = 0\n!-2 = 0"},
+    {type:"tool", tool:"rangeTool", title:"Try it: which values make the condition TRUE?"},
+    {type:"code", title:"Fail if the final OR the total is below 40",
+     hint:"Pick an input and step through.",
+     code:String.raw`double final_mark, total_grade; ## @a double holds decimals like 39.5.
+printf("Enter final mark: ");
+scanf("%lf", &final_mark); ## @r1 %lf reads a double.
+printf("Enter total mark: ");
+scanf("%lf", &total_grade); ## @r2
+if ( (final_mark < 40) || (total_grade < 40) ) ## @c Two conditions joined by OR. If either (or both) is TRUE, the student fails. Brackets around each keep it readable.
+{
+    printf("Failed the course"); ## @f
+}
+else ## @e Reached only when BOTH conditions are FALSE.
+{
+    printf("Grade as usual"); ## @g
+}`,
+     runs:[
+      {label:"39.5 and 81", trace:[
+        {at:"a", mem:[V("final_mark","?",1),V("total_grade","?",1)]},
+        {at:"r1", mem:[V("final_mark",39.5,1),V("total_grade","?")], o:"Enter final mark: 39.5\n"},
+        {at:"r2", mem:[V("final_mark",39.5),V("total_grade",81,1)], o:"Enter total mark: 81\n"},
+        {at:"c", say:"39.5 < 40 is TRUE. 81 < 40 is FALSE. TRUE || FALSE → TRUE."},
+        {at:"f", o:"Failed the course", say:"A good total can't rescue a failed final exam."}]},
+      {label:"41 and 51.5", trace:[
+        {at:"a", mem:[V("final_mark","?",1),V("total_grade","?",1)]},
+        {at:"r1", mem:[V("final_mark",41,1),V("total_grade","?")], o:"Enter final mark: 41\n"},
+        {at:"r2", mem:[V("final_mark",41),V("total_grade",51.5,1)], o:"Enter total mark: 51.5\n"},
+        {at:"c", say:"41 < 40 is FALSE. 51.5 < 40 is FALSE. FALSE || FALSE → FALSE."},
+        {at:"e"}, {at:"g", o:"Grade as usual"}]}
+     ]},
+    {type:"code", title:"Loop while the number is between 1 and 10",
+     code:String.raw`//sums ints 1-10
+int num, sum = 0;
+printf("Enter number: ");
+scanf("%d", &num);
+while ( (num <= 10) && (num > 0) ) ## Both must be TRUE to continue: num is at most 10 AND more than 0. The first number outside 1–10 ends the loop (and isn't added).
+{
+    sum += num;
+    printf("Enter number: ");
+    scanf("%d", &num);
+}
+printf("sum: %d", sum);`,
+     output:"Enter number: 3\nEnter number: 2\nEnter number: 5\nEnter number: 4\nEnter number: 1\nEnter number: 5\nEnter number: 12\nsum: 20"},
+    {type:"quiz", qs:[
+      {type:"text", q:"What is the value of (3==4) && (3==3)?", ans:["0"], why:"AND needs both sides TRUE; the left side is FALSE."},
+      {type:"text", q:"What is the value of 2 || 0?", ans:["1"], why:"2 is non-zero, so TRUE. One TRUE side is enough for OR."},
+      {q:"What is !-2?", opts:["2","−2","0","1"], a:2, why:"−2 is non-zero (TRUE); NOT TRUE is 0."},
+      {q:"How do you write 0 < num ≤ 10 in C?", opts:["0 < num <= 10","(num > 0) && (num <= 10)","(num > 0) || (num <= 10)"], a:1,
+        why:"0 < num <= 10 compiles but means (0 < num) <= 10, which is always 1. The OR version is also always TRUE."},
+      {q:"What's wrong with if (x >= 0 || x <= 5)?", opts:["Nothing","It's TRUE for every x","It's FALSE for every x"], a:1,
+        why:"Every number is either ≥ 0 or ≤ 5 (or both). You probably meant && for the range 0 to 5."}
+    ]}
+  ]
+});
+
+/* ============ 10. COMMON ERRORS & LOOPS WITH FUNCTIONS ============ */
+MODULES.push({
+  id:"errors", title:"Common errors, and loops with functions",
+  lead:"Hunt down the classic mistakes, then see loops working together with functions.",
+  blocks:[
+    {type:"tool", tool:"bugTool", title:"Bug hunt: click the line with the mistake"},
+    {type:"code", title:"A loop that calls a function",
+     hint:"Click each line.",
+     code:String.raw`#include <stdio.h>
+void meow(void); ## Prototype: meow takes nothing and returns nothing.
+
+int main(void)
+{
+    int n;
+    printf("Enter number: ");
+    scanf("%d", &n); ## The user decides how many times.
+    for (int i = 0; i < n; i++) ## The loop is in main...
+    {
+        meow(); ## ...and each pass calls the function once. n passes → n meows.
+    }
+    return 0;
+}
+
+void meow(void)
+{
+    printf("meow!\n"); ## The function itself does one job, once.
+}`,
+     output:"Enter number: 3\nmeow!\nmeow!\nmeow!"},
+    {type:"code", title:"A loop inside a function",
+     code:String.raw`#include <stdio.h>
+void meow(int n); ## This version takes the count as a parameter.
+
+int main(void)
+{
+    int n;
+    printf("Enter number: ");
+    scanf("%d", &n);
+    meow(n); ## One call. The function does all the repeating.
+    return 0;
+}
+
+void meow(int n) ## n here is the function's own copy of the value passed in.
+{
+    for (int i = 0; i < n; i++) ## The loop now lives in the function.
+    {
+        printf("meow!\n");
+    }
+}`,
+     output:"Enter number: 8\nmeow!\nmeow!\nmeow!\nmeow!\nmeow!\nmeow!\nmeow!\nmeow!"},
+    {type:"quiz", qs:[
+      {q:"In the first meow program, the user enters 0. What is printed after the prompt?", opts:["meow! once","Nothing","An error"], a:1, why:"0 < 0 is FALSE on the first check, so meow() is never called."},
+      {q:"Which version calls the function only once?", opts:["Loop calling function","Loop in function"], a:1, why:"meow(n) is called once and loops n times inside."},
+      {q:"Which is correct?", opts:["for (i = 0, i < 10, i++)","for (i = 0; i < 10; i++)","for (i = 0; i < 10; i++);"], a:1,
+        why:"Semicolons separate the parts. A semicolon AFTER the brackets gives the loop an empty body."},
+      {q:"Which line correctly ends a do...while loop?", opts:["} while (count < 5)","} while (count < 5);","} while count < 5;"], a:1, why:"Brackets around the condition, then a semicolon."}
+    ]}
+  ]
+});
+
+const TOOLS = {};
+function cellsHTML(items){
+  return `<div class="cells">` + items.map(it => `<div class="c ${it.cls||""}"><div class="b">${esc(it.v)}</div><div class="i">${esc(it.i||"")}</div></div>`).join("") + `</div>`;
+}
+function chipRow(labels, onPick, start){
+  const row = el("div", {class:"chips", role:"group"});
+  const bs = labels.map((l, i) => {
+    const b = el("button", {class:"chip", type:"button", "aria-pressed": String(i === start)}, esc(l));
+    b.onclick = () => { bs.forEach(x => x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); onPick(i); };
+    row.appendChild(b); return b;
+  });
+  return row;
+}
+function field(label, input){ const l = el("label", {class:"field"}, esc(label)); l.appendChild(input); return l; }
+const b01 = v => v ? 1 : 0;
+const tag = v => `<span class="st ${v ? "t" : "f"}">${v ? "1  TRUE" : "0  FALSE"}</span>`;
+
+/* comparison tester */
+TOOLS.cmpTool = function(w){
+  const x = el("input", {type:"number", value:"3", style:"width:100px"});
+  const y = el("input", {type:"number", value:"4", style:"width:100px"});
+  const f = el("div", {class:"fields"}); f.append(field("x", x), field("y", y));
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Change x and y. Every comparison updates instantly."), f, out);
+  const ops = [["==","is x equal to y?",(a,b)=>a===b],["!=","is x not equal to y?",(a,b)=>a!==b],["<","is x less than y?",(a,b)=>a<b],
+               [">","is x greater than y?",(a,b)=>a>b],["<=","is x less than or equal to y?",(a,b)=>a<=b],[">=","is x greater than or equal to y?",(a,b)=>a>=b]];
+  function run(){
+    const a = parseFloat(x.value), b = parseFloat(y.value);
+    if (isNaN(a) || isNaN(b)){ out.innerHTML = `<p class="readout warn">Enter two numbers.</p>`; return; }
+    out.innerHTML = `<div class="scroll"><table class="ref"><tr><th>Expression</th><th>Question</th><th>Result</th></tr>` +
+      ops.map(([o, q, fn]) => `<tr><td><code>${esc(a + " " + o + " " + b)}</code></td><td>${q}</td><td>${tag(fn(a, b))}</td></tr>`).join("") + `</table></div>`;
+  }
+  [x, y].forEach(e => e.oninput = run); run();
+};
+
+/* else-if ladder */
+TOOLS.ladderTool = function(w){
+  let reversed = false;
+  const slider = el("input", {type:"range", min:"0", max:"100", value:"95", style:"width:260px", "aria-label":"grade"});
+  const f = el("div", {class:"fields"}); f.append(field("grade", slider));
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Drag the grade, then switch the order of the conditions."),
+    chipRow(["Correct order: 80, 60, 40", "Reversed order: 40, 60, 80"], i => { reversed = i === 1; run(); }, 0), f, out);
+  function run(){
+    const g = +slider.value;
+    const conds = reversed ? [[40,"C"],[60,"B"],[80,"A"]] : [[80,"A"],[60,"B"],[40,"C"]];
+    let chosen = null, rows = "";
+    conds.forEach(([lim, L], i) => {
+      const kw = i === 0 ? "if" : "else if";
+      if (chosen){ rows += `<code class="skip">${kw} (grade &gt;= ${lim})</code><span class="skip">not checked</span><span class="st s">skipped</span>`; return; }
+      const t = g >= lim;
+      rows += `<code>${kw} (grade &gt;= ${lim})</code><span>${g} &gt;= ${lim}?</span>${tag(t)}`;
+      if (t) chosen = L;
+    });
+    rows += chosen ? `<code class="skip">else</code><span class="skip">not reached</span><span class="st s">skipped</span>`
+                   : `<code>else</code><span>all conditions FALSE</span><span class="st t">runs</span>`;
+    const res = chosen || "F";
+    const right = g >= 80 ? "A" : g >= 60 ? "B" : g >= 40 ? "C" : "F";
+    out.innerHTML = `<p class="readout"><span class="big">grade = ${g}</span></p><div class="cond">${rows}</div>
+      <p class="readout">Prints <span class="big">${res}</span> ${res === right ? `<span class="okc">— correct.</span>` : `<span class="warn">— wrong! It should be ${right}. The first condition (>= 40) catches every passing grade before the stricter checks get a chance.</span>`}</p>`;
+  }
+  slider.oninput = run; run();
+};
+
+/* switch fall-through */
+TOOLS.switchTool = function(w){
+  let num = 1;
+  const brk = [true, true, true];
+  const boxes = el("div", {class:"fields"});
+  [0,1,2].forEach(i => {
+    const cb = el("input", {type:"checkbox", checked:""});
+    cb.onchange = () => { brk[i] = cb.checked; run(); };
+    const l = el("label", {class:"toggle"}); l.append(cb, document.createTextNode("break after case " + (i+1)));
+    boxes.appendChild(l);
+  });
+  const code = el("pre", {class:"snip", style:"white-space:pre"});
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Untick a break and see what happens for each input."),
+    chipRow(["number = 1","number = 2","number = 3","number = 7"], i => { num = [1,2,3,7][i]; run(); }, 0), boxes, code, out);
+  const words = ["One!!","Two!!","Three!!"];
+  function run(){
+    let lines = ["switch (number) {"];
+    words.forEach((wd, i) => { lines.push(`    case ${i+1}:`, `        printf("${wd}\\n");`); if (brk[i]) lines.push("        break;"); });
+    lines.push("    default:", `        printf("Others\\n");`, "        break;", "}");
+    code.innerHTML = lines.map(hl).join("\n");
+    const start = num <= 3 ? num - 1 : 3;
+    const printed = [], path = [];
+    for (let i = start; i < 4; i++){
+      printed.push(i < 3 ? words[i] : "Others");
+      path.push(i < 3 ? "case " + (i+1) : "default");
+      if (i === 3 || brk[i]) break;
+    }
+    const fell = printed.length > 1;
+    out.innerHTML = `<pre class="console"><span class="lbl">Output</span>${esc(printed.join("\n"))}</pre>
+      <p class="readout">${num <= 3 ? "Matched case " + num + "." : "No case matched, so execution starts at default."} ${fell ? `<span class="warn">No break, so it fell through: ${path.join(" → ")}.</span>` : "A break (or the end of the switch) stopped it straight away."}</p>`;
+  }
+  run();
+};
+
+/* loop builder */
+TOOLS.loopTool = function(w){
+  const init = el("input", {type:"number", value:"0", style:"width:80px"});
+  const op = el("select", null, ["<","<=",">",">=","!="].map(o => `<option>${o}</option>`).join(""));
+  const lim = el("input", {type:"number", value:"5", style:"width:80px"});
+  const upd = el("select", null, ["i++","i--","i += 2","i -= 2","i *= 2"].map(o => `<option>${o}</option>`).join(""));
+  const f = el("div", {class:"fields"}); f.append(field("start value", init), field("condition", op), field("limit", lim), field("update", upd));
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Build a for loop and see every value i takes. Try to predict the count first — and try to make an infinite loop."), f, out);
+  function run(){
+    const a = parseInt(init.value, 10), L = parseInt(lim.value, 10);
+    if (isNaN(a) || isNaN(L)){ out.innerHTML = `<p class="readout warn">Enter whole numbers.</p>`; return; }
+    const test = {"<":i=>i<L,"<=":i=>i<=L,">":i=>i>L,">=":i=>i>=L,"!=":i=>i!==L}[op.value];
+    const step = {"i++":i=>i+1,"i--":i=>i-1,"i += 2":i=>i+2,"i -= 2":i=>i-2,"i *= 2":i=>i*2}[upd.value];
+    const vals = []; let i = a, cap = 20;
+    while (test(i) && vals.length < cap){ vals.push(i); i = step(i); }
+    const inf = vals.length >= cap && test(i);
+    const code = `for (i = ${a}; i ${op.value} ${L}; ${upd.value})\n    printf("%d ", i);`;
+    out.innerHTML = `<pre class="snip">${code.split("\n").map(hl).join("\n")}</pre>` +
+      (vals.length ? `<div class="numline">${vals.map(v => `<div class="T">${v}</div>`).join("")}${inf ? `<div class="F">…</div>` : `<div class="F" title="condition FALSE">${i}</div>`}</div>` : "") +
+      (inf ? `<p class="readout warn">Infinite loop! The condition never becomes FALSE with this update. (Shown: the first ${cap} values.)</p>`
+           : vals.length === 0 ? `<p class="readout">The body runs <span class="big">0</span> times: ${a} ${esc(op.value)} ${L} is already FALSE on the first check.</p>`
+           : `<p class="readout">The body runs <span class="big">${vals.length}</span> time${vals.length > 1 ? "s" : ""}. The grey value (${i}) is where the condition becomes FALSE and the loop stops.</p>`);
+  }
+  [init, op, lim, upd].forEach(e => e.oninput = run); run();
+};
+
+/* sentinel simulator */
+TOOLS.sentinelTool = function(w){
+  const term = el("div", {class:"term", "aria-live":"polite"});
+  const inp = el("input", {type:"number", placeholder:"e.g. 50", style:"width:140px"});
+  const send = el("button", {class:"btn primary", type:"button"}, "Enter");
+  const again = el("button", {class:"btn", type:"button"}, "Run again");
+  const f = el("div", {class:"fields", style:"margin-top:10px"}); f.append(field("Your input", inp), send, again);
+  w.append(el("p", {class:"hint"}, "You are the user of the bank note program. Type note values, then a negative number to stop."), term, f);
+  let total, passes, done;
+  const prompt = () => `Enter bank note value. Enter -ve value to stop.`;
+  function start(){ total = 0; passes = 0; done = false; inp.disabled = send.disabled = false; term.innerHTML = prompt(); }
+  function submit(){
+    if (done || inp.value === "") return;
+    const v = parseInt(inp.value, 10); inp.value = "";
+    passes++;
+    term.innerHTML += `<span class="in">${v}</span>\n`;
+    if (v >= 0){
+      total += v;
+      term.innerHTML += `<span class="sys">  // note = ${v}: ${v} >= 0 is TRUE → loop again. Next pass adds it: total = ${total}</span>\n` + prompt();
+    } else {
+      done = true; inp.disabled = send.disabled = true;
+      term.innerHTML += `<span class="sys">  // note = ${v}: ${v} >= 0 is FALSE → loop ends. The sentinel is not added.</span>\nTotal amount: ${total}\n<span class="sys">  // ${passes} passes of the loop for ${passes - 1} real note${passes === 2 ? "" : "s"}</span>`;
+    }
+    term.scrollTop = term.scrollHeight;
+  }
+  send.onclick = submit; inp.addEventListener("keydown", e => { if (e.key === "Enter") submit(); }); again.onclick = start;
+  start();
+};
+
+/* truth table */
+TOOLS.truthTool = function(w){
+  const A = el("input", {type:"number", value:"1", style:"width:90px"});
+  const B = el("input", {type:"number", value:"0", style:"width:90px"});
+  const f = el("div", {class:"fields"}); f.append(field("A", A), field("B", B));
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Try 0 and 1 — then try other numbers like 2 or −5. Any non-zero value counts as TRUE."), f, out);
+  function run(){
+    const a = parseFloat(A.value) || 0, b = parseFloat(B.value) || 0, ta = a !== 0, tb = b !== 0;
+    const rows = [[0,0],[0,1],[1,0],[1,1]].map(([x, y]) =>
+      `<tr class="${b01(ta) === x && b01(tb) === y ? "hot" : ""}"><td>${x}</td><td>${y}</td><td>${x && y ? 1 : 0}</td><td>${x || y ? 1 : 0}</td><td>${x ? 0 : 1}</td></tr>`).join("");
+    out.innerHTML = `<div class="cond" style="grid-template-columns:auto auto;max-width:420px">
+        <code>A &amp;&amp; B</code>${tag(ta && tb)}<code>A || B</code>${tag(ta || tb)}<code>!A</code>${tag(!ta)}<code>!B</code>${tag(!tb)}</div>
+      <p class="hint" style="margin:12px 0 6px">${a !== b01(ta) || b !== b01(tb) ? `A = ${a} counts as ${b01(ta)}, B = ${b} counts as ${b01(tb)}. ` : ""}The highlighted row is your case:</p>
+      <table class="tt"><tr><th>A</th><th>B</th><th>A &amp;&amp; B</th><th>A || B</th><th>!A</th></tr>${rows}</table>`;
+  }
+  [A, B].forEach(e => e.oninput = run); run();
+};
+
+/* condition on a number line */
+TOOLS.rangeTool = function(w){
+  const C = [
+    ["(x > 0) && (x <= 10)", x => x > 0 && x <= 10, "The correct C way to say 0 < x ≤ 10."],
+    ["0 < x <= 10", x => b01(0 < x) <= 10, "Looks like maths, but C reads it as (0 < x) <= 10. (0 < x) is 0 or 1 — both are ≤ 10 — so it's always TRUE. It compiles without complaint!"],
+    ["(x < 0) || (x > 10)", x => x < 0 || x > 10, "Outside the range: below 0 OR above 10."],
+    ["(x >= 0) || (x <= 5)", x => x >= 0 || x <= 5, "Every number is ≥ 0 or ≤ 5, so this is always TRUE. You probably meant &&."],
+    ["(x >= 0) && (x <= 5)", x => x >= 0 && x <= 5, "Between 0 and 5 inclusive."],
+    ["(x > 5) && (x < 2)", x => x > 5 && x < 2, "No number is above 5 and below 2 at the same time: never TRUE."],
+    ["!(x == 3)", x => !(x === 3), "NOT equal to 3 — the same as x != 3."]
+  ];
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Pick a condition. Green numbers make it TRUE."), chipRow(C.map(c => c[0]), i => draw(i), 0), out);
+  function draw(k){
+    const [src, fn, note] = C[k];
+    const xs = []; for (let x = -3; x <= 13; x++) xs.push(x);
+    const t = xs.map(x => fn(x));
+    const all = t.every(Boolean), none = !t.some(Boolean);
+    out.innerHTML = `<pre class="snip">${hl("if (" + src + ")")}</pre><div class="numline">${xs.map((x, i) => `<div class="${t[i] ? "T" : "F"}">${x}</div>`).join("")}</div>
+      <p class="readout ${all || none ? "warn" : ""}">${all ? "TRUE for every value — " : none ? "FALSE for every value — " : ""}${note}</p>`;
+  }
+  draw(0);
+};
+
+/* bug hunt */
+TOOLS.bugTool = function(w){
+  const B = [
+    {c:["int grade;", "scanf(\"%d\", &grade);", "if (grade = 40)", "    printf(\"Exactly 40\");"], bad:[2],
+     why:"= assigns 40 to grade instead of comparing. The condition becomes 40 (non-zero), so it's always TRUE. Use ==."},
+    {c:["int i, sum = 0;", "for (i = 0, i < 10, i++)", "    sum = sum + i;"], bad:[1], why:"The three parts of a for loop are separated by semicolons: for (i = 0; i < 10; i++)."},
+    {c:["int i = 0, x = 0;", "while (i < 10)", "    x = x + i;", "    printf(\"x = %d\", x);", "    i++;"], bad:[1],
+     why:"No curly braces after while, so only x = x + i; is repeated. i++ is never reached inside the loop, so it runs forever. Wrap all three lines in { }."},
+    {c:["if (score >= 60);", "{", "    printf(\"Pass!!\");", "}"], bad:[0], why:"The semicolon after the condition ends the if with an empty body. The block below then runs for every score."},
+    {c:["int count = 0;", "do {", "    printf(\"%d\", count);", "    count++;", "} while (count < 5)"], bad:[4], why:"A do...while must end with a semicolon: } while (count < 5);"},
+    {c:["double price;", "scanf(\"%lf\", &price);", "switch (price) {", "    case 2.5:", "        printf(\"Cheap\");", "        break;", "}"], bad:[2,3],
+     why:"switch only works with integer or character values, and case labels must be integer or character constants. 2.5 isn't. Use if-else for decimals."},
+    {c:["int x;", "scanf(\"%d\", &x);", "if (x >= 0 || x <= 5)", "    printf(\"x is between 0 and 5\");"], bad:[2],
+     why:"With ||, this is TRUE for every x. For a range you need both conditions: (x >= 0) && (x <= 5)."},
+    {c:["int count = 0;", "while (count < 5)", "{", "    printf(\"Hello\\n\");", "}"], bad:[1,2,3,4],
+     why:"Nothing inside the loop changes count, so count < 5 stays TRUE forever. Add count++; inside the braces."}
+  ];
+  let k = 0, score = 0, tried = false, solved = false;
+  const box = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Each snippet has one mistake from the common-errors list. Click the line where it is."), box);
+  function draw(msg){
+    if (k >= B.length){
+      box.innerHTML = `<p class="readout"><span class="big">${score} / ${B.length}</span> found on the first click.</p>`;
+      const b = el("button", {class:"btn primary", type:"button"}, "Hunt again"); b.onclick = () => { k = 0; score = 0; tried = false; solved = false; draw(); }; box.appendChild(b); return;
+    }
+    const s = B[k];
+    box.innerHTML = `<p class="hint" style="margin:0 0 6px">Bug ${k+1} of ${B.length}</p>`;
+    const cb = el("div", {class:"codebox", style:"max-width:560px"}), ol = el("ol");
+    s.c.forEach((line, i) => {
+      const li = el("li"), b = el("button", {class:"ln", type:"button"}, hl(line));
+      b.onclick = () => pick(i);
+      if (solved && s.bad.includes(i)) b.classList.add("on");
+      li.appendChild(b); ol.appendChild(li);
+    });
+    cb.appendChild(ol); box.appendChild(cb);
+    if (msg) box.appendChild(el("div", null, msg));
+    if (solved){
+      const nb = el("button", {class:"btn primary", type:"button", style:"margin-top:10px"}, k === B.length - 1 ? "See score" : "Next bug");
+      nb.onclick = () => { k++; tried = false; solved = false; draw(); };
+      box.appendChild(nb); nb.focus();
+    }
+  }
+  function pick(i){
+    if (solved) return;
+    const s = B[k];
+    if (s.bad.includes(i)){
+      if (!tried) score++;
+      solved = true;
+      draw(`<div class="fb ok"><b>Found it.</b>${esc(s.why)}</div>`);
+    } else {
+      tried = true;
+      draw(`<div class="fb no"><b>This line is fine.</b>Look for the one that would make the program behave differently from what the programmer intended.</div>`);
+    }
+  }
+  draw();
+};
+
+/* ---------- progress tracking: SCORM 1.2 (Moodle) with a local fallback ---------- */
+const TRACK = (function(){
+  let api = null;
+  function findAPI(win){
+    let n = 0;
+    try {
+      while (win && !win.API && win.parent && win.parent !== win && n < 10){ win = win.parent; n++; }
+      return win && win.API ? win.API : null;
+    } catch(e){ return null; }
+  }
+  api = findAPI(window);
+  if (!api){ try { if (window.opener) api = findAPI(window.opener); } catch(e){ api = null; } }
+
+  const t0 = Date.now();
+  let name = "", location = "", finished = false;
+  const Q = [];            // flat list of questions: {key, m, i, q, n}
+  const rec = {};          // key -> {t: tries, w: wrong, c: completed, f: first-try correct, v: revealed}
+  let ch = 0, chn = 0, chTotal = 10; // best challenge score, challenge attempts
+  const LS = CONFIG.store + "-rec";
+
+  const get = k => { try { return api ? String(api.LMSGetValue(k)) : ""; } catch(e){ return ""; } };
+  const set = (k, v) => { try { if (api) api.LMSSetValue(k, String(v)); } catch(e){} };
+  const commit = () => { try { if (api) api.LMSCommit(""); } catch(e){} };
+  const clip = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n || 250);
+  const hms = ms => { const s = Math.floor(ms/1000); const p = x => String(x).padStart(2,"0"); return String(Math.floor(s/3600)).padStart(4,"0") + ":" + p(Math.floor(s/60)%60) + ":" + p(s%60); };
+  const clock = () => { const d = new Date(), p = x => String(x).padStart(2,"0"); return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); };
+  const qid = it => CONFIG.code + "-" + it.m.id + "-Q" + (it.i + 1);
+  const answerText = q => q.type === "text" ? q.ans[0] : (typeof q.opts[q.a] === "string" ? q.opts[q.a] : q.opts[q.a].t);
+
+  /* compact save format: "n:t:w:c:f:v;..." | ch | chn */
+  function pack(){
+    const parts = Q.filter(it => rec[it.key]).map(it => { const r = rec[it.key]; return [it.n, r.t, r.w, r.c, r.f, r.v || 0].join(":"); });
+    return "v1|" + parts.join(";") + "|" + ch + "|" + chn;
+  }
+  function unpack(s){
+    if (!s || s.indexOf("v1|") !== 0) return;
+    const [, qs, a, b] = s.split("|");
+    (qs || "").split(";").filter(Boolean).forEach(p => {
+      const [n, t, w, c, f, v] = p.split(":").map(Number);
+      if (Q[n]) rec[Q[n].key] = {t, w, c, f, v};
+    });
+    ch = +a || 0; chn = +b || 0;
+  }
+
+  function modScore(m){
+    const items = Q.filter(it => it.m === m);
+    return items.length ? Math.round(100 * items.filter(it => rec[it.key] && rec[it.key].f).length / items.length) : 0;
+  }
+  function stats(){
+    let done = 0, first = 0, tries = 0, wrong = 0, attempted = 0;
+    Q.forEach(it => { const r = rec[it.key]; if (!r) return; attempted++; tries += r.t; wrong += r.w; if (r.c) done++; if (r.f) first++; });
+    return {total:Q.length, attempted, done, first, tries, wrong, mark: Q.length ? Math.round(100 * first / Q.length) : 0, ch, chn, chTotal};
+  }
+
+  function pushQuestion(it){
+    const r = rec[it.key]; if (!r || !api) return;
+    const base = "cmi.interactions." + it.n + ".";
+    set(base + "id", qid(it));
+    set(base + "student_response", clip((r.last || (r.c ? "correct" : "-")) + " | tries " + r.t + " | wrong " + r.w + (r.v ? " | answer revealed" : "")));
+    set(base + "result", r.c ? "correct" : "wrong");
+    set(base + "time", clock());
+  }
+  function pushObjectives(){
+    if (!api) return;
+    MODULES.forEach((m, k) => {
+      const items = Q.filter(it => it.m === m), any = items.some(it => rec[it.key]);
+      const all = items.length && items.every(it => rec[it.key] && rec[it.key].c);
+      set("cmi.objectives." + k + ".score.raw", modScore(m));
+      set("cmi.objectives." + k + ".status", all ? "completed" : any ? "incomplete" : "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".score.raw", Math.round(100 * ch / chTotal));
+    set("cmi.objectives." + k + ".status", chn ? "completed" : "not attempted");
+  }
+  function save(){
+    const s = stats();
+    if (api){
+      set("cmi.core.score.min", 0); set("cmi.core.score.max", 100);
+      set("cmi.core.score.raw", s.mark);
+      set("cmi.core.lesson_status", s.done === s.total ? "completed" : "incomplete");
+      set("cmi.core.lesson_location", location);
+      set("cmi.suspend_data", pack());
+      pushObjectives();
+      commit();
+    } else {
+      try { localStorage.setItem(LS, pack()); } catch(e){}
+    }
+  }
+  /* SCORM 1.2 in Moodle creates list entries in order, so set every question and topic up once, in sequence */
+  function initLists(){
+    Q.forEach(it => {
+      const base = "cmi.interactions." + it.n + ".";
+      set(base + "id", qid(it));
+      set(base + "type", "fill-in");
+      set(base + "weighting", 1);
+      set(base + "correct_responses.0.pattern", clip(answerText(it.q)));
+    });
+    MODULES.forEach((m, k) => {
+      set("cmi.objectives." + k + ".id", CONFIG.code + "-" + m.id);
+      set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+      set("cmi.objectives." + k + ".status", "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".id", CONFIG.code + "-final-challenge");
+    set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+    set("cmi.objectives." + k + ".status", "not attempted");
+  }
+
+  function init(){
+    MODULES.forEach(m => { const b = m.blocks.find(b => b.type === "quiz"); (b ? b.qs : []).forEach((q, i) => Q.push({key: m.id + ":" + i, m, i, q, n: Q.length})); });
+    if (api){
+      try { api.LMSInitialize(""); } catch(e){}
+      name = get("cmi.core.student_name");
+      location = get("cmi.core.lesson_location");
+      unpack(get("cmi.suspend_data"));
+      const st = get("cmi.core.lesson_status");
+      const icount = parseInt(get("cmi.interactions._count"), 10) || 0;
+      if (icount < Q.length) initLists();
+      if (!st || st === "not attempted") set("cmi.core.lesson_status", "incomplete");
+      set("cmi.core.exit", "suspend");
+      commit();
+    } else {
+      try { unpack(localStorage.getItem(LS)); } catch(e){}
+    }
+  }
+  function finish(){
+    if (finished || !api) return;
+    finished = true;
+    set("cmi.core.session_time", hms(Date.now() - t0));
+    set("cmi.core.exit", "suspend");
+    save();
+    try { api.LMSFinish(""); } catch(e){}
+  }
+  window.addEventListener("pagehide", finish);
+  window.addEventListener("beforeunload", finish);
+
+  return {
+    init, stats, modScore,
+    get connected(){ return !!api; },
+    get name(){ return name; },
+    get location(){ return location; },
+    questions: () => Q,
+    rec: key => rec[key],
+    done: key => !!(rec[key] && rec[key].c),
+    record(key, ok, resp, revealed){
+      const it = Q.find(x => x.key === key); if (!it) return;
+      const r = rec[key] || (rec[key] = {t:0, w:0, c:0, f:0, v:0});
+      if (r.c) return;                       // already completed: further answers are practice
+      r.t++;
+      if (revealed){ r.w++; r.v = 1; }
+      else if (ok){ r.c = 1; if (r.t === 1) r.f = 1; }
+      else r.w++;
+      r.last = resp;
+      pushQuestion(it); save();
+    },
+    challenge(score, of){
+      chTotal = of || 10; chn++; if (score > ch) ch = score; save();
+    },
+    loc(id){ location = id; if (api){ set("cmi.core.lesson_location", id); commit(); } },
+    reset(){ if (api) return; Object.keys(rec).forEach(k => delete rec[k]); ch = 0; chn = 0; save(); }
+  };
+})();
+
+/* ---------- utilities ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function el(tag, attrs, html){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === "class") e.className = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ---------- progress (see track.js) ---------- */
+function modQuiz(m){ const b = m.blocks.find(b => b.type === "quiz"); return b ? b.qs : []; }
+function modDone(m){ return modQuiz(m).filter((q,i) => TRACK.done(m.id + ":" + i)).length; }
+
+/* ---------- C syntax highlighting ---------- */
+const KW = new Set("int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default".split(" "));
+const TOK = /(\/\/.*$|\/\*.*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^\s*#\s*\w+(?:\s*<[^>]*>)?|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g;
+function hl(line){
+  let out = "", last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(line))){
+    out += esc(line.slice(last, m.index));
+    const t = m[0]; let c = "";
+    if (t.startsWith("//") || t.startsWith("/*")) c = "c";
+    else if (t[0] === '"' || t[0] === "'") c = "s";
+    else if (/^\s*#/.test(t)) c = "p";
+    else if (KW.has(t)) c = "k";
+    else if (/^\d/.test(t)) c = "n";
+    else if (/^\s*\(/.test(line.slice(m.index + t.length))) c = "f";
+    out += c ? `<span class="tk-${c}">${esc(t)}</span>` : esc(t);
+    last = m.index + t.length;
+    if (t.length === 0) TOK.lastIndex++;
+  }
+  return out + esc(line.slice(last));
+}
+function defaultNote(code){
+  const t = code.trim();
+  if (/^[{}];?\s*(\/\/.*)?$/.test(t)) return "A curly brace marks where a block of statements starts or ends.";
+  if (/^#include\s*<stdio\.h>/.test(t)) return "Includes the standard input/output library, so printf() and scanf() can be used.";
+  if (/^#include\s*<string\.h>/.test(t)) return "Includes the string library (strcpy, strcmp, strlen, ...).";
+  if (/^int main\s*\(/.test(t)) return "main() is where every C program starts running.";
+  if (/^return 0;/.test(t)) return "Ends main() and reports that the program finished normally.";
+  if (/^else$/.test(t)) return "Runs the next statement when the if condition is false.";
+  if (/^printf\(/.test(t)) return "Prints to the screen. Each % placeholder is replaced by the matching value after the comma.";
+  return "Nothing tricky on this line. The lines with a marker on the left have the key explanations.";
+}
+
+/* ---------- code walkthrough component ---------- */
+function codeWalk(ex){
+  const lines = ex.code.split("\n").map(raw => {
+    const i = raw.indexOf(" ## ");
+    let code = i >= 0 ? raw.slice(0, i).replace(/\s+$/, "") : raw;
+    let note = i >= 0 ? raw.slice(i + 4).trim() : "";
+    let id = null;
+    const mm = note.match(/^@(\w+)\s*/);
+    if (mm){ id = mm[1]; note = note.slice(mm[0].length); }
+    return {code, note, id, explicit: !!note};
+  });
+  const wrap = el("div", {class:"block"});
+  wrap.classList.add("walkblock");
+  const titleRow = el("div", {class:"walkhead"});
+  titleRow.appendChild(el("h3", null, esc(ex.title)));
+  const bigBtn = el("button", {class:"btn small enlarge", type:"button", "aria-pressed":"false", title:"Show this code example full size"}, "⤢ Enlarge");
+  bigBtn.onclick = () => toggleBig(wrap, bigBtn);
+  titleRow.appendChild(bigBtn);
+  wrap.appendChild(titleRow);
+  if (ex.hint) wrap.appendChild(el("p", {class:"hint"}, ex.hint));
+  const walk = el("div", {class:"walk"});
+  const box = el("div", {class:"codebox"});
+  const ol = el("ol");
+  const btns = [];
+  lines.forEach((ln, idx) => {
+    const li = el("li");
+    const blank = !ln.code.trim();
+    const b = el(blank ? "span" : "button", {class:"ln" + (blank ? " blank" : "") + (ln.explicit ? " noted" : "")}, hl(ln.code) || " ");
+    if (!blank){
+      b.setAttribute("type","button");
+      b.setAttribute("aria-label", "Line " + (idx+1) + ": " + ln.code.trim());
+      b.addEventListener("click", () => showLine(idx));
+    }
+    btns.push(b); li.appendChild(b); ol.appendChild(li);
+  });
+  box.appendChild(ol); walk.appendChild(box);
+
+  const side = el("div", {class:"side"});
+  const exp = el("div", {class:"explain", "aria-live":"polite"}, `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`);
+  side.appendChild(exp);
+  walk.appendChild(side);
+  wrap.appendChild(walk);
+
+  function setOn(idx){ btns.forEach((b,i) => b.classList && b.classList.toggle("on", i === idx)); }
+  function noteOf(idx){ return lines[idx].note || defaultNote(lines[idx].code); }
+  function showLine(idx){
+    setOn(idx);
+    exp.innerHTML = `<div class="lbl">Line ${idx+1}</div><div class="txt">${noteOf(idx)}</div>`;
+  }
+
+  if (ex.trace || ex.runs){
+    const runs = ex.runs || [{label:"", trace:ex.trace}];
+    let steps = runs[0].trace;
+    let cur = -1;
+    if (ex.runs){
+      const pickRow = el("div", {class:"runpick"}, `<span class="stepc">Input:</span>`);
+      pickRow.appendChild(chipRow(runs.map(r => r.label), i => { steps = runs[i].trace; cur = -1; setOn(-1); markRan(-1); render(); }, 0));
+      side.appendChild(pickRow);
+    }
+    const ctrl = el("div", {class:"ctrl"});
+    const bStart = el("button", {class:"btn primary", type:"button"}, "Run step by step");
+    const bPrev = el("button", {class:"btn small", type:"button", "aria-label":"Previous step"}, "Back");
+    const bNext = el("button", {class:"btn small", type:"button", "aria-label":"Next step"}, "Next");
+    const bReset = el("button", {class:"btn small", type:"button"}, "Reset");
+    const cnt = el("span", {class:"stepc"});
+    ctrl.append(bStart, bPrev, bNext, bReset, cnt);
+    const memWrap = el("div");
+    const con = el("pre", {class:"console", "aria-live":"polite"});
+    side.append(ctrl, memWrap, con,
+      el("div", {class:"legend"}, CONFIG.legend));
+    const lineById = id => lines.findIndex(l => l.id === id);
+    function markRan(upto){
+      const set = new Set();
+      for (let i = 0; i <= upto; i++) set.add(lineById(steps[i].at));
+      btns.forEach((b, i) => b.classList && b.classList.toggle("ran", set.has(i)));
+    }
+    function render(){
+      const running = cur >= 0;
+      bStart.hidden = running; bPrev.hidden = bNext.hidden = bReset.hidden = !running;
+      bPrev.disabled = cur <= 0; bNext.disabled = cur >= steps.length - 1;
+      cnt.textContent = running ? `Step ${cur+1} of ${steps.length}` : "";
+      if (!running){
+        memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><td style="font-family:var(--sans);color:var(--muted)">Press Run step by step to start.</td></tr></table>`;
+        con.innerHTML = `<span class="lbl">Output</span>`;
+        return;
+      }
+      let mem = [], out = "";
+      for (let i = 0; i <= cur; i++){
+        if (steps[i].mem) mem = steps[i].mem;
+        else mem = mem.map(r => Object.assign({}, r, {f:(r.f||"").replace("c","")}));
+        if (steps[i].o) out += steps[i].o;
+      }
+      const s = steps[cur];
+      const li = lineById(s.at);
+      setOn(li); markRan(cur);
+      exp.innerHTML = `<div class="lbl">Step ${cur+1}: line ${li+1}</div><div class="txt">${s.say ? "<p style='margin:0 0 6px'><b>" + s.say + "</b></p>" : ""}${noteOf(li)}</div>`;
+      let rows = "";
+      const hasA = mem.some(r => r.a);
+      const nc = hasA ? 3 : 2;
+      if (!mem.length) rows = `<tr><td colspan="${nc}" style="font-family:var(--sans);color:var(--muted)">Nothing stored yet.</td></tr>`;
+      mem.forEach(r => {
+        if (r.f.includes("h")) { rows += `<tr class="frame"><td colspan="${nc}">${esc(r.n)}</td></tr>`; return; }
+        const p = r.f.includes("p");
+        rows += `<tr class="${r.f.includes("c") ? "chg" : ""}"><td>${esc(r.n)}</td><td class="v${p ? " p" : ""}">${esc(r.v)}${p && r.to ? ` <span class="to">→ ${esc(r.to)}</span>` : ""}</td>${hasA ? `<td class="a">${esc(r.a)}</td>` : ""}</tr>`;
+      });
+      memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><th>variable</th><th>value</th>${hasA ? "<th>address</th>" : ""}</tr>${rows}</table>`;
+      con.innerHTML = `<span class="lbl">Output</span>` + esc(out);
+    }
+    bStart.onclick = () => { cur = 0; render(); bNext.focus(); };
+    bNext.onclick = () => { if (cur < steps.length - 1){ cur++; render(); } };
+    bPrev.onclick = () => { if (cur > 0){ cur--; render(); } };
+    bReset.onclick = () => { cur = -1; setOn(-1); markRan(-1); exp.innerHTML = `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`; render(); bStart.focus(); };
+    render();
+  } else if (ex.output){
+    const bOut = el("button", {class:"btn", type:"button", "aria-expanded":"false"}, "Show output");
+    const con = el("pre", {class:"console"}); con.hidden = true;
+    con.innerHTML = `<span class="lbl">Output</span>` + esc(ex.output);
+    bOut.onclick = () => { con.hidden = !con.hidden; bOut.textContent = con.hidden ? "Show output" : "Hide output"; bOut.setAttribute("aria-expanded", String(!con.hidden)); };
+    side.append(el("div", {class:"ctrl"}), con);
+    side.children[1].appendChild(bOut);
+  }
+  if (ex.after) wrap.appendChild(el("p", {class:"hint", style:"margin:14px 0 0"}, ex.after));
+  return wrap;
+}
+
+/* ---------- quiz component ---------- */
+function norm(s){ return String(s).trim().replace(/^["']|["']$/g, "").replace(/\s+/g, " ").toLowerCase(); }
+function questionEl(q, key, onResult, oneShot, onAttempt){
+  const att = (ok, resp, rev) => { if (onAttempt) onAttempt(ok, resp, rev); };
+  const d = el("div", {class:"q"});
+  d.appendChild(el("p", {class:"qt"}, esc(q.q)));
+  if (q.code) d.appendChild(el("pre", null, q.code.split("\n").map(hl).join("\n")));
+  const fb = el("div", {"aria-live":"polite"});
+  let settled = false, tries = 0;
+  const done = (ok) => { if (!settled){ settled = true; onResult && onResult(ok, tries); } };
+  if (q.type === "text"){
+    const row = el("div", {class:"textans"});
+    const inp = el("input", {type:"text", "aria-label":"Your answer", autocomplete:"off", spellcheck:"false", placeholder:"Type your answer"});
+    const bt = el("button", {class:"btn", type:"button"}, "Check");
+    const show = el("button", {class:"btn small", type:"button"}, "Show answer"); show.hidden = true;
+    row.append(inp, bt, show); d.appendChild(row);
+    const check = () => {
+      if (settled || !inp.value.trim()) return;
+      tries++;
+      const ok = q.ans.some(a => norm(a) === norm(inp.value));
+      att(ok, inp.value.trim());
+      if (ok){
+        fb.innerHTML = `<div class="fb ok"><b>Correct.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; show.hidden = true; done(true);
+      } else if (oneShot){
+        fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${esc(q.ans[0])}.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; done(false);
+      } else {
+        fb.innerHTML = `<div class="fb no"><b>Not quite.</b>Trace it one line at a time and try again${tries > 1 ? ", or reveal the answer" : ""}.</div>`;
+        if (tries > 1) show.hidden = false;
+      }
+    };
+    bt.onclick = check;
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    show.onclick = () => { att(false, "", true); fb.innerHTML = `<div class="fb no"><b>Answer: ${esc(q.ans[0])}</b>${q.why}</div>`; inp.value = q.ans[0]; inp.disabled = bt.disabled = true; show.hidden = true; settled = true; };
+  } else {
+    const opts = q.opts.map(o => typeof o === "string" ? {t:o} : o);
+    const box = el("div", {class:"opts"});
+    const bs = opts.map((o, i) => {
+      const b = el("button", {class:"opt", type:"button"}, `<span class="k">${"ABCD"[i]}</span><span>${esc(o.t)}</span>`);
+      b.onclick = () => {
+        if (settled) return;
+        tries++;
+        att(i === q.a, "ABCD"[i] + ". " + o.t);
+        if (i === q.a){
+          b.classList.add("right");
+          bs.forEach(x => x.disabled = true);
+          fb.innerHTML = `<div class="fb ok"><b>${tries === 1 ? "Correct." : "Correct — you got there."}</b>${q.why}</div>`;
+          done(true);
+        } else {
+          b.classList.add("wrong"); b.disabled = true;
+          if (oneShot){
+            bs[q.a].classList.add("right"); bs.forEach(x => x.disabled = true);
+            fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${"ABCD"[q.a]}.</b>${o.fb ? o.fb + " " : ""}${q.why}</div>`;
+            done(false);
+          } else {
+            fb.innerHTML = `<div class="fb no"><b>Not quite.</b>${o.fb ? o.fb + " " : ""}Try another option.</div>`;
+          }
+        }
+      };
+      box.appendChild(b); return b;
+    });
+    d.appendChild(box);
+  }
+  d.appendChild(fb);
+  return d;
+}
+function quizBlock(m, qs){
+  const w = el("div", {class:"block"});
+  const head = el("h3", null, "Check your understanding");
+  const sc = el("p", {class:"hint"});
+  const upd = () => { const n = qs.filter((q,i) => TRACK.done(m.id + ":" + i)).length; sc.innerHTML = `<span class="score">${n} of ${qs.length}</span> answered correctly. Wrong answers explain why — keep trying until you get each one.`; };
+  w.append(head, sc);
+  qs.forEach((q, i) => {
+    const key = m.id + ":" + i;
+    const qe = questionEl(q, key, () => { upd(); renderNav(); }, false, (ok, resp, rev) => TRACK.record(key, ok, resp, rev));
+    restoreQuestion(qe, q, TRACK.rec(key));
+    w.appendChild(qe);
+  });
+  upd();
+  return w;
+}
+
+
+/* ---------- show a question in the state the student left it ---------- */
+function restoreQuestion(qe, q, r){
+  if (!r || !r.t) return;
+  const fb = qe.lastElementChild;
+  const tries = r.t + (r.t === 1 ? " try" : " tries");
+  if (r.c || r.v){
+    if (q.type === "text"){
+      const inp = qe.querySelector(".textans input");
+      if (inp){ inp.value = q.ans[0]; inp.disabled = true; }
+      qe.querySelectorAll(".textans button").forEach(b => { b.disabled = true; if (b.textContent === "Show answer") b.hidden = true; });
+    } else {
+      qe.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add("right"); });
+    }
+    fb.innerHTML = r.c
+      ? `<div class="fb ok"><b>✓ Answered correctly earlier${r.f ? " on the first try" : " (" + tries + ")"}.</b>${q.why}</div>`
+      : `<div class="fb no"><b>Answer revealed earlier: ${esc(q.type === "text" ? q.ans[0] : "ABCD"[q.a])}.</b>${q.why}</div>`;
+  } else {
+    qe.insertBefore(el("p", {class:"triedtag"}, `You've tried this ${r.t === 1 ? "once" : r.t + " times"} before and haven't got it yet. Have another go.`), qe.children[1]);
+  }
+}
+
+/* ---------- module rendering ---------- */
+function renderModule(m){
+  const main = $("#main");
+  main.innerHTML = "";
+  const head = el("div", {class:"mod-head"});
+  head.appendChild(el("h2", {tabindex:"-1", id:"modtitle"}, esc(m.title)));
+  head.appendChild(el("p", {class:"lead"}, esc(m.lead)));
+  main.appendChild(head);
+  m.blocks.forEach(b => {
+    if (b.type === "ideas"){
+      const w = el("div", {class:"block"}, `<h3>Key ideas</h3>`);
+      w.appendChild(el("ul", {class:"ideas"}, b.items.map(i => `<li>${i}</li>`).join("")));
+      main.appendChild(w);
+    } else if (b.type === "code") main.appendChild(codeWalk(b));
+    else if (b.type === "tool"){
+      const w = el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>`);
+      TOOLS[b.tool](w); main.appendChild(w);
+    } else if (b.type === "html"){
+      main.appendChild(el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>${b.html}`));
+    } else if (b.type === "pits"){
+      main.appendChild(el("div", {class:"block"}, `<h3>Common mistakes</h3><ul class="pits">${b.items.map(i => `<li>${i}</li>`).join("")}</ul>`));
+    } else if (b.type === "quiz") main.appendChild(quizBlock(m, b.qs));
+  });
+  addFlow(m.id);
+}
+function addFlow(id){
+  const ids = MODULES.map(m => m.id).concat(["challenge", "progress"]);
+  const i = ids.indexOf(id);
+  const f = el("div", {class:"flow"});
+  const title = x => x === "challenge" ? "Final challenge" : x === "progress" ? "My progress" : MODULES.find(m => m.id === x).title;
+  f.appendChild(i > 0 ? el("button", {class:"btn", type:"button", onclick:() => go(ids[i-1])}, "Previous: " + esc(title(ids[i-1]))) : el("span"));
+  if (i < ids.length - 1) f.appendChild(el("button", {class:"btn primary", type:"button", onclick:() => go(ids[i+1])}, "Next: " + esc(title(ids[i+1]))));
+  $("#main").appendChild(f);
+}
+
+/* ---------- final challenge ---------- */
+function renderChallenge(){
+  const main = $("#main"); main.innerHTML = "";
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">Final challenge</h2><p class="lead">Ten random questions from every module. One attempt each — this is how you find out what to revisit.</p>`));
+  const w = el("div", {class:"block"});
+  main.appendChild(w);
+  const start = () => {
+    const pool = [];
+    MODULES.forEach(m => modQuiz(m).forEach(q => pool.push({q, m})));
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const set = pool.slice(0, 10);
+    let idx = 0, score = 0; const missed = [];
+    const show = () => {
+      w.innerHTML = "";
+      if (idx >= set.length){
+        const mods = [...new Set(missed.map(x => x.m.id))];
+        TRACK.challenge(score, set.length);
+        w.innerHTML = `<h3>You scored ${score} out of ${set.length}</h3><p>${score === set.length ? "Every one right. You're ready for the lab test." : score >= 7 ? "Solid. Review the topics below to close the gaps." : "Worth another look at the topics below — step through their code examples again."}</p>`;
+        if (mods.length){
+          w.appendChild(el("p", {class:"hint"}, "Revisit:"));
+          const c = el("div", {class:"chips"});
+          mods.forEach(id => c.appendChild(el("button", {class:"chip", type:"button", onclick:() => go(id)}, esc(MODULES.find(m => m.id === id).title))));
+          w.appendChild(c);
+        }
+        w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Take a new set"));
+        return;
+      }
+      const it = set[idx];
+      w.appendChild(el("p", {class:"hint"}, `Question ${idx+1} of ${set.length} · from <b>${esc(it.m.title)}</b> · score so far ${score}`));
+      const next = el("button", {class:"btn primary", type:"button", style:"margin-top:12px"}, idx === set.length - 1 ? "See my result" : "Next question");
+      next.hidden = true;
+      next.onclick = () => { idx++; show(); };
+      w.appendChild(questionEl(it.q, null, ok => { if (ok) score++; else missed.push(it); next.hidden = false; next.focus(); }, true));
+      w.appendChild(next);
+    };
+    show();
+  };
+  w.innerHTML = `<h3>Ready?</h3><p>You'll see which topic each question comes from. At the end you get a score and links to the modules to revisit.</p>`;
+  w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Start the challenge"));
+  addFlow("challenge");
+}
+
+/* ---------- my progress ---------- */
+function niceName(n){ if (!n) return ""; const p = n.split(","); return p.length === 2 ? (p[1].trim() + " " + p[0].trim()) : n; }
+function renderMyProgress(){
+  const main = $("#main"); main.innerHTML = "";
+  const s = TRACK.stats();
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">My progress</h2><p class="lead">${TRACK.connected ? "Hi " + esc(niceName(TRACK.name)) + ". Your answers are being recorded in Moodle for your lecturer." : "This page isn't connected to Moodle, so this record is only stored in this browser."}</p>`));
+  const sum = el("div", {class:"block"});
+  sum.innerHTML = `<div class="stats">
+    <div><span class="big">${s.mark}%</span><span>Final mark</span></div>
+    <div><span class="big">${s.done}/${s.total}</span><span>Questions completed</span></div>
+    <div><span class="big">${s.tries}</span><span>Total attempts</span></div>
+    <div><span class="big">${s.wrong}</span><span>Wrong attempts</span></div>
+    <div><span class="big">${s.chn ? s.ch + "/" + s.chTotal : "–"}</span><span>Best final challenge${s.chn ? " (" + s.chn + " tr" + (s.chn > 1 ? "ies" : "y") + ")" : ""}</span></div></div>
+    <p class="hint" style="margin:14px 0 0">Final mark = questions answered correctly on the first attempt ÷ all ${s.total} questions. A question counts as completed once you get it right, even after several tries.</p>`;
+  main.appendChild(sum);
+  const tb = el("div", {class:"block"}, `<h3>By topic</h3>`);
+  let rows = "";
+  MODULES.forEach(m => {
+    const its = TRACK.questions().filter(it => it.m === m);
+    let d = 0, f = 0, t = 0, w = 0;
+    its.forEach(it => { const r = TRACK.rec(it.key); if (r){ t += r.t; w += r.w; if (r.c) d++; if (r.f) f++; } });
+    rows += `<tr><td><button class="linkbtn" type="button" data-go="${m.id}">${esc(m.title)}</button></td><td>${d}/${its.length}</td><td>${f}</td><td>${t}</td><td>${w}</td><td><b>${TRACK.modScore(m)}%</b></td></tr>`;
+  });
+  tb.innerHTML += `<div class="scroll"><table class="ref"><tr><th>Topic</th><th>Completed</th><th>First-try correct</th><th>Attempts</th><th>Wrong</th><th>Score</th></tr>${rows}</table></div>`;
+  tb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  main.appendChild(tb);
+  const det = el("div", {class:"block"}, `<details><summary><b>Every question</b></summary><div class="scroll" style="margin-top:10px"><table class="ref"><tr><th>Topic</th><th>#</th><th>Question</th><th>Attempts</th><th>Wrong</th><th>Status</th></tr>${
+    TRACK.questions().map(it => { const r = TRACK.rec(it.key) || {t:0,w:0};
+      const st = r.c ? (r.f ? `<span class="okc">First try</span>` : `<span class="okc">Completed</span>`) : r.v ? `<span class="warn">Answer revealed</span>` : r.t ? `<span class="warn">Not yet correct</span>` : `<span class="muted">Not attempted</span>`;
+      return `<tr><td>${esc(it.m.title)}</td><td>${it.i+1}</td><td>${esc(it.q.q)}</td><td>${r.t}</td><td>${r.w}</td><td>${st}</td></tr>`; }).join("")
+  }</table></div></details>`);
+  main.appendChild(det);
+  const ex = el("div", {class:"block"}, `<h3>Keep a copy</h3><p class="hint">Download your record as a spreadsheet file (CSV).</p>`);
+  ex.appendChild(el("button", {class:"btn primary", type:"button", onclick: downloadRecord}, "Download my record"));
+  main.appendChild(ex);
+  addFlow("progress");
+}
+function downloadRecord(){
+  const s = TRACK.stats(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [["Course topic", CONFIG.title], ["Student", niceName(TRACK.name) || "(not connected to Moodle)"], ["Exported", new Date().toLocaleString()],
+    ["Final mark (%)", s.mark], ["Questions completed", s.done + " of " + s.total], ["Total attempts", s.tries], ["Wrong attempts", s.wrong],
+    ["Best final challenge", s.chn ? s.ch + " of " + s.chTotal : "not taken"], [], ["Topic", "Question no.", "Question", "Attempts", "Wrong", "Completed", "First-try correct", "Answer revealed"]];
+  TRACK.questions().forEach(it => { const r = TRACK.rec(it.key) || {t:0,w:0,c:0,f:0,v:0}; lines.push([it.m.title, it.i + 1, it.q.q, r.t, r.w, r.c ? "Yes" : "No", r.f ? "Yes" : "No", r.v ? "Yes" : "No"]); });
+  const csv = "\ufeff" + lines.map(l => l.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = CONFIG.code + "-my-progress.csv";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- navigation ---------- */
+let current = MODULES[0].id;
+function renderNav(){
+  const nav = $("#nav");
+  let total = 0, got = 0;
+  const items = MODULES.map(m => {
+    const n = modQuiz(m).length, d = modDone(m); total += n; got += d;
+    const tick = d === n && n ? "✓" : d ? `${d}/${n}` : "";
+    return `<li><button type="button" data-id="${m.id}" ${m.id === current ? 'aria-current="true"' : ""}>${esc(m.title)}<span class="tick" aria-label="${d} of ${n} questions done">${tick}</span></button></li>`;
+  }).join("") + `<li class="final"><button type="button" data-id="challenge" ${current === "challenge" ? 'aria-current="true"' : ""}>Final challenge</button></li>`
+     + `<li class="final me"><button type="button" data-id="progress" ${current === "progress" ? 'aria-current="true"' : ""}>My progress</button></li>`;
+  const conn = TRACK.connected ? `<div class="conn on">● Saving to Moodle</div>` : `<div class="conn">○ Not connected to Moodle — saved in this browser only</div>`;
+  nav.innerHTML = `<h2>Topics</h2><ol>${items}</ol><div class="progress">${got} of ${total} questions correct<div class="bar"><i style="width:${total ? got/total*100 : 0}%"></i></div>${conn}</div>` + (TRACK.connected ? "" : `<button class="reset" type="button" id="resetp">Reset my progress</button>`);
+  nav.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
+  if ($("#resetp")) $("#resetp").onclick = () => { if (confirm("Clear all your saved answers?")){ TRACK.reset(); renderNav(); go(current); } };
+}
+function go(id){
+  current = id;
+  try { history.replaceState(null, "", "#" + id); } catch(e){}
+  TRACK.loc(id);
+  if (id === "challenge") renderChallenge();
+  else if (id === "progress") renderMyProgress();
+  else renderModule(MODULES.find(m => m.id === id) || MODULES[0]);
+  renderNav();
+  window.scrollTo(0, 0);
+  const t = $("#modtitle"); if (t) t.focus({preventScroll:true});
+}
+
+/* ---------- hero strip ---------- */
+function renderStrip(){
+  $("#strip").innerHTML = CONFIG.strip.map(c => `<div class="cell" tabindex="0" title="${esc(c.title||"")}"><div class="bits">${esc(c.top)}</div><div class="box">${esc(c.box)}</div><div class="ad">${esc(c.ad)}</div></div>`).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  TRACK.init();
+  renderStrip();
+  const valid = x => MODULES.some(m => m.id === x) || x === "challenge" || x === "progress";
+  const h = (location.hash || "").slice(1);
+  go(valid(h) ? h : valid(TRACK.location) ? TRACK.location : MODULES[0].id);
+});
+
+/* ---------- enlarge a code example to fill the lesson area ---------- */
+let bigOpen = null;
+function toggleBig(wrap, btn){
+  const on = !wrap.classList.contains("big");
+  if (bigOpen && bigOpen.wrap !== wrap) toggleBig(bigOpen.wrap, bigOpen.btn);
+  wrap.classList.toggle("big", on);
+  document.body.classList.toggle("bigopen", on);
+  btn.textContent = on ? "✕ Close" : "⤢ Enlarge";
+  btn.setAttribute("aria-pressed", String(on));
+  bigOpen = on ? {wrap, btn} : null;
+  if (on) { wrap.scrollTop = 0; btn.focus(); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && bigOpen) toggleBig(bigOpen.wrap, bigOpen.btn); });
+
+/* ---------- show / hide the topics sidebar ---------- */
+const NAVKEY = "lesson-nav-hidden";
+function setNav(hidden){
+  document.body.classList.toggle("navhidden", hidden);
+  const b = document.getElementById("navToggle");
+  if (b){ b.textContent = hidden ? "☰ Show topics" : "◂ Hide topics"; b.setAttribute("aria-expanded", String(!hidden)); }
+  try { localStorage.setItem(NAVKEY, hidden ? "1" : "0"); } catch(e){}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const layout = document.querySelector(".layout"); if (!layout) return;
+  const b = el("button", {id:"navToggle", class:"btn small navtoggle", type:"button", "aria-controls":"nav"});
+  b.onclick = () => setNav(!document.body.classList.contains("navhidden"));
+  layout.parentNode.insertBefore(b, layout);
+  let saved = null; try { saved = localStorage.getItem(NAVKEY); } catch(e){}
+  setNav(saved === null ? window.innerWidth < 1150 : saved === "1");
+});
+</script>
+</body>
+</html>

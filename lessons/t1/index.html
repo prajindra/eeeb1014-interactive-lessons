@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 1: Introduction to C — interactive notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{
+  --paper:#F4F6F9; --card:#FFFFFF; --ink:#16202C; --muted:#586374; --rule:#D8DEE7;
+  --code:#1A2030; --codeInk:#D8DFEB; --codeRule:#2A3246; --codeHi:#26314A;
+  --addr:#A8650A; --addrBg:#FFF1D6; --val:#146E57; --valBg:#DDF2EA;
+  --bad:#AE3520; --badBg:#FBE6E0; --focus:#2F6FEB; --sel:#2F6FEB;
+  --r:10px;
+  --sans:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.55 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.9em}
+p code,li code,td code{background:#E9EDF3;padding:.05em .35em;border-radius:4px}
+a{color:var(--focus)}
+
+/* hero */
+.hero{background:var(--ink);color:#fff;padding:28px 24px 26px}
+.hero-inner{max-width:1180px;margin:0 auto;display:flex;gap:32px;align-items:flex-end;flex-wrap:wrap;justify-content:space-between}
+.hero h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:#B9C3D2;max-width:56ch}
+.strip{display:flex;gap:0}
+.cell{width:52px;text-align:center}
+.cell .box{height:52px;border:1.5px solid #5E6B80;margin-left:-1.5px;display:grid;place-items:center;font:600 24px var(--mono);color:#fff;background:#1F2B3B;transition:background .15s}
+.cell:first-child .box{margin-left:0;border-radius:6px 0 0 6px}
+.cell:last-child .box{border-radius:0 6px 6px 0;color:#F3B54A}
+.cell .ad{font:11px var(--mono);color:#F3B54A;margin-top:5px}
+.cell .bits{font:10px var(--mono);color:#8A97AB;height:14px}
+.cell:hover .box,.cell:focus-visible .box{background:#2E3E57}
+.strip-cap{font-size:13px;color:#8A97AB;margin-top:6px}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:28px;padding:24px}
+nav{position:sticky;top:12px;align-self:start}
+nav h2{font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:600}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:m}
+nav li{counter-increment:m}
+nav li button{width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.3}
+nav li button::before{content:counter(m);font:600 12px var(--mono);color:var(--muted);min-width:18px}
+nav li.final button::before{content:"★";color:var(--addr)}
+nav li button:hover{background:#E8ECF2}
+nav li button[aria-current="true"]{background:var(--ink);color:#fff}
+nav li button[aria-current="true"]::before{color:#F3B54A}
+nav .tick{margin-left:auto;font-size:13px;color:var(--val)}
+nav li button[aria-current="true"] .tick{color:#7FE0BE}
+.progress{margin:14px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:#DDE3EB;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--val);width:0;transition:width .3s}
+.reset{margin:10px;font-size:13px;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0}
+
+main{min-width:0}
+.mod-head h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px;line-height:1.15}
+.mod-head .lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.block{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:20px 22px;margin:0 0 20px}
+.block h3{margin:0 0 10px;font-size:20px}
+.block > p,.block li{max-width:72ch}
+.ideas{margin:0;padding-left:1.2em}
+.ideas li{margin:.3em 0}
+.hint{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+
+/* code walkthrough */
+.walk{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.codebox{align-self:start;background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 0;overflow-x:auto;font:14px/1.6 var(--mono)}
+.codebox ol{list-style:none;margin:0;padding:0;counter-reset:ln}
+.codebox li{counter-increment:ln;display:flex}
+.codebox li::before{content:counter(ln);min-width:38px;padding-right:12px;text-align:right;color:#5F6B82;user-select:none;flex:none}
+.codebox .ln{all:unset;display:block;white-space:pre;padding:0 14px 0 6px;flex:1;cursor:pointer;border-left:3px solid transparent;font:inherit}
+.codebox .ln.blank{cursor:default}
+.codebox .ln.noted{border-left-color:#3A4A6A}
+.codebox .ln:hover:not(.blank){background:#222A3D}
+.codebox .ln.on{background:var(--codeHi);border-left-color:#F3B54A}
+.codebox .ln:focus-visible{outline:2px solid #8FB4FF;outline-offset:-2px}
+.tk-k{color:#82AAFF}.tk-s{color:#C3E88D}.tk-n{color:#F78C6C}.tk-c{color:#7C879C;font-style:italic}.tk-p{color:#C792EA}.tk-f{color:#FFCB6B}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.explain{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;min-height:92px;background:#FAFBFD}
+.explain .lbl{font-size:13px;color:var(--muted);margin-bottom:4px}
+.explain .txt{font-size:16px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:8px;padding:6px 14px;font-size:15px;font-weight:600}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:3px 10px;font-size:14px}
+.stepc{font:13px var(--mono);color:var(--muted)}
+.mem{width:100%;border-collapse:collapse;font-size:14px}
+.mem caption{text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
+.mem th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--rule);padding:4px 6px}
+.mem td{padding:5px 6px;border-bottom:1px solid #EEF1F5;font-family:var(--mono);font-size:13px;vertical-align:top}
+.mem td.v{color:var(--val);font-weight:600}
+.mem td.v.p{color:var(--addr)}
+.mem td.a{color:var(--addr)}
+.mem tr.frame td{font-family:var(--sans);font-size:12px;color:var(--muted);background:#F1F4F8;font-weight:600;padding:3px 6px}
+.mem tr.chg td{background:#FFF8E6}
+.mem tr.chg td.v{animation:pop .5s}
+@keyframes pop{from{background:#FFE3A3}to{background:#FFF8E6}}
+.mem .to{font-family:var(--sans);font-size:12px;color:var(--addr);font-weight:400}
+.console{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:10px 12px;font:13px/1.5 var(--mono);white-space:pre-wrap;min-height:44px;margin:0}
+.console .lbl{display:block;color:#7C879C;font-size:11px;margin-bottom:2px}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.legend b{font-weight:600}
+.legend .la{color:var(--addr)} .legend .lv{color:var(--val)}
+
+/* quiz */
+.q{border-top:1px solid var(--rule);padding:16px 0 4px}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q .qt{font-weight:600;margin:0 0 8px}
+.q pre{background:var(--code);color:var(--codeInk);border-radius:8px;padding:10px 14px;font:13.5px/1.55 var(--mono);overflow-x:auto;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{border:1.5px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 12px;text-align:left;font-size:16px;display:flex;gap:10px}
+.opt .k{font:600 13px var(--mono);color:var(--muted);padding-top:2px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.right{border-color:var(--val);background:var(--valBg)}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;border-radius:8px;padding:10px 14px;font-size:15.5px}
+.fb.ok{background:var(--valBg);color:#0E4B3B}
+.fb.no{background:var(--badBg);color:#6E210F}
+.fb b{display:block;margin-bottom:2px}
+.textans{display:flex;gap:8px;flex-wrap:wrap}
+.textans input,.field input,.field select{font:15px var(--mono);padding:7px 10px;border:1.5px solid var(--rule);border-radius:8px;min-width:0}
+.textans input{flex:1;min-width:200px}
+.score{font-weight:600}
+
+/* tools */
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.fields{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1.5px solid var(--rule);background:var(--card);border-radius:20px;padding:4px 12px;font:14px var(--mono)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cells{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 4px}
+.c{min-width:56px;text-align:center}
+.c .b{height:44px;border:1.5px solid #9AA6B8;margin-left:-1.5px;display:grid;place-items:center;font:600 16px var(--mono);background:#fff;padding:0 4px}
+.c:first-child .b{margin-left:0}
+.c .i{font:11px var(--mono);color:var(--muted);margin-top:3px}
+.c .x{font:11px var(--mono);color:var(--addr)}
+.c.nul .b{background:var(--addrBg);color:var(--addr)}
+.c.hot .b{background:var(--valBg);border-color:var(--val);position:relative;z-index:1}
+.c.cmp .b{background:#E4ECFF;border-color:var(--sel);position:relative;z-index:1}
+.c.dim .b{color:#B5BDC9;background:#F6F7F9}
+.c.over .b{background:var(--badBg);border-color:var(--bad);color:var(--bad);position:relative;z-index:1}
+.c.ptr .i{color:var(--addr);font-weight:700}
+.byte{width:22px;height:22px;border:1.5px solid var(--addr);background:var(--addrBg);margin-right:3px;border-radius:3px;display:inline-block}
+.readout{font-size:15.5px;margin-top:10px}
+.readout .big{font:600 20px var(--mono)}
+.warn{color:var(--bad);font-weight:600}
+.okc{color:var(--val);font-weight:600}
+.grid2d{display:inline-grid;grid-template-columns:repeat(2,52px);gap:0;margin-right:30px;vertical-align:top}
+.grid2d div{height:44px;border:1.5px solid #9AA6B8;margin:-.75px;display:grid;place-items:center;font:600 16px var(--mono);cursor:pointer;background:#fff}
+.grid2d div.hot{background:var(--valBg);border-color:var(--val);position:relative}
+.twod{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.layoutmem{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:start}
+.region{border:1.5px solid #9AA6B8;margin-top:-1.5px;padding:10px;text-align:center;font-weight:600;background:#fff;width:100%;display:block}
+.region.code{background:#FFF1D6}.region.glob{background:#E4ECFF}.region.heap{background:#DDF2EA;height:110px}.region.stack{background:#EDE6FA;height:110px;display:flex;align-items:flex-end;justify-content:center}
+.region.gap{height:40px;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#F1F4F8 6px,#F1F4F8 12px);font-weight:400;color:var(--muted);font-size:13px;cursor:default}
+.region:hover:not(.gap){filter:brightness(.96)}
+.region.flash-ok{outline:3px solid var(--val)}
+.region.flash-no{outline:3px solid var(--bad)}
+.item-card{border:1.5px dashed var(--ink);border-radius:8px;padding:10px 14px;font:15px var(--mono);background:#fff;margin:6px 0 10px;display:inline-block}
+.flow{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.pits{margin:0;padding-left:1.2em}
+.pits li{margin:.45em 0}
+table.ref{border-collapse:collapse;font-size:14.5px;width:100%}
+table.ref th,table.ref td{border-bottom:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+table.ref th{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.sr{position:absolute;left:-9999px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  nav{position:static}
+  nav ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:6px}
+  nav li button{white-space:nowrap}
+  .walk{grid-template-columns:1fr}
+  .layoutmem{grid-template-columns:1fr}
+  .cell{width:40px}.cell .box{height:42px;font-size:19px}
+  .block{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.la{color:var(--addr)}.lv{color:var(--val)}
+.muted{color:var(--muted)}
+
+[hidden]{display:none!important}
+.snip{font:14px/1.6 var(--mono);background:#E9EDF3;border-radius:8px;padding:8px 12px;margin:0 0 10px;overflow-x:auto;white-space:pre}
+
+.codebox .ln.ran{border-left-color:#3FB28F}
+.codebox .ln.ran.on{border-left-color:#F3B54A}
+.runpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.runpick .chips{margin:0}
+.cond{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:15px}
+.cond .st{font:600 13px var(--mono);padding:2px 8px;border-radius:6px;text-align:center}
+.st.t{background:var(--valBg);color:var(--val)}.st.f{background:var(--badBg);color:var(--bad)}.st.s{background:#EEF1F5;color:#8A94A6}
+.cond .skip{color:#9AA4B5}
+.numline{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.numline div{width:36px;text-align:center;border-radius:6px;padding:6px 0;font:600 14px var(--mono)}
+.numline .T{background:var(--valBg);color:var(--val)}.numline .F{background:#F1F3F6;color:#9AA4B5}
+.term{background:#0E121B;color:#E5E9F0;border-radius:8px;padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap;min-height:120px;max-height:300px;overflow:auto}
+.term .in{color:#F3B54A}.term .sys{color:#7C879C}
+.tt{border-collapse:collapse;font:14px var(--mono)}
+.tt th,.tt td{border:1px solid var(--rule);padding:5px 12px;text-align:center}
+.tt tr.hot td{background:var(--valBg);font-weight:600}
+.toggle{display:flex;gap:6px;align-items:center}
+
+.snip{background:var(--code);color:var(--codeInk)}
+
+nav li.me button::before{content:"Σ";color:var(--val)}
+.conn{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.conn.on{color:var(--val);font-weight:600}
+.donetag{font-size:13.5px;color:var(--val);margin:-2px 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stats > div{flex:1 1 150px;border:1px solid var(--rule);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stats .big{font:600 28px var(--mono)}
+.stats span:last-child{font-size:13.5px;color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0;color:var(--focus);text-decoration:underline;text-align:left;font:inherit}
+details summary{cursor:pointer}
+
+.triedtag{font-size:13.5px;color:#8A5A0C;background:#FFF4DD;border-radius:6px;padding:4px 10px;margin:-2px 0 8px;display:inline-block}
+
+/* ---------- wider code: enlarge, hide topics, stacking ---------- */
+.walkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.walkhead h3{margin:0}
+.walkblock{container-type:inline-size}
+.walk{grid-template-columns:minmax(0,1fr) minmax(240px,300px)}
+@container (max-width: 680px){ .walk{grid-template-columns:1fr} }
+/* long lines wrap with a hanging indent instead of disappearing off the right edge */
+.codebox .ln{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(6px + 4ch);text-indent:-4ch}
+.navtoggle{display:block;margin:14px auto 0;max-width:1180px;width:calc(100% - 48px);text-align:left;border-width:1px}
+body.navhidden .layout{grid-template-columns:1fr}
+body.navhidden nav{display:none}
+.walkblock.big{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow:auto;padding:18px 24px 30px;max-width:none}
+.walkblock.big .walk{grid-template-columns:minmax(0,1fr) 320px}
+.walkblock.big .codebox{font-size:15.5px;line-height:1.65}
+.walkblock.big .explain .txt{font-size:17px}
+.walkblock.big .walkhead{position:sticky;top:-18px;background:var(--card);padding:6px 0;z-index:2}
+body.bigopen{overflow:hidden}
+@media (max-width:760px){ .walkblock.big .walk{grid-template-columns:1fr} }
+</style>
+<style>.sitebar{background:#0E151F;color:#C9D3E0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 24px}
+.sitebar a{color:#fff;text-decoration:none;padding:4px 8px;border-radius:6px}.sitebar a:hover,.sitebar a:focus-visible{background:#26344A;outline:none}
+.sitebar .sp{flex:1}.sitebar .home{font-weight:600}@media print{.sitebar{display:none}}</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="Course"><a class="home" href="../../index.html">← EEEB1014 Programming for Engineers: all topics</a><span>Topic 1 of 8</span><span class="sp"></span><a href="../t2/index.html">Topic 2 ›</a></nav>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Topic 1: Introduction to C</h1>
+      <p>Your first program, variables, printf and scanf, escape sequences, arithmetic and assignment operators, and comments. Click any line of code to have it explained, step through programs to watch values change, and check yourself as you go.</p>
+    </div>
+    <div>
+      <div class="strip" id="strip" aria-label="The steps from writing C code to running it"></div>
+      <div class="strip-cap">Write the .c file, build it, and run it: it's loaded into RAM and the processor executes it.</div>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Topics"></nav>
+  <main id="main"></main>
+</div>
+<script>const CONFIG = {
+  store: "t1-intro-c-progress-v1",
+  code: "T1",
+  title: "Topic 1: Introduction to C",
+  legend: `<span><b class="lv">green</b> = current values</span><span>highlight = just changed</span><span><b style="color:#3FB28F">green bar</b> in code = lines that ran</span>`,
+  strip: [["c", "write"], ["⚙", "build"], ["exe", "file"], ["RAM", "load"], ["▶", "run"]].map((c, i) => ({top: "step " + (i + 1), box: c[0], ad: c[1], title: ["Write hello.c", "Build (compile) it", "An executable file is created", "Running loads it into RAM", "The processor executes it"][i]}))
+};
+function R(n, v, a, f, to){ return {n:n, v:v, a:a||"", f:f||"", to:to||""}; }
+function F(label){ return {n:label, f:"h"}; }
+function V(n, v, chg){ return R(n, String(v), "", chg ? "c" : ""); }
+
+const MODULES = [];
+
+/* ============ 1. FIRST PROGRAM ============ */
+MODULES.push({
+  id:"first", title:"Your first C program",
+  lead:"From typing code to seeing output: what happens, and what every line of Hello, world! means.",
+  blocks:[
+    {type:"ideas", items:[
+      "C is a <b>high-level language</b>: you write readable code, and a tool turns it into instructions the processor can run.",
+      "You write and save the code in a file ending in <code>.c</code>. <b>Building</b> it creates an executable file. When you <b>run</b> it, the program is loaded into RAM and the processor executes it.",
+      "Every C program has exactly <b>one</b> <code>main()</code> function, the <b>entry point</b> where execution starts.",
+      "Statements are the parts that actually do something, and each one ends with a semicolon <code>;</code>. Leaving it out breaks C's grammar, and the program won't build.",
+      "<code>{</code> and <code>}</code> come in pairs and mark where a block of code starts and ends. Empty lines are ignored; they're just for readability.",
+      "In this course we use <b>VS Code</b> to write, build and run programs. Bring your laptop to every class."
+    ]},
+    {type:"code", title:"Hello, world!",
+     hint:"Click each line to see what it does.",
+     code:String.raw`#include <stdio.h> ## A preprocessor directive (it starts with #). It includes the header file stdio.h, which declares printf(). Without it, the compiler warns that printf is undeclared.
+
+int main (void) ## The start of the main() function: the entry point, where the program begins running. Every C program has exactly one main().
+{ ## Opening brace: the start of main()'s block. Everything up to the matching } belongs to main().
+    printf("Hello, world!"); ## A statement. It calls printf() to print the text between the double quotes. The ; ends the statement.
+    return 0; ## Ends main(), which ends the program. 0 tells the operating system that everything went well.
+} ## Closing brace: the end of main().`,
+     output:"Hello, world!"},
+    {type:"tool", tool:"errorTool", title:"Try it: what happens when something is missing?"},
+    {type:"pits", items:[
+      "Forgetting the <code>;</code> at the end of a statement.",
+      "Copying code from slides or documents with curly quotes (“ ”). C needs straight quotes (\" \"), so <code>printf(“Hello”);</code> won't build.",
+      "Writing <code>Main</code> or <code>mian</code>: C is case-sensitive, and the program must have <code>main</code>.",
+      "Unmatched braces: every <code>{</code> needs its <code>}</code>."
+    ]},
+    {type:"quiz", qs:[
+      {q:"Where does a C program start running?", opts:["At the first line of the file","At main()","At the last function"], a:1, why:"main() is the entry point of every C program."},
+      {q:"Which file do you write your C code in?", opts:["a .exe file","a .c file","a .h file"], a:1, why:"You save code in a .c file. Building it creates the executable."},
+      {q:"What does #include <stdio.h> make available?", opts:["The main() function","printf() and scanf()","Variables"], a:1, why:"stdio.h declares the standard input/output functions."},
+      {q:"What ends most statements in C?", opts:[":",";","."], a:1, why:"The semicolon ends a statement."},
+      {q:"How many main() functions can a program have?", opts:["Exactly one","As many as needed","None"], a:0, why:"Exactly one, and it's where execution starts."}
+    ]}
+  ]
+});
+
+/* ============ 2. VARIABLES ============ */
+MODULES.push({
+  id:"variables", title:"Variables and data types",
+  lead:"Variables are named places in memory where your program keeps its data.",
+  blocks:[
+    {type:"ideas", items:[
+      "A <b>variable</b> is a location in memory that stores a value your program can read and change.",
+      "In C, every variable must be <b>declared</b> before use, with a data type and a name: <code>int sum;</code>",
+      "You can <b>initialise</b> it at the same time: <code>int integer1 = 10;</code>. Without an initial value, the variable holds an unknown leftover value.",
+      "You can declare several of the same type on one line: <code>int x, y, z = 10;</code>. Careful: here only z gets 10. x and y have no value yet.",
+      "Common types: <code>int</code> (whole numbers), <code>float</code> and <code>double</code> (real numbers; double is more precise), <code>char</code> (one character, in single quotes: <code>'h'</code>)."
+    ]},
+    {type:"code", title:"Adding two integers",
+     hint:"Run it step by step and watch the variables.",
+     code:String.raw`#include <stdio.h>
+
+int main (void)
+{
+    int integer1 = 10; ## @a Declare an int named integer1 and initialise it to 10.
+    int integer2 = 20; ## @b Declare integer2 and initialise it to 20. (Slide 13 says "= 10" here; that's a typo for 20.)
+    int sum; ## @c Declared with no initial value. Until it's assigned, sum holds an unknown value.
+
+    sum = integer1 + integer2; ## @d Add the two values (10 + 20) and store the answer, 30, in sum.
+    printf("integer1 + integer2 = %d", sum); ## @e %d is a placeholder for an int. It's replaced by the value of sum.
+
+    return 0;
+}`,
+     trace:[
+      {at:"a", mem:[V("integer1", 10, 1)]},
+      {at:"b", mem:[V("integer1", 10), V("integer2", 20, 1)]},
+      {at:"c", mem:[V("integer1", 10), V("integer2", 20), V("sum", "?", 1)], say:"sum exists, but its value is unknown until something is stored in it."},
+      {at:"d", mem:[V("integer1", 10), V("integer2", 20), V("sum", 30, 1)], say:"10 + 20 = 30 is stored in sum."},
+      {at:"e", o:"integer1 + integer2 = 30"}
+     ]},
+    {type:"html", title:"Common data types", html:`<div class="scroll"><table class="ref">
+      <tr><th>Type</th><th>Stores</th><th>Example</th></tr>
+      <tr><td><code>int</code></td><td>Whole numbers</td><td><code>int x = 10;</code></td></tr>
+      <tr><td><code>float</code></td><td>Real numbers</td><td><code>float y = 3.14159;</code></td></tr>
+      <tr><td><code>double</code></td><td>Real numbers, more precisely</td><td><code>double z = 22.44e2;</code> (= 2244.0)</td></tr>
+      <tr><td><code>char</code></td><td>One character</td><td><code>char letter = 'h';</code> &nbsp; <code>char symbol = '$';</code></td></tr>
+    </table></div>`},
+    {type:"tool", tool:"nameTool", title:"Try it: is this a valid variable name?"},
+    {type:"quiz", qs:[
+      {q:"What must you do before using a variable in C?", opts:["Print it","Declare it with a type and a name","Nothing"], a:1, why:"C needs every variable declared first, e.g. int sum;"},
+      {q:"int x, y, z = 10; — which variables hold 10?", opts:["x, y and z","Only z","Only x"], a:1, why:"The = 10 applies only to z. x and y are declared but not initialised."},
+      {q:"Which type stores a single character?", opts:["int","char","double"], a:1, why:"char stores one character, written in single quotes: 'A'."},
+      {q:"Which is a valid variable name?", opts:["2nd_value","total_marks","float","my-mark"], a:1, why:"Names start with a letter or underscore, use only letters, digits and _, and can't be keywords."},
+      {type:"text", q:"What does this print?", code:"int a = 7;\nint b = 5;\nint total;\ntotal = a + b;\nprintf(\"%d\", total);", ans:["12"], why:"7 + 5 = 12 is stored in total, then printed."}
+    ]}
+  ]
+});
+
+/* ============ 3. PRINTF ============ */
+MODULES.push({
+  id:"printf", title:"printf(): placeholders and formatting",
+  lead:"Print text, print values, and control exactly how numbers look.",
+  blocks:[
+    {type:"ideas", items:[
+      "The text in double quotes is the <b>format string</b>. printf prints it as it is, except for placeholders and escape sequences.",
+      "A <b>placeholder</b> starts with <code>%</code> and marks where a value goes. The values follow after the format string, separated by commas.",
+      "Placeholders: <code>%d</code> or <code>%i</code> for int, <code>%f</code> for float <b>and</b> double, <code>%c</code> for char.",
+      "Several values: one placeholder each, in order: <code>printf(\"value 1: %d, value 2: %f\", x, y);</code>",
+      "Format a number with <code>%[flags][width][.precision]specifier</code>. For example, <code>%.3f</code> gives 3 decimal places, <code>%10f</code> a width of 10, and <code>%+f</code> always shows the sign."
+    ]},
+    {type:"code", title:"Formatting pi",
+     hint:"Click each line, then compare with the output.",
+     code:String.raw`#include <stdio.h>
+
+int main (void)
+{
+    double pi = 3.14159;
+
+    printf("pi (no format): %f\n", pi); ## By default, %f prints 6 decimal places: 3.141590.
+    printf("pi (. precision): %.3f\n", pi); ## .3 sets the precision: 3 decimal places, rounded, giving 3.142.
+    printf("pi (width): %10f\n", pi); ## 10 sets the width: the number takes at least 10 characters, padded with spaces on the left.
+    printf("pi (+ symbol): %+f\n", pi); ## The + flag always prints the sign.
+    printf("pi (combined): %+10.4f\n", pi); ## Combined: sign, width 10, 4 decimal places.
+    return 0;
+}`,
+     output:"pi (no format): 3.141590\npi (. precision): 3.142\npi (width):   3.141590\npi (+ symbol): +3.141590\npi (combined):    +3.1416"},
+    {type:"tool", tool:"fmtTool", title:"Format lab: build a placeholder and see the result"},
+    {type:"quiz", qs:[
+      {q:"Which placeholder prints an int?", opts:["%f","%d","%c"], a:1, why:"%d (or %i) is for int."},
+      {q:"Which placeholder does printf use for a double?", opts:["%lf","%d","%f"], a:2, why:"printf uses %f for both float and double. (scanf is different: it needs %lf for double.)"},
+      {type:"text", q:"What does this print?", code:"double v = 2.5;\nprintf(\"%.2f\", v);", ans:["2.50"], why:".2 means exactly 2 decimal places."},
+      {type:"text", q:"What does this print?", code:"double t = 9.876;\nprintf(\"%.1f\", t);", ans:["9.9"], why:"One decimal place, rounded: 9.876 becomes 9.9."},
+      {q:"printf(\"%d and %d\", a); — what's wrong?", opts:["Nothing","Two placeholders, but only one value","%d can't be used twice"], a:1, why:"Each placeholder needs its own value: printf(\"%d and %d\", a, b);"}
+    ]}
+  ]
+});
+
+/* ============ 4. ESCAPE SEQUENCES ============ */
+MODULES.push({
+  id:"escapes", title:"Escape sequences: new lines and tabs",
+  lead:"printf never moves to a new line by itself. You decide where lines break.",
+  blocks:[
+    {type:"ideas", items:[
+      "printf does <b>not</b> add a new line at the end. Without one, the next printf continues on the same line.",
+      "An <b>escape sequence</b> starts with a backslash <code>\\</code> inside the quotes, and is replaced by its meaning.",
+      "<code>\\n</code> means new line, <code>\\t</code> means tab (jump to the next column), and <code>\\\\</code> prints one backslash.",
+      "You can mix escape sequences and placeholders in one format string. That's how you print neat tables."
+    ]},
+    {type:"code", title:"Where do the lines break?",
+     hint:"Step through and watch the output grow, one printf at a time.",
+     code:String.raw`#include <stdio.h>
+
+int main (void)
+{
+    printf("Line five."); ## @a No \n, so the cursor stays at the end of this line.
+    printf("Line six.\n"); ## @b Printed straight after "Line five." on the same line. The \n at the end moves to a new line.
+    printf("Line \n seven\n"); ## @c The \n in the middle breaks the line after "Line ". The space before "seven" is printed too.
+    printf("Line\teight\n"); ## @d \t jumps to the next tab column.
+    printf("Line nine. Print backslash char: \\ \n"); ## @e \\ prints a single backslash.
+
+    return 0;
+}`,
+     trace:[
+      {at:"a", o:"Line five.", say:"No new line yet."},
+      {at:"b", o:"Line six.\n", say:"\"Line six.\" lands on the same line as \"Line five.\", then \\n starts a new line."},
+      {at:"c", o:"Line \n seven\n", say:"\\n breaks the line in the middle of the text."},
+      {at:"d", o:"Line\teight\n"},
+      {at:"e", o:"Line nine. Print backslash char: \\ \n"}
+     ]},
+    {type:"code", title:"A table with \\t (slide 25, corrected)",
+     hint:"Click lines 11 and 13: the slide version has two mistakes there.",
+     code:String.raw`#include <stdio.h>
+
+int main (void)
+{
+    int x = 10, y = 20, sum = x + y; ## Several variables of one type on one line. sum is initialised with a calculation.
+    double pi = 3.142, r = 3;
+    double area, circumference = 2 * pi * r;
+
+    printf("No.\tCalculate\tResults\n"); ## Tabs line the columns up like a table.
+    printf("1.\tx+y\t\t%d\n", sum); ## Two tabs here because "x+y" is short.
+    area = pi * r * r; ## Area = pi × r². The slide writes pi * pi * r, which gives 29.616 instead of the correct 28.278.
+    printf("2.\tarea\t\t%f\n3.\tcircumference\t%f\n", area, circumference); ## One printf can print two lines and two values.
+    printf("4.\tvolume\t\t%f\n", 4.0/3*pi*r*r*r); ## Volume = 4/3 × pi × r³. Written as 4/3 (as on the slide), both are ints, so 4/3 is 1, not 1.333! That's why the slide shows 84.834. Writing 4.0/3 gives the correct 113.112.
+
+    return 0;
+}`,
+     output:"No.\tCalculate\tResults\n1.\tx+y\t\t30\n2.\tarea\t\t28.278000\n3.\tcircumference\t18.852000\n4.\tvolume\t\t113.112000"},
+    {type:"html", title:"Escape sequences", html:`<div class="scroll"><table class="ref">
+      <tr><th>Escape sequence</th><th>Meaning</th></tr>
+      <tr><td><code>\\n</code></td><td>New line</td></tr>
+      <tr><td><code>\\t</code></td><td>Tab (jump to the next column)</td></tr>
+      <tr><td><code>\\\\</code></td><td>Print one backslash</td></tr>
+    </table></div>`},
+    {type:"quiz", qs:[
+      {type:"text", q:"What does this print? Use a space only where one is printed.", code:"printf(\"Hi\");\nprintf(\"there\");", ans:["Hithere"], why:"No \\n and no space, so the two words join."},
+      {q:"How many lines does this print?", code:"printf(\"A\\nB\\nC\");", opts:["1","2","3"], a:2, why:"Each \\n starts a new line: A, B and C."},
+      {q:"Which prints a single backslash?", opts:["printf(\"\\\");","printf(\"\\\\\");","printf(\"/\");"], a:1, why:"\\\\ inside the quotes prints one \\."},
+      {q:"What is 4/3 in C when both are written as whole numbers?", opts:["1.333","1","2"], a:1, why:"Dividing two ints gives an int, so the decimal part is dropped. Use 4.0/3 to get 1.333."}
+    ]}
+  ]
+});
+
+/* ============ 5. SCANF ============ */
+MODULES.push({
+  id:"scanf", title:"scanf(): reading input",
+  lead:"Programs take input, process it, and produce output. scanf() is how the input gets in.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>scanf(format, &variable);</code> reads from the keyboard and stores the value in a variable. It's declared in <code>&lt;stdio.h&gt;</code>.",
+      "The <b>format string</b> uses placeholders, like printf, to say what kind of data to read.",
+      "<code>&amp;x</code> means \"the location of x\": it tells scanf where to store the value. Forgetting <code>&amp;</code> is a classic bug.",
+      "Placeholders are the same as printf's, <b>except double</b>: scanf needs <code>%lf</code> (lowercase L, f) for a double. float uses %f.",
+      "Always print a <b>prompt</b> before scanf, so the user knows what to type.",
+      "Other characters in the format must be typed too: <code>scanf(\"%d,%d\", &amp;x, &amp;y);</code> expects two numbers separated by a comma."
+    ]},
+    {type:"html", title:"printf vs scanf placeholders", html:`<div class="scroll"><table class="ref">
+      <tr><th>Data type</th><th>printf()</th><th>scanf()</th></tr>
+      <tr><td><code>int</code></td><td><code>%d</code> or <code>%i</code></td><td><code>%d</code> or <code>%i</code></td></tr>
+      <tr><td><code>float</code></td><td><code>%f</code></td><td><code>%f</code></td></tr>
+      <tr><td><code>double</code></td><td><code>%f</code></td><td><b><code>%lf</code></b></td></tr>
+      <tr><td><code>char</code></td><td><code>%c</code></td><td><code>%c</code></td></tr>
+    </table></div>`},
+    {type:"code", title:"Read two numbers and add them",
+     hint:"Pick the input and step through.",
+     code:String.raw`#include <stdio.h>
+
+int main (void)
+{
+    int x, y, sum = 0; ## @a Variables to store the input. sum starts at 0.
+
+    printf("x: "); ## @p1 A prompt, so the user knows what to type.
+    scanf("%d", &x); ## @s1 Wait for the user to type an int, then store it at the location of x (&x).
+    printf("y: "); ## @p2
+    scanf("%d", &y); ## @s2 Wait for the second number and store it at the location of y.
+    sum = x + y; ## @c Add the two inputs and store the answer in sum.
+    printf("sum: %d", sum); ## @o
+
+    return 0;
+}`,
+     runs:[
+      {label:"5 and 7", trace:[
+        {at:"a", mem:[V("x", "?", 1), V("y", "?", 1), V("sum", 0, 1)]},
+        {at:"p1", o:"x: "},
+        {at:"s1", mem:[V("x", 5, 1), V("y", "?"), V("sum", 0)], o:"5\n", say:"The program pauses until the user types 5 and presses Enter."},
+        {at:"p2", o:"y: "},
+        {at:"s2", mem:[V("x", 5), V("y", 7, 1), V("sum", 0)], o:"7\n"},
+        {at:"c", mem:[V("x", 5), V("y", 7), V("sum", 12, 1)]},
+        {at:"o", o:"sum: 12"}]},
+      {label:"-3 and 10", trace:[
+        {at:"a", mem:[V("x", "?", 1), V("y", "?", 1), V("sum", 0, 1)]},
+        {at:"p1", o:"x: "},
+        {at:"s1", mem:[V("x", -3, 1), V("y", "?"), V("sum", 0)], o:"-3\n"},
+        {at:"p2", o:"y: "},
+        {at:"s2", mem:[V("x", -3), V("y", 10, 1), V("sum", 0)], o:"10\n"},
+        {at:"c", mem:[V("x", -3), V("y", 10), V("sum", 7, 1)]},
+        {at:"o", o:"sum: 7"}]}
+     ]},
+    {type:"code", title:"Reading \"x,y\" in one go",
+     hint:"Try both inputs: the comma in the format must be typed.",
+     code:String.raw`#include <stdio.h>
+
+int main (void)
+{
+    int x, y, sum = 0; ## @a Declare three ints. x and y get their values from scanf; sum starts at 0.
+
+    printf("x,y: "); ## @p
+    scanf("%d,%d", &x, &y); ## @s The format "%d,%d" expects an int, then a comma, then another int, e.g. 5,7.
+    sum = x + y; ## @c Add the two inputs and store the answer in sum.
+    printf("sum: %d", sum); ## @o
+
+    return 0;
+}`,
+     runs:[
+      {label:"user types 5,7", trace:[
+        {at:"a", mem:[V("x", "?", 1), V("y", "?", 1), V("sum", 0, 1)]},
+        {at:"p", o:"x,y: "},
+        {at:"s", mem:[V("x", 5, 1), V("y", 7, 1), V("sum", 0)], o:"5,7\n", say:"The input matches the format: 5, a comma, 7."},
+        {at:"c", mem:[V("x", 5), V("y", 7), V("sum", 12, 1)]},
+        {at:"o", o:"sum: 12"}]},
+      {label:"user types 5 7", trace:[
+        {at:"a", mem:[V("x", "?", 1), V("y", "?", 1), V("sum", 0, 1)]},
+        {at:"p", o:"x,y: "},
+        {at:"s", mem:[V("x", 5, 1), V("y", "?"), V("sum", 0)], o:"5 7\n", say:"scanf reads 5, then expects a comma but finds a space, so it stops. y never gets a value!"},
+        {at:"c", mem:[V("x", 5), V("y", "?"), V("sum", "garbage", 1)], say:"y still holds an unknown value, so sum is meaningless. (In one test run this printed sum: -254940907.)"},
+        {at:"o", o:"sum: ???"}]}
+     ]},
+    {type:"code", title:"Body Mass Index with double (slide 35)",
+     code:String.raw`#include <stdio.h>
+
+int main (void)
+{
+    double height_m, weight_kg;
+    double BMI = 0;
+
+    printf("height (m): ");
+    scanf("%lf", &height_m); ## %lf, because height_m is a double. With %f, scanf would store the wrong value.
+    printf("weight (kg): ");
+    scanf("%lf", &weight_kg);
+    BMI = weight_kg / (height_m * height_m); ## The brackets make sure height is squared before dividing.
+    printf("BMI: %f", BMI); ## printf uses %f for a double. (The slide prints "MBI", a typo.)
+
+    return 0;
+}`,
+     output:"height (m): 1.82\nweight (kg): 76\nBMI: 22.944089"},
+    {type:"tool", tool:"scanTool", title:"scanf lab: what gets stored?"},
+    {type:"quiz", qs:[
+      {q:"In scanf(\"%d\", &x); what does &x mean?", opts:["The value of x","The location of x in memory","x times 2"], a:1, why:"scanf needs to know where to store the value."},
+      {q:"Which placeholder reads a double with scanf?", opts:["%f","%lf","%d"], a:1, why:"scanf needs %lf for double (printf uses %f)."},
+      {q:"With scanf(\"%d,%d\", &a, &b); what should the user type?", opts:["3 4","3,4","3;4"], a:1, why:"The comma in the format must appear in the input."},
+      {q:"What's wrong with scanf(\"%d\", x);?", opts:["Nothing","The & is missing","%d should be %i"], a:1, why:"Without &, scanf doesn't know where x is, and the program may crash."},
+      {q:"Why print a prompt before scanf?", opts:["scanf needs it to work","So the user knows what to type","To clear the screen"], a:1, why:"Without a prompt, the program just waits silently."}
+    ]}
+  ]
+});
+
+/* ============ 6. ARITHMETIC ============ */
+MODULES.push({
+  id:"arithmetic", title:"Arithmetic operators",
+  lead:"+, −, *, /, % and ++/−−, plus the two classic surprises: integer division and missing brackets.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>+</code> add, <code>-</code> subtract, <code>*</code> multiply (not x), <code>/</code> divide, <code>%</code> remainder (modulus).",
+      "<b>int ÷ int gives an int</b>: <code>9/2</code> is 4, not 4.5. Make one side a decimal (<code>9.0/2</code>) to get 4.5.",
+      "<code>%</code> gives the remainder: <code>9 % 2</code> is 1 (9 ÷ 2 = 4 remainder 1), and <code>2 % 9</code> is 2.",
+      "<code>x++</code> adds 1 to x, and <code>x--</code> subtracts 1.",
+      "<code>*</code>, <code>/</code> and <code>%</code> are done before <code>+</code> and <code>-</code>. <b>Use brackets</b> in formulas: <code>(R1 * R2) / (R1 + R2)</code>.",
+      "Spaces don't matter: <code>x=9+2</code> is the same as <code>x = 9 + 2</code>."
+    ]},
+    {type:"tool", tool:"opTool", title:"Try it: the five operators on two integers"},
+    {type:"code", title:"++, --, * and %",
+     hint:"Step through and watch x and y change.",
+     code:String.raw`#include <stdio.h>
+
+int main (void)
+{
+    int x = 0, y = 10, prod = 0, remain; ## @a Declare four ints and initialise three of them. remain gets its value later.
+
+    x++; /*increase x by 1*/ ## @b ++ adds 1 to x: 0 becomes 1.
+    printf("x: %d\n", x); ## @c
+    y--; /*reduce y by 1*/ ## @d -- subtracts 1 from y: 10 becomes 9.
+    printf("y: %d\n", y); ## @e
+    prod = x * y; ## @f * multiplies: 1 × 9 = 9 is stored in prod.
+    printf("x * y: %d\n", prod); ## @g
+    remain = y % x; ## @h 9 % 1: 9 divided by 1 is 9 remainder 0.
+    printf("y%%x: %d\n", remain); ## @i To print a % sign itself, printf needs %%.
+    return 0;
+}`,
+     trace:[
+      {at:"a", mem:[V("x", 0, 1), V("y", 10, 1), V("prod", 0, 1), V("remain", "?", 1)]},
+      {at:"b", mem:[V("x", 1, 1), V("y", 10), V("prod", 0), V("remain", "?")]},
+      {at:"c", o:"x: 1\n"},
+      {at:"d", mem:[V("x", 1), V("y", 9, 1), V("prod", 0), V("remain", "?")]},
+      {at:"e", o:"y: 9\n"},
+      {at:"f", mem:[V("x", 1), V("y", 9), V("prod", 9, 1), V("remain", "?")]},
+      {at:"g", o:"x * y: 9\n"},
+      {at:"h", mem:[V("x", 1), V("y", 9), V("prod", 9), V("remain", 0, 1)]},
+      {at:"i", o:"y%x: 0\n"}
+     ]},
+    {type:"code", title:"Why brackets matter: parallel resistors",
+     hint:"Click the two Rp lines and compare the results.",
+     code:String.raw`double R1 = 10, R2 = 20, Rs = 0, Rp = 0;
+Rs = R1 + R2;
+printf("Rseries: %f\n", Rs);
+Rp = (R1 * R2) / (R1 + R2); ## Correct: 200 / 30 = 6.666667.
+printf("Rparallel: %f\n", Rp);
+Rp = R1 * R2 / R1 + R2; ## Wrong: without brackets this is ((R1 * R2) / R1) + R2 = (200 / 10) + 20 = 40.
+printf("Wrong Rparallel: %f\n", Rp);`,
+     output:"Rseries: 30.000000\nRparallel: 6.666667\nWrong Rparallel: 40.000000"},
+    {type:"quiz", qs:[
+      {type:"text", q:"What does printf(\"%d\", 17 / 5); print?", ans:["3"], why:"Integer division drops the decimal part: 17 ÷ 5 = 3.4, giving 3."},
+      {type:"text", q:"What does printf(\"%d\", 17 % 5); print?", ans:["2"], why:"17 = 3 × 5 + 2, so the remainder is 2."},
+      {type:"text", q:"What does printf(\"%d\", 2 + 3 * 4); print?", ans:["14"], why:"* comes first: 3 × 4 = 12, then 2 + 12 = 14."},
+      {q:"int x = 9; x--; — what is x?", opts:["10","8","9"], a:1, why:"-- subtracts 1."},
+      {q:"Which gives 4.5?", opts:["9/2","9.0/2","9%2"], a:1, why:"One decimal operand makes the division a decimal division."}
+    ]}
+  ]
+});
+
+/* ============ 7. ASSIGNMENT ============ */
+MODULES.push({
+  id:"assignment", title:"Assignment and compound operators",
+  lead:"In C, = means \"store\", not \"is equal to\". That's why a = a + 1 makes perfect sense.",
+  blocks:[
+    {type:"ideas", items:[
+      "<code>=</code> is the <b>assignment</b> operator: work out the right-hand side, then store it in the variable on the left.",
+      "So <code>a = a + 1;</code> means: take a's current value, add 1, and store the result back in a.",
+      "<b>Compound</b> operators are shortcuts: <code>c += 7</code> means <code>c = c + 7</code>. The same goes for <code>-=</code>, <code>*=</code>, <code>/=</code> and <code>%=</code>.",
+      "Write the arithmetic symbol <b>first</b>: <code>+=</code>, not <code>=+</code>. (<code>c =+ 7</code> means c = +7.)"
+    ]},
+    {type:"code", title:"Three ways to change a value",
+     hint:"Step through and watch a, b and c.",
+     code:String.raw`#include <stdio.h>
+
+int main (void)
+{
+    int a = 1, b = 1, c = 1; ## @a Three ints, all starting at 1.
+    a = a + 1; ## @b Not maths! Take a (1), add 1, and store 2 back in a.
+    printf("a: %d\n", a); ## @c
+    b += 1; /*equivalent to b=b+1*/ ## @d += is a shortcut: b = b + 1, so b becomes 2.
+    printf("b: %d\n", b); ## @e
+    c *= 3; /*equivalent to c=c*3*/ ## @f *= is a shortcut: c = c * 3, so c becomes 3.
+    printf("c: %d\n", c); ## @g
+    return 0;
+}`,
+     trace:[
+      {at:"a", mem:[V("a", 1, 1), V("b", 1, 1), V("c", 1, 1)]},
+      {at:"b", mem:[V("a", 2, 1), V("b", 1), V("c", 1)]},
+      {at:"c", o:"a: 2\n"},
+      {at:"d", mem:[V("a", 2), V("b", 2, 1), V("c", 1)]},
+      {at:"e", o:"b: 2\n"},
+      {at:"f", mem:[V("a", 2), V("b", 2), V("c", 3, 1)]},
+      {at:"g", o:"c: 3\n"}
+     ]},
+    {type:"tool", tool:"assignTool", title:"Try it: apply operators to c, one after another"},
+    {type:"quiz", qs:[
+      {type:"text", q:"int c = 9; c += 7; — what is c?", ans:["16"], why:"c = c + 7 = 16."},
+      {type:"text", q:"int c = 9; c %= 5; — what is c?", ans:["4"], why:"c = c % 5 = 4 (9 ÷ 5 = 1 remainder 4)."},
+      {q:"x *= 2 + 3; with x = 4. What is x?", opts:["11","20","14"], a:1, why:"The right side is worked out first: x = x * (2 + 3) = 20."},
+      {q:"What does a = b; do?", opts:["Checks whether a equals b","Copies the value of b into a","Copies a into b"], a:1, why:"Assignment stores the right side in the left side."}
+    ]}
+  ]
+});
+
+/* ============ 8. COMMENTS ============ */
+MODULES.push({
+  id:"comments", title:"Comments",
+  lead:"Notes in your code for humans. The compiler ignores them.",
+  blocks:[
+    {type:"ideas", items:[
+      "Comments explain your code to you, your teammates and your lecturer. They're removed before compiling, so they never run.",
+      "<code>/* ... */</code> can span several lines. Everything between <code>/*</code> and <code>*/</code> is a comment.",
+      "<code>//</code> starts a single-line comment that runs to the end of the line.",
+      "Good comments say <b>why</b>, or what a block does, not what every obvious line does."
+    ]},
+    {type:"code", title:"A commented program (slide 43)",
+     hint:"Click the comment lines.",
+     code:String.raw`/* ## Start of a multi-line comment.
+Program to calculate
+circumference of circle
+*/ ## End of the comment. Lines 1–4 are all ignored by the compiler.
+
+#include <stdio.h>
+
+int main (void)
+{
+    int r;
+    double circ = 0;
+    //read r value ## A single-line comment: from // to the end of the line.
+    printf("Enter r: ");
+    scanf("%d", &r);
+    /* calculate circumference = 2*pi*r */ ## /* */ can also be used on one line.
+    circ = 2 * 3.14159 * r;
+    //print circumference
+    printf("Circumference: %f", circ);
+    return 0;
+}`,
+     output:"Enter r: 5\nCircumference: 31.415900"},
+    {type:"quiz", qs:[
+      {q:"Which line is a comment?", opts:["# include","// total of marks","printf(\"// hi\");"], a:1, why:"// starts a comment. Inside quotes, // is just text that gets printed."},
+      {q:"Do comments affect how the program runs?", opts:["Yes, they slow it down","No, they are removed before compiling"], a:1, why:"The compiler never sees them."},
+      {q:"How does a multi-line comment end?", opts:["*/","//","/*"], a:0, why:"/* starts it and */ ends it."}
+    ]}
+  ]
+});
+
+const TOOLS = {};
+function cellsHTML(items){
+  return `<div class="cells">` + items.map(it => `<div class="c ${it.cls||""}"><div class="b">${esc(it.v)}</div><div class="i">${esc(it.i||"")}</div>${it.x ? `<div class="x">${esc(it.x)}</div>` : ""}</div>`).join("") + `</div>`;
+}
+function chipRow(labels, onPick, start){
+  const row = el("div", {class:"chips", role:"group"});
+  const bs = labels.map((l, i) => {
+    const b = el("button", {class:"chip", type:"button", "aria-pressed": String(i === start)}, esc(l));
+    b.onclick = () => { bs.forEach(x => x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); onPick(i); };
+    row.appendChild(b); return b;
+  });
+  return row;
+}
+function field(label, input){ const l = el("label", {class:"field"}, esc(label)); l.appendChild(input); return l; }
+const visSpaces = s => s.replace(/ /g, "·");
+
+/* ---------- what happens when something is missing ---------- */
+TOOLS.errorTool = function(w){
+  const C = [
+    {label:"Correct program", code:'#include <stdio.h>\n\nint main (void)\n{\n    printf("Hello, world!");\n    return 0;\n}', bad:-1, msg:"Builds and runs.", out:"Hello, world!"},
+    {label:"Missing ;", code:'#include <stdio.h>\n\nint main (void)\n{\n    printf("Hello, world!")\n    return 0;\n}', bad:4, msg:"error: expected ';' before 'return'", why:"Every statement must end with ;. The compiler notices at the next line, so the error points just after the real mistake."},
+    {label:"Missing #include", code:'\n\nint main (void)\n{\n    printf("Hello, world!");\n    return 0;\n}', bad:4, msg:"warning: implicit declaration of function 'printf'", why:"Without <stdio.h>, the compiler doesn't know printf. Some compilers still run the program, but the warning means something is wrong; newer compilers refuse."},
+    {label:"Misspelled main", code:'#include <stdio.h>\n\nint mian (void)\n{\n    printf("Hello, world!");\n    return 0;\n}', bad:2, msg:"undefined reference to `main'", why:"The program has no main(), so there is no entry point. Names are case-sensitive and must be spelled exactly."},
+    {label:"Missing }", code:'#include <stdio.h>\n\nint main (void)\n{\n    printf("Hello, world!");\n    return 0;\n', bad:6, msg:"error: expected declaration or statement at end of input", why:"The { opened on line 4 is never closed, so the compiler reaches the end of the file still inside main()."},
+    {label:"Curly quotes", code:'#include <stdio.h>\n\nint main (void)\n{\n    printf(“Hello, world!”);\n    return 0;\n}', bad:4, msg:"error: stray '\\342' in program", why:"“ ” are typographic quotes from Word or PowerPoint. C only understands straight quotes \" \". Retype them in the editor."}
+  ];
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Choose a version of Hello, world! and see what the compiler says. The problem line is highlighted."),
+    chipRow(C.map(c => c.label), i => draw(i), 0), out);
+  function draw(k){
+    const c = C[k];
+    const lines = c.code.split("\n");
+    out.innerHTML = `<div class="codebox" style="max-width:560px"><ol>${lines.map((l, i) => `<li><span class="ln${i === c.bad ? " on" : ""}">${hl(l) || " "}</span></li>`).join("")}</ol></div>`
+      + (c.bad < 0 ? `<pre class="console" style="max-width:560px;margin-top:10px"><span class="lbl">Output</span>${esc(c.out)}</pre><p class="readout okc">${c.msg}</p>`
+         : `<pre class="console" style="max-width:560px;margin-top:10px;color:#FCA5A5"><span class="lbl">Compiler message</span>${esc(c.msg)}</pre><p class="readout">${esc(c.why)}</p>`);
+  }
+  draw(0);
+};
+
+/* ---------- identifier checker ---------- */
+TOOLS.nameTool = function(w){
+  const KEYWORDS = "auto break case char const continue default do double else enum extern float for goto if int long register return short signed sizeof static struct switch typedef union unsigned void volatile while".split(" ");
+  const inp = el("input", {type:"text", value:"total_marks", style:"width:240px;font:15px var(--mono)", "aria-label":"Variable name"});
+  const f = el("div", {class:"fields"}); f.appendChild(field("Type a variable name", inp));
+  const ex = el("div", {class:"chips"});
+  ["total_marks", "2nd_value", "my-mark", "float", "_count", "Total Marks", "x", "sum2"].forEach(n => { const b = el("button", {class:"chip", type:"button"}, esc(n)); b.onclick = () => { inp.value = n; draw(); }; ex.appendChild(b); });
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Rules: letters, digits and _ only; it can't start with a digit; and it can't be a C keyword. Or tap an example."), f, ex, out);
+  function draw(){
+    const n = inp.value;
+    const errs = [], style = [];
+    if (!n) errs.push("A name can't be empty.");
+    else {
+      if (/^[0-9]/.test(n)) errs.push("It starts with a digit. Names must start with a letter or _.");
+      const bad = [...new Set(n.replace(/[A-Za-z0-9_]/g, ""))];
+      if (bad.length) errs.push("It contains " + bad.map(c => c === " " ? "a space" : "'" + c + "'").join(", ") + ". Only letters, digits and _ are allowed.");
+      if (KEYWORDS.includes(n)) errs.push("\"" + n + "\" is a C keyword (a reserved word).");
+      if (!errs.length){
+        if (/[A-Z]/.test(n)) style.push("Valid, but the course style is lowercase, e.g. " + n.toLowerCase() + ".");
+        if (n.length === 1) style.push("Valid, but a meaningful name (e.g. count, total) is easier to understand.");
+      }
+    }
+    out.innerHTML = errs.length ? `<p class="readout"><span class="big warn">✗ Not valid</span><br>${errs.map(esc).join("<br>")}</p>`
+      : `<p class="readout"><span class="big okc">✓ Valid name</span>${style.length ? "<br>" + style.map(esc).join("<br>") : "<br>It also follows the style guide: meaningful, lowercase, with _ between words."}</p>`;
+  }
+  inp.oninput = draw; draw();
+};
+
+/* ---------- printf format lab ---------- */
+TOOLS.fmtTool = function(w){
+  const val = el("input", {type:"number", value:"3.14159", step:"any", style:"width:130px"});
+  const width = el("input", {type:"number", value:"10", min:"0", max:"20", style:"width:80px"});
+  const prec = el("input", {type:"number", value:"2", min:"0", max:"10", style:"width:80px"});
+  const plus = el("input", {type:"checkbox"}); const minus = el("input", {type:"checkbox"});
+  const f = el("div", {class:"fields"});
+  f.append(field("Value (double)", val), field("Width (blank = none)", width), field("Precision (blank = default 6)", prec));
+  const l1 = el("label", {class:"toggle"}); l1.append(plus, document.createTextNode(" + flag (always show sign)"));
+  const l2 = el("label", {class:"toggle"}); l2.append(minus, document.createTextNode(" - flag (left-align)"));
+  f.append(l1, l2);
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Build a %f placeholder. Spaces in the output are shown as · so you can count them. The | marks show where the field starts and ends."), f, out);
+  function draw(){
+    const v = parseFloat(val.value); if (isNaN(v)){ out.innerHTML = '<p class="readout warn">Enter a number.</p>'; return; }
+    const p = prec.value === "" ? 6 : Math.max(0, Math.min(10, parseInt(prec.value, 10)));
+    const wd = width.value === "" ? 0 : Math.max(0, Math.min(20, parseInt(width.value, 10)));
+    let s = Math.abs(v).toFixed(p); s = (v < 0 || Object.is(v, -0) ? "-" : plus.checked ? "+" : "") + s;
+    if (s.length < wd) s = minus.checked ? s + " ".repeat(wd - s.length) : " ".repeat(wd - s.length) + s;
+    const spec = "%" + (minus.checked ? "-" : "") + (plus.checked ? "+" : "") + (width.value === "" ? "" : wd) + (prec.value === "" ? "" : "." + p) + "f";
+    out.innerHTML = `<p><code>printf("|${spec}|", ${esc(val.value)});</code></p><pre class="console" style="max-width:480px"><span class="lbl">Output</span>|${esc(visSpaces(s))}|</pre>
+      <p class="readout">${prec.value === "" ? "No precision given, so %f uses 6 decimal places. " : "Rounded to " + p + " decimal place" + (p === 1 ? "" : "s") + ". "}${wd ? (s.length > wd ? "The number needs more than " + wd + " characters, so the width is simply exceeded. Nothing is cut off. " : "The field is " + wd + " characters wide, padded on the " + (minus.checked ? "right" : "left") + ". ") : ""}${plus.checked ? "The + flag forces a sign." : ""}</p>`;
+  }
+  [val, width, prec, plus, minus].forEach(e => e.oninput = draw); draw();
+};
+
+/* ---------- scanf lab ---------- */
+TOOLS.scanTool = function(w){
+  const FMTS = [
+    {f:'"%d"', vars:[["x","int"]], spec:["d"], lit:[""]},
+    {f:'"%d %d"', vars:[["x","int"],["y","int"]], spec:["d","d"], lit:["", " "]},
+    {f:'"%d,%d"', vars:[["x","int"],["y","int"]], spec:["d","d"], lit:["", ","]},
+    {f:'"%lf"', vars:[["h","double"]], spec:["lf"], lit:[""]},
+    {f:'"%f"  (h is a double!)', vars:[["h","double"]], spec:["fbad"], lit:[""]}
+  ];
+  let k = 2;
+  const inp = el("input", {type:"text", value:"5,7", style:"width:200px;font:15px var(--mono)", "aria-label":"What the user types"});
+  const f = el("div", {class:"fields"}); f.appendChild(field("What the user types", inp));
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Pick a scanf format, then type the input. See which variables get a value."), chipRow(FMTS.map(x => x.f), i => { k = i; draw(); }, 2), f, out);
+  function draw(){
+    const F = FMTS[k], s = inp.value; let p = 0; const got = []; let stop = "";
+    for (let i = 0; i < F.spec.length; i++){
+      const lit = F.lit[i];
+      if (lit === ","){ while (p < s.length && s[p] === " ") p++; if (s[p] !== ","){ stop = "The format needs a comma here, but the input has " + (p < s.length ? "'" + s[p] + "'" : "nothing more") + ". scanf stops."; break; } p++; }
+      while (p < s.length && /\s/.test(s[p])) p++;
+      const m = /^[-+]?\d+(\.\d*)?([eE][-+]?\d+)?/.exec(s.slice(p));
+      const sp = F.spec[i];
+      if (sp === "d"){ const mi = /^[-+]?\d+/.exec(s.slice(p)); if (!mi){ stop = "Expected a whole number but found " + (p < s.length ? "'" + s[p] + "'" : "the end of the input") + ". scanf stops."; break; } got.push(mi[0].replace(/^\+/, "")); p += mi[0].length; }
+      else { if (!m){ stop = "Expected a number but found " + (p < s.length ? "'" + s[p] + "'" : "nothing") + "."; break; } got.push(sp === "fbad" ? "wrong value!" : String(parseFloat(m[0]))); p += m[0].length; }
+    }
+    const rows = F.vars.map((v, i) => `<tr><td><code>${v[1]} ${v[0]}</code></td><td>${i < got.length ? (got[i] === "wrong value!" ? '<span class="warn">wrong value</span>' : "<b>" + esc(got[i]) + "</b>") : '<span class="warn">not set (still unknown)</span>'}</td></tr>`).join("");
+    out.innerHTML = `<p><code>scanf(${esc(F.f.split("  ")[0])}, ${F.vars.map(v => "&" + v[0]).join(", ")});</code></p><div class="scroll"><table class="ref"><tr><th>Variable</th><th>After scanf</th></tr>${rows}</table></div>
+      <p class="readout">${stop ? '<span class="warn">' + esc(stop) + "</span> " : got.length === F.vars.length ? '<span class="okc">Every variable was filled.</span> ' : ""}${F.spec[0] === "fbad" ? "%f reads a float, but h is a double, so the bits land in the wrong format and h holds a meaningless value. Use %lf for double in scanf." : ""}${k === 1 ? "A space in the format matches any amount of spaces or Enter presses." : ""}</p>`;
+  }
+  inp.oninput = draw; draw();
+};
+
+/* ---------- operators on two integers ---------- */
+TOOLS.opTool = function(w){
+  const a = el("input", {type:"number", value:"9", style:"width:90px"}), b = el("input", {type:"number", value:"2", style:"width:90px"});
+  const f = el("div", {class:"fields"}); f.append(field("int a", a), field("int b", b));
+  const out = el("div", {"aria-live":"polite"});
+  w.append(el("p", {class:"hint"}, "Both are ints, so watch what / and % do."), f, out);
+  function draw(){
+    const x = parseInt(a.value, 10), y = parseInt(b.value, 10);
+    if (isNaN(x) || isNaN(y)){ out.innerHTML = '<p class="readout warn">Enter two whole numbers.</p>'; return; }
+    const div = y === 0 ? null : Math.trunc(x / y), mod = y === 0 ? null : x - Math.trunc(x / y) * y;
+    out.innerHTML = `<div class="scroll"><table class="ref"><tr><th>Expression</th><th>Result</th><th>Why</th></tr>
+      <tr><td><code>a + b</code></td><td><b>${x + y}</b></td><td></td></tr>
+      <tr><td><code>a - b</code></td><td><b>${x - y}</b></td><td></td></tr>
+      <tr><td><code>a * b</code></td><td><b>${x * y}</b></td><td></td></tr>
+      <tr><td><code>a / b</code></td><td><b>${div === null ? "error" : div}</b></td><td>${div === null ? "Dividing by 0 is undefined: the program may crash." : x % y === 0 ? "Divides exactly." : "int ÷ int drops the decimal part (" + (x / y).toFixed(3) + " becomes " + div + ")."}</td></tr>
+      <tr><td><code>a % b</code></td><td><b>${mod === null ? "error" : mod}</b></td><td>${mod === null ? "" : x + " = " + div + " × " + y + " + " + mod}</td></tr>
+      <tr><td><code>(double)a / b</code></td><td><b>${y === 0 ? "error" : (x / y).toFixed(6)}</b></td><td>With one decimal operand, the division keeps the fraction.</td></tr>
+    </table></div>`;
+  }
+  [a, b].forEach(e => e.oninput = draw); draw();
+};
+
+/* ---------- compound assignment stepper ---------- */
+TOOLS.assignTool = function(w){
+  let c = 9, log = [];
+  const OPS = [["c += 7", v => v + 7, "c = c + 7"], ["c -= 8", v => v - 8, "c = c - 8"], ["c *= 10", v => v * 10, "c = c * 10"], ["c /= 5", v => Math.trunc(v / 5), "c = c / 5"], ["c %= 5", v => v - Math.trunc(v / 5) * 5, "c = c % 5"], ["c++", v => v + 1, "c = c + 1"], ["c--", v => v - 1, "c = c - 1"]];
+  const view = el("div", {"aria-live":"polite"});
+  const row = el("div", {class:"chips"});
+  OPS.forEach(o => { const b = el("button", {class:"chip", type:"button"}, esc(o[0])); b.onclick = () => { const old = c; c = o[1](c); log.unshift(`<code>${o[0]};</code> means <code>${o[2]};</code> → ${old} becomes <b>${c}</b>`); draw(); }; row.appendChild(b); });
+  const reset = el("button", {class:"btn small", type:"button"}, "Reset to c = 9");
+  reset.onclick = () => { c = 9; log = []; draw(); };
+  w.append(el("p", {class:"hint"}, "c starts at 9 (an int). Press operators in any order. Each one uses the current value of c."), row, view, reset);
+  function draw(){ view.innerHTML = `<p class="readout"><span class="big">c = ${c}</span></p>` + (log.length ? `<ol style="margin:0 0 12px;padding-left:1.3em">${log.slice(0, 6).map(l => "<li>" + l + "</li>").join("")}</ol>` : ""); }
+  draw();
+};
+
+/* ---------- progress tracking: SCORM 1.2 (Moodle) with a local fallback ---------- */
+const TRACK = (function(){
+  let api = null;
+  function findAPI(win){
+    let n = 0;
+    try {
+      while (win && !win.API && win.parent && win.parent !== win && n < 10){ win = win.parent; n++; }
+      return win && win.API ? win.API : null;
+    } catch(e){ return null; }
+  }
+  api = findAPI(window);
+  if (!api){ try { if (window.opener) api = findAPI(window.opener); } catch(e){ api = null; } }
+
+  const t0 = Date.now();
+  let name = "", location = "", finished = false;
+  const Q = [];            // flat list of questions: {key, m, i, q, n}
+  const rec = {};          // key -> {t: tries, w: wrong, c: completed, f: first-try correct, v: revealed}
+  let ch = 0, chn = 0, chTotal = 10; // best challenge score, challenge attempts
+  const LS = CONFIG.store + "-rec";
+
+  const get = k => { try { return api ? String(api.LMSGetValue(k)) : ""; } catch(e){ return ""; } };
+  const set = (k, v) => { try { if (api) api.LMSSetValue(k, String(v)); } catch(e){} };
+  const commit = () => { try { if (api) api.LMSCommit(""); } catch(e){} };
+  const clip = (s, n) => String(s).replace(/\s+/g, " ").trim().slice(0, n || 250);
+  const hms = ms => { const s = Math.floor(ms/1000); const p = x => String(x).padStart(2,"0"); return String(Math.floor(s/3600)).padStart(4,"0") + ":" + p(Math.floor(s/60)%60) + ":" + p(s%60); };
+  const clock = () => { const d = new Date(), p = x => String(x).padStart(2,"0"); return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); };
+  const qid = it => CONFIG.code + "-" + it.m.id + "-Q" + (it.i + 1);
+  const answerText = q => q.type === "text" ? q.ans[0] : (typeof q.opts[q.a] === "string" ? q.opts[q.a] : q.opts[q.a].t);
+
+  /* compact save format: "n:t:w:c:f:v;..." | ch | chn */
+  function pack(){
+    const parts = Q.filter(it => rec[it.key]).map(it => { const r = rec[it.key]; return [it.n, r.t, r.w, r.c, r.f, r.v || 0].join(":"); });
+    return "v1|" + parts.join(";") + "|" + ch + "|" + chn;
+  }
+  function unpack(s){
+    if (!s || s.indexOf("v1|") !== 0) return;
+    const [, qs, a, b] = s.split("|");
+    (qs || "").split(";").filter(Boolean).forEach(p => {
+      const [n, t, w, c, f, v] = p.split(":").map(Number);
+      if (Q[n]) rec[Q[n].key] = {t, w, c, f, v};
+    });
+    ch = +a || 0; chn = +b || 0;
+  }
+
+  function modScore(m){
+    const items = Q.filter(it => it.m === m);
+    return items.length ? Math.round(100 * items.filter(it => rec[it.key] && rec[it.key].f).length / items.length) : 0;
+  }
+  function stats(){
+    let done = 0, first = 0, tries = 0, wrong = 0, attempted = 0;
+    Q.forEach(it => { const r = rec[it.key]; if (!r) return; attempted++; tries += r.t; wrong += r.w; if (r.c) done++; if (r.f) first++; });
+    return {total:Q.length, attempted, done, first, tries, wrong, mark: Q.length ? Math.round(100 * first / Q.length) : 0, ch, chn, chTotal};
+  }
+
+  function pushQuestion(it){
+    const r = rec[it.key]; if (!r || !api) return;
+    const base = "cmi.interactions." + it.n + ".";
+    set(base + "id", qid(it));
+    set(base + "student_response", clip((r.last || (r.c ? "correct" : "-")) + " | tries " + r.t + " | wrong " + r.w + (r.v ? " | answer revealed" : "")));
+    set(base + "result", r.c ? "correct" : "wrong");
+    set(base + "time", clock());
+  }
+  function pushObjectives(){
+    if (!api) return;
+    MODULES.forEach((m, k) => {
+      const items = Q.filter(it => it.m === m), any = items.some(it => rec[it.key]);
+      const all = items.length && items.every(it => rec[it.key] && rec[it.key].c);
+      set("cmi.objectives." + k + ".score.raw", modScore(m));
+      set("cmi.objectives." + k + ".status", all ? "completed" : any ? "incomplete" : "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".score.raw", Math.round(100 * ch / chTotal));
+    set("cmi.objectives." + k + ".status", chn ? "completed" : "not attempted");
+  }
+  function save(){
+    const s = stats();
+    if (api){
+      set("cmi.core.score.min", 0); set("cmi.core.score.max", 100);
+      set("cmi.core.score.raw", s.mark);
+      set("cmi.core.lesson_status", s.done === s.total ? "completed" : "incomplete");
+      set("cmi.core.lesson_location", location);
+      set("cmi.suspend_data", pack());
+      pushObjectives();
+      commit();
+    } else {
+      try { localStorage.setItem(LS, pack()); } catch(e){}
+    }
+  }
+  /* SCORM 1.2 in Moodle creates list entries in order, so set every question and topic up once, in sequence */
+  function initLists(){
+    Q.forEach(it => {
+      const base = "cmi.interactions." + it.n + ".";
+      set(base + "id", qid(it));
+      set(base + "type", "fill-in");
+      set(base + "weighting", 1);
+      set(base + "correct_responses.0.pattern", clip(answerText(it.q)));
+    });
+    MODULES.forEach((m, k) => {
+      set("cmi.objectives." + k + ".id", CONFIG.code + "-" + m.id);
+      set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+      set("cmi.objectives." + k + ".status", "not attempted");
+    });
+    const k = MODULES.length;
+    set("cmi.objectives." + k + ".id", CONFIG.code + "-final-challenge");
+    set("cmi.objectives." + k + ".score.min", 0); set("cmi.objectives." + k + ".score.max", 100); set("cmi.objectives." + k + ".score.raw", 0);
+    set("cmi.objectives." + k + ".status", "not attempted");
+  }
+
+  function init(){
+    MODULES.forEach(m => { const b = m.blocks.find(b => b.type === "quiz"); (b ? b.qs : []).forEach((q, i) => Q.push({key: m.id + ":" + i, m, i, q, n: Q.length})); });
+    if (api){
+      try { api.LMSInitialize(""); } catch(e){}
+      name = get("cmi.core.student_name");
+      location = get("cmi.core.lesson_location");
+      unpack(get("cmi.suspend_data"));
+      const st = get("cmi.core.lesson_status");
+      const icount = parseInt(get("cmi.interactions._count"), 10) || 0;
+      if (icount < Q.length) initLists();
+      if (!st || st === "not attempted") set("cmi.core.lesson_status", "incomplete");
+      set("cmi.core.exit", "suspend");
+      commit();
+    } else {
+      try { unpack(localStorage.getItem(LS)); } catch(e){}
+    }
+  }
+  function finish(){
+    if (finished || !api) return;
+    finished = true;
+    set("cmi.core.session_time", hms(Date.now() - t0));
+    set("cmi.core.exit", "suspend");
+    save();
+    try { api.LMSFinish(""); } catch(e){}
+  }
+  window.addEventListener("pagehide", finish);
+  window.addEventListener("beforeunload", finish);
+
+  return {
+    init, stats, modScore,
+    get connected(){ return !!api; },
+    get name(){ return name; },
+    get location(){ return location; },
+    questions: () => Q,
+    rec: key => rec[key],
+    done: key => !!(rec[key] && rec[key].c),
+    record(key, ok, resp, revealed){
+      const it = Q.find(x => x.key === key); if (!it) return;
+      const r = rec[key] || (rec[key] = {t:0, w:0, c:0, f:0, v:0});
+      if (r.c) return;                       // already completed: further answers are practice
+      r.t++;
+      if (revealed){ r.w++; r.v = 1; }
+      else if (ok){ r.c = 1; if (r.t === 1) r.f = 1; }
+      else r.w++;
+      r.last = resp;
+      pushQuestion(it); save();
+    },
+    challenge(score, of){
+      chTotal = of || 10; chn++; if (score > ch) ch = score; save();
+    },
+    loc(id){ location = id; if (api){ set("cmi.core.lesson_location", id); commit(); } },
+    reset(){ if (api) return; Object.keys(rec).forEach(k => delete rec[k]); ch = 0; chn = 0; save(); }
+  };
+})();
+
+
+/* ---------- utilities ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function el(tag, attrs, html){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === "class") e.className = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ---------- progress (see track.js) ---------- */
+function modQuiz(m){ const b = m.blocks.find(b => b.type === "quiz"); return b ? b.qs : []; }
+function modDone(m){ return modQuiz(m).filter((q,i) => TRACK.done(m.id + ":" + i)).length; }
+
+/* ---------- C syntax highlighting ---------- */
+const KW = new Set("int char float double void return if else for while do struct sizeof long short unsigned const NULL break continue switch case default".split(" "));
+const TOK = /(\/\/.*$|\/\*.*?(?:\*\/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^\s*#\s*\w+(?:\s*<[^>]*>)?|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|\b\d+(?:\.\d+)?\b)/g;
+function hl(line){
+  let out = "", last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(line))){
+    out += esc(line.slice(last, m.index));
+    const t = m[0]; let c = "";
+    if (t.startsWith("//") || t.startsWith("/*")) c = "c";
+    else if (t[0] === '"' || t[0] === "'") c = "s";
+    else if (/^\s*#/.test(t)) c = "p";
+    else if (KW.has(t)) c = "k";
+    else if (/^\d/.test(t)) c = "n";
+    else if (/^\s*\(/.test(line.slice(m.index + t.length))) c = "f";
+    out += c ? `<span class="tk-${c}">${esc(t)}</span>` : esc(t);
+    last = m.index + t.length;
+    if (t.length === 0) TOK.lastIndex++;
+  }
+  return out + esc(line.slice(last));
+}
+function defaultNote(code){
+  const t = code.trim();
+  if (/^[{}];?\s*(\/\/.*)?$/.test(t)) return "A curly brace marks where a block of statements starts or ends.";
+  if (/^#include\s*<stdio\.h>/.test(t)) return "Includes the standard input/output library, so printf() and scanf() can be used.";
+  if (/^#include\s*<string\.h>/.test(t)) return "Includes the string library (strcpy, strcmp, strlen, ...).";
+  if (/^int main\s*\(/.test(t)) return "main() is where every C program starts running.";
+  if (/^return 0;/.test(t)) return "Ends main() and reports that the program finished normally.";
+  if (/^else$/.test(t)) return "Runs the next statement when the if condition is false.";
+  if (/^printf\(/.test(t)) return "Prints to the screen. Each % placeholder is replaced by the matching value after the comma.";
+  return "Nothing tricky on this line. The lines with a marker on the left have the key explanations.";
+}
+
+/* ---------- code walkthrough component ---------- */
+function codeWalk(ex){
+  const lines = ex.code.split("\n").map(raw => {
+    const i = raw.indexOf(" ## ");
+    let code = i >= 0 ? raw.slice(0, i).replace(/\s+$/, "") : raw;
+    let note = i >= 0 ? raw.slice(i + 4).trim() : "";
+    let id = null;
+    const mm = note.match(/^@(\w+)\s*/);
+    if (mm){ id = mm[1]; note = note.slice(mm[0].length); }
+    return {code, note, id, explicit: !!note};
+  });
+  const wrap = el("div", {class:"block"});
+  wrap.classList.add("walkblock");
+  const titleRow = el("div", {class:"walkhead"});
+  titleRow.appendChild(el("h3", null, esc(ex.title)));
+  const bigBtn = el("button", {class:"btn small enlarge", type:"button", "aria-pressed":"false", title:"Show this code example full size"}, "⤢ Enlarge");
+  bigBtn.onclick = () => toggleBig(wrap, bigBtn);
+  titleRow.appendChild(bigBtn);
+  wrap.appendChild(titleRow);
+  if (ex.hint) wrap.appendChild(el("p", {class:"hint"}, ex.hint));
+  const walk = el("div", {class:"walk"});
+  const box = el("div", {class:"codebox"});
+  const ol = el("ol");
+  const btns = [];
+  lines.forEach((ln, idx) => {
+    const li = el("li");
+    const blank = !ln.code.trim();
+    const b = el(blank ? "span" : "button", {class:"ln" + (blank ? " blank" : "") + (ln.explicit ? " noted" : "")}, hl(ln.code) || " ");
+    if (!blank){
+      b.setAttribute("type","button");
+      b.setAttribute("aria-label", "Line " + (idx+1) + ": " + ln.code.trim());
+      b.addEventListener("click", () => showLine(idx));
+    }
+    btns.push(b); li.appendChild(b); ol.appendChild(li);
+  });
+  box.appendChild(ol); walk.appendChild(box);
+
+  const side = el("div", {class:"side"});
+  const exp = el("div", {class:"explain", "aria-live":"polite"}, `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`);
+  side.appendChild(exp);
+  walk.appendChild(side);
+  wrap.appendChild(walk);
+
+  function setOn(idx){ btns.forEach((b,i) => b.classList && b.classList.toggle("on", i === idx)); }
+  function noteOf(idx){ return lines[idx].note || defaultNote(lines[idx].code); }
+  function showLine(idx){
+    setOn(idx);
+    exp.innerHTML = `<div class="lbl">Line ${idx+1}</div><div class="txt">${noteOf(idx)}</div>`;
+  }
+
+  if (ex.trace || ex.runs){
+    const runs = ex.runs || [{label:"", trace:ex.trace}];
+    let steps = runs[0].trace;
+    let cur = -1;
+    if (ex.runs){
+      const pickRow = el("div", {class:"runpick"}, `<span class="stepc">Input:</span>`);
+      pickRow.appendChild(chipRow(runs.map(r => r.label), i => { steps = runs[i].trace; cur = -1; setOn(-1); markRan(-1); render(); }, 0));
+      side.appendChild(pickRow);
+    }
+    const ctrl = el("div", {class:"ctrl"});
+    const bStart = el("button", {class:"btn primary", type:"button"}, "Run step by step");
+    const bPrev = el("button", {class:"btn small", type:"button", "aria-label":"Previous step"}, "Back");
+    const bNext = el("button", {class:"btn small", type:"button", "aria-label":"Next step"}, "Next");
+    const bReset = el("button", {class:"btn small", type:"button"}, "Reset");
+    const cnt = el("span", {class:"stepc"});
+    ctrl.append(bStart, bPrev, bNext, bReset, cnt);
+    const memWrap = el("div");
+    const con = el("pre", {class:"console", "aria-live":"polite"});
+    side.append(ctrl, memWrap, con,
+      el("div", {class:"legend"}, CONFIG.legend));
+    const lineById = id => lines.findIndex(l => l.id === id);
+    function markRan(upto){
+      const set = new Set();
+      for (let i = 0; i <= upto; i++) set.add(lineById(steps[i].at));
+      btns.forEach((b, i) => b.classList && b.classList.toggle("ran", set.has(i)));
+    }
+    function render(){
+      const running = cur >= 0;
+      bStart.hidden = running; bPrev.hidden = bNext.hidden = bReset.hidden = !running;
+      bPrev.disabled = cur <= 0; bNext.disabled = cur >= steps.length - 1;
+      cnt.textContent = running ? `Step ${cur+1} of ${steps.length}` : "";
+      if (!running){
+        memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><td style="font-family:var(--sans);color:var(--muted)">Press Run step by step to start.</td></tr></table>`;
+        con.innerHTML = `<span class="lbl">Output</span>`;
+        return;
+      }
+      let mem = [], out = "";
+      for (let i = 0; i <= cur; i++){
+        if (steps[i].mem) mem = steps[i].mem;
+        else mem = mem.map(r => Object.assign({}, r, {f:(r.f||"").replace("c","")}));
+        if (steps[i].o) out += steps[i].o;
+      }
+      const s = steps[cur];
+      const li = lineById(s.at);
+      setOn(li); markRan(cur);
+      exp.innerHTML = `<div class="lbl">Step ${cur+1}: line ${li+1}</div><div class="txt">${s.say ? "<p style='margin:0 0 6px'><b>" + s.say + "</b></p>" : ""}${lines[li].note || (s.say ? "" : defaultNote(lines[li].code))}</div>`;
+      let rows = "";
+      const hasA = mem.some(r => r.a);
+      const nc = hasA ? 3 : 2;
+      if (!mem.length) rows = `<tr><td colspan="${nc}" style="font-family:var(--sans);color:var(--muted)">Nothing stored yet.</td></tr>`;
+      mem.forEach(r => {
+        if (r.f.includes("h")) { rows += `<tr class="frame"><td colspan="${nc}">${esc(r.n)}</td></tr>`; return; }
+        const p = r.f.includes("p");
+        rows += `<tr class="${r.f.includes("c") ? "chg" : ""}"><td>${esc(r.n)}</td><td class="v${p ? " p" : ""}">${esc(r.v)}${p && r.to ? ` <span class="to">→ ${esc(r.to)}</span>` : ""}</td>${hasA ? `<td class="a">${esc(r.a)}</td>` : ""}</tr>`;
+      });
+      memWrap.innerHTML = `<table class="mem"><caption>Variables</caption><tr><th>variable</th><th>value</th>${hasA ? "<th>address</th>" : ""}</tr>${rows}</table>`;
+      con.innerHTML = `<span class="lbl">Output</span>` + esc(out);
+    }
+    bStart.onclick = () => { cur = 0; render(); bNext.focus(); };
+    bNext.onclick = () => { if (cur < steps.length - 1){ cur++; render(); } };
+    bPrev.onclick = () => { if (cur > 0){ cur--; render(); } };
+    bReset.onclick = () => { cur = -1; setOn(-1); markRan(-1); exp.innerHTML = `<div class="lbl">Explanation</div><div class="txt">Click a line of code to see what it does.</div>`; render(); bStart.focus(); };
+    render();
+  } else if (ex.output){
+    const bOut = el("button", {class:"btn", type:"button", "aria-expanded":"false"}, "Show output");
+    const con = el("pre", {class:"console"}); con.hidden = true;
+    con.innerHTML = `<span class="lbl">Output</span>` + esc(ex.output);
+    bOut.onclick = () => { con.hidden = !con.hidden; bOut.textContent = con.hidden ? "Show output" : "Hide output"; bOut.setAttribute("aria-expanded", String(!con.hidden)); };
+    side.append(el("div", {class:"ctrl"}), con);
+    side.children[1].appendChild(bOut);
+  }
+  if (ex.after) wrap.appendChild(el("p", {class:"hint", style:"margin:14px 0 0"}, ex.after));
+  return wrap;
+}
+
+/* ---------- quiz component ---------- */
+function norm(s){ return String(s).trim().replace(/^["']|["']$/g, "").replace(/\s+/g, " ").toLowerCase(); }
+function questionEl(q, key, onResult, oneShot, onAttempt){
+  const att = (ok, resp, rev) => { if (onAttempt) onAttempt(ok, resp, rev); };
+  const d = el("div", {class:"q"});
+  d.appendChild(el("p", {class:"qt"}, esc(q.q)));
+  if (q.code) d.appendChild(el("pre", null, q.code.split("\n").map(hl).join("\n")));
+  const fb = el("div", {"aria-live":"polite"});
+  let settled = false, tries = 0;
+  const done = (ok) => { if (!settled){ settled = true; onResult && onResult(ok, tries); } };
+  if (q.type === "text"){
+    const row = el("div", {class:"textans"});
+    const inp = el("input", {type:"text", "aria-label":"Your answer", autocomplete:"off", spellcheck:"false", placeholder:"Type your answer"});
+    const bt = el("button", {class:"btn", type:"button"}, "Check");
+    const show = el("button", {class:"btn small", type:"button"}, "Show answer"); show.hidden = true;
+    row.append(inp, bt, show); d.appendChild(row);
+    const check = () => {
+      if (settled || !inp.value.trim()) return;
+      tries++;
+      const ok = q.ans.some(a => norm(a) === norm(inp.value));
+      att(ok, inp.value.trim());
+      if (ok){
+        fb.innerHTML = `<div class="fb ok"><b>Correct.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; show.hidden = true; done(true);
+      } else if (oneShot){
+        fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${esc(q.ans[0])}.</b>${q.why}</div>`;
+        inp.disabled = bt.disabled = true; done(false);
+      } else {
+        fb.innerHTML = `<div class="fb no"><b>Not quite.</b>Trace it one line at a time and try again${tries > 1 ? ", or reveal the answer" : ""}.</div>`;
+        if (tries > 1) show.hidden = false;
+      }
+    };
+    bt.onclick = check;
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    show.onclick = () => { att(false, "", true); fb.innerHTML = `<div class="fb no"><b>Answer: ${esc(q.ans[0])}</b>${q.why}</div>`; inp.value = q.ans[0]; inp.disabled = bt.disabled = true; show.hidden = true; settled = true; };
+  } else {
+    const opts = q.opts.map(o => typeof o === "string" ? {t:o} : o);
+    const box = el("div", {class:"opts"});
+    const bs = opts.map((o, i) => {
+      const b = el("button", {class:"opt", type:"button"}, `<span class="k">${"ABCD"[i]}</span><span>${esc(o.t)}</span>`);
+      b.onclick = () => {
+        if (settled) return;
+        tries++;
+        att(i === q.a, "ABCD"[i] + ". " + o.t);
+        if (i === q.a){
+          b.classList.add("right");
+          bs.forEach(x => x.disabled = true);
+          fb.innerHTML = `<div class="fb ok"><b>${tries === 1 ? "Correct." : "Correct — you got there."}</b>${q.why}</div>`;
+          done(true);
+        } else {
+          b.classList.add("wrong"); b.disabled = true;
+          if (oneShot){
+            bs[q.a].classList.add("right"); bs.forEach(x => x.disabled = true);
+            fb.innerHTML = `<div class="fb no"><b>Not quite — the answer is ${"ABCD"[q.a]}.</b>${o.fb ? o.fb + " " : ""}${q.why}</div>`;
+            done(false);
+          } else {
+            fb.innerHTML = `<div class="fb no"><b>Not quite.</b>${o.fb ? o.fb + " " : ""}Try another option.</div>`;
+          }
+        }
+      };
+      box.appendChild(b); return b;
+    });
+    d.appendChild(box);
+  }
+  d.appendChild(fb);
+  return d;
+}
+function quizBlock(m, qs){
+  const w = el("div", {class:"block"});
+  const head = el("h3", null, "Check your understanding");
+  const sc = el("p", {class:"hint"});
+  const upd = () => { const n = qs.filter((q,i) => TRACK.done(m.id + ":" + i)).length; sc.innerHTML = `<span class="score">${n} of ${qs.length}</span> answered correctly. Wrong answers explain why — keep trying until you get each one.`; };
+  w.append(head, sc);
+  qs.forEach((q, i) => {
+    const key = m.id + ":" + i;
+    const qe = questionEl(q, key, () => { upd(); renderNav(); }, false, (ok, resp, rev) => TRACK.record(key, ok, resp, rev));
+    restoreQuestion(qe, q, TRACK.rec(key));
+    w.appendChild(qe);
+  });
+  upd();
+  return w;
+}
+
+
+/* ---------- show a question in the state the student left it ---------- */
+function restoreQuestion(qe, q, r){
+  if (!r || !r.t) return;
+  const fb = qe.lastElementChild;
+  const tries = r.t + (r.t === 1 ? " try" : " tries");
+  if (r.c || r.v){
+    if (q.type === "text"){
+      const inp = qe.querySelector(".textans input");
+      if (inp){ inp.value = q.ans[0]; inp.disabled = true; }
+      qe.querySelectorAll(".textans button").forEach(b => { b.disabled = true; if (b.textContent === "Show answer") b.hidden = true; });
+    } else {
+      qe.querySelectorAll(".opt").forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add("right"); });
+    }
+    fb.innerHTML = r.c
+      ? `<div class="fb ok"><b>✓ Answered correctly earlier${r.f ? " on the first try" : " (" + tries + ")"}.</b>${q.why}</div>`
+      : `<div class="fb no"><b>Answer revealed earlier: ${esc(q.type === "text" ? q.ans[0] : "ABCD"[q.a])}.</b>${q.why}</div>`;
+  } else {
+    qe.insertBefore(el("p", {class:"triedtag"}, `You've tried this ${r.t === 1 ? "once" : r.t + " times"} before and haven't got it yet. Have another go.`), qe.children[1]);
+  }
+}
+
+/* ---------- module rendering ---------- */
+function renderModule(m){
+  const main = $("#main");
+  main.innerHTML = "";
+  const head = el("div", {class:"mod-head"});
+  head.appendChild(el("h2", {tabindex:"-1", id:"modtitle"}, esc(m.title)));
+  head.appendChild(el("p", {class:"lead"}, esc(m.lead)));
+  main.appendChild(head);
+  m.blocks.forEach(b => {
+    if (b.type === "ideas"){
+      const w = el("div", {class:"block"}, `<h3>Key ideas</h3>`);
+      w.appendChild(el("ul", {class:"ideas"}, b.items.map(i => `<li>${i}</li>`).join("")));
+      main.appendChild(w);
+    } else if (b.type === "code") main.appendChild(codeWalk(b));
+    else if (b.type === "tool"){
+      const w = el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>`);
+      TOOLS[b.tool](w); main.appendChild(w);
+    } else if (b.type === "html"){
+      main.appendChild(el("div", {class:"block"}, `<h3>${esc(b.title)}</h3>${b.html}`));
+    } else if (b.type === "pits"){
+      main.appendChild(el("div", {class:"block"}, `<h3>Common mistakes</h3><ul class="pits">${b.items.map(i => `<li>${i}</li>`).join("")}</ul>`));
+    } else if (b.type === "quiz") main.appendChild(quizBlock(m, b.qs));
+  });
+  addFlow(m.id);
+}
+function addFlow(id){
+  const ids = MODULES.map(m => m.id).concat(["challenge", "progress"]);
+  const i = ids.indexOf(id);
+  const f = el("div", {class:"flow"});
+  const title = x => x === "challenge" ? "Final challenge" : x === "progress" ? "My progress" : MODULES.find(m => m.id === x).title;
+  f.appendChild(i > 0 ? el("button", {class:"btn", type:"button", onclick:() => go(ids[i-1])}, "Previous: " + esc(title(ids[i-1]))) : el("span"));
+  if (i < ids.length - 1) f.appendChild(el("button", {class:"btn primary", type:"button", onclick:() => go(ids[i+1])}, "Next: " + esc(title(ids[i+1]))));
+  $("#main").appendChild(f);
+}
+
+/* ---------- final challenge ---------- */
+function renderChallenge(){
+  const main = $("#main"); main.innerHTML = "";
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">Final challenge</h2><p class="lead">Ten random questions from every module. One attempt each — this is how you find out what to revisit.</p>`));
+  const w = el("div", {class:"block"});
+  main.appendChild(w);
+  const start = () => {
+    const pool = [];
+    MODULES.forEach(m => modQuiz(m).forEach(q => pool.push({q, m})));
+    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const set = pool.slice(0, 10);
+    let idx = 0, score = 0; const missed = [];
+    const show = () => {
+      w.innerHTML = "";
+      if (idx >= set.length){
+        const mods = [...new Set(missed.map(x => x.m.id))];
+        TRACK.challenge(score, set.length);
+        w.innerHTML = `<h3>You scored ${score} out of ${set.length}</h3><p>${score === set.length ? "Every one right. You're ready for the lab test." : score >= 7 ? "Solid. Review the topics below to close the gaps." : "Worth another look at the topics below — step through their code examples again."}</p>`;
+        if (mods.length){
+          w.appendChild(el("p", {class:"hint"}, "Revisit:"));
+          const c = el("div", {class:"chips"});
+          mods.forEach(id => c.appendChild(el("button", {class:"chip", type:"button", onclick:() => go(id)}, esc(MODULES.find(m => m.id === id).title))));
+          w.appendChild(c);
+        }
+        w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Take a new set"));
+        return;
+      }
+      const it = set[idx];
+      w.appendChild(el("p", {class:"hint"}, `Question ${idx+1} of ${set.length} · from <b>${esc(it.m.title)}</b> · score so far ${score}`));
+      const next = el("button", {class:"btn primary", type:"button", style:"margin-top:12px"}, idx === set.length - 1 ? "See my result" : "Next question");
+      next.hidden = true;
+      next.onclick = () => { idx++; show(); };
+      w.appendChild(questionEl(it.q, null, ok => { if (ok) score++; else missed.push(it); next.hidden = false; next.focus(); }, true));
+      w.appendChild(next);
+    };
+    show();
+  };
+  w.innerHTML = `<h3>Ready?</h3><p>You'll see which topic each question comes from. At the end you get a score and links to the modules to revisit.</p>`;
+  w.appendChild(el("button", {class:"btn primary", type:"button", onclick:start}, "Start the challenge"));
+  addFlow("challenge");
+}
+
+/* ---------- my progress ---------- */
+function niceName(n){ if (!n) return ""; const p = n.split(","); return p.length === 2 ? (p[1].trim() + " " + p[0].trim()) : n; }
+function renderMyProgress(){
+  const main = $("#main"); main.innerHTML = "";
+  const s = TRACK.stats();
+  main.appendChild(el("div", {class:"mod-head"}, `<h2 tabindex="-1" id="modtitle">My progress</h2><p class="lead">${TRACK.connected ? "Hi " + esc(niceName(TRACK.name)) + ". Your answers are being recorded in Moodle for your lecturer." : "This page isn't connected to Moodle, so this record is only stored in this browser."}</p>`));
+  const sum = el("div", {class:"block"});
+  sum.innerHTML = `<div class="stats">
+    <div><span class="big">${s.mark}%</span><span>Final mark</span></div>
+    <div><span class="big">${s.done}/${s.total}</span><span>Questions completed</span></div>
+    <div><span class="big">${s.tries}</span><span>Total attempts</span></div>
+    <div><span class="big">${s.wrong}</span><span>Wrong attempts</span></div>
+    <div><span class="big">${s.chn ? s.ch + "/" + s.chTotal : "–"}</span><span>Best final challenge${s.chn ? " (" + s.chn + " tr" + (s.chn > 1 ? "ies" : "y") + ")" : ""}</span></div></div>
+    <p class="hint" style="margin:14px 0 0">Final mark = questions answered correctly on the first attempt ÷ all ${s.total} questions. A question counts as completed once you get it right, even after several tries.</p>`;
+  main.appendChild(sum);
+  const tb = el("div", {class:"block"}, `<h3>By topic</h3>`);
+  let rows = "";
+  MODULES.forEach(m => {
+    const its = TRACK.questions().filter(it => it.m === m);
+    let d = 0, f = 0, t = 0, w = 0;
+    its.forEach(it => { const r = TRACK.rec(it.key); if (r){ t += r.t; w += r.w; if (r.c) d++; if (r.f) f++; } });
+    rows += `<tr><td><button class="linkbtn" type="button" data-go="${m.id}">${esc(m.title)}</button></td><td>${d}/${its.length}</td><td>${f}</td><td>${t}</td><td>${w}</td><td><b>${TRACK.modScore(m)}%</b></td></tr>`;
+  });
+  tb.innerHTML += `<div class="scroll"><table class="ref"><tr><th>Topic</th><th>Completed</th><th>First-try correct</th><th>Attempts</th><th>Wrong</th><th>Score</th></tr>${rows}</table></div>`;
+  tb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  main.appendChild(tb);
+  const det = el("div", {class:"block"}, `<details><summary><b>Every question</b></summary><div class="scroll" style="margin-top:10px"><table class="ref"><tr><th>Topic</th><th>#</th><th>Question</th><th>Attempts</th><th>Wrong</th><th>Status</th></tr>${
+    TRACK.questions().map(it => { const r = TRACK.rec(it.key) || {t:0,w:0};
+      const st = r.c ? (r.f ? `<span class="okc">First try</span>` : `<span class="okc">Completed</span>`) : r.v ? `<span class="warn">Answer revealed</span>` : r.t ? `<span class="warn">Not yet correct</span>` : `<span class="muted">Not attempted</span>`;
+      return `<tr><td>${esc(it.m.title)}</td><td>${it.i+1}</td><td>${esc(it.q.q)}</td><td>${r.t}</td><td>${r.w}</td><td>${st}</td></tr>`; }).join("")
+  }</table></div></details>`);
+  main.appendChild(det);
+  const ex = el("div", {class:"block"}, `<h3>Keep a copy</h3><p class="hint">Download your record as a spreadsheet file (CSV).</p>`);
+  ex.appendChild(el("button", {class:"btn primary", type:"button", onclick: downloadRecord}, "Download my record"));
+  main.appendChild(ex);
+  addFlow("progress");
+}
+function downloadRecord(){
+  const s = TRACK.stats(), q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const lines = [["Course topic", CONFIG.title], ["Student", niceName(TRACK.name) || "(not connected to Moodle)"], ["Exported", new Date().toLocaleString()],
+    ["Final mark (%)", s.mark], ["Questions completed", s.done + " of " + s.total], ["Total attempts", s.tries], ["Wrong attempts", s.wrong],
+    ["Best final challenge", s.chn ? s.ch + " of " + s.chTotal : "not taken"], [], ["Topic", "Question no.", "Question", "Attempts", "Wrong", "Completed", "First-try correct", "Answer revealed"]];
+  TRACK.questions().forEach(it => { const r = TRACK.rec(it.key) || {t:0,w:0,c:0,f:0,v:0}; lines.push([it.m.title, it.i + 1, it.q.q, r.t, r.w, r.c ? "Yes" : "No", r.f ? "Yes" : "No", r.v ? "Yes" : "No"]); });
+  const csv = "\ufeff" + lines.map(l => l.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = CONFIG.code + "-my-progress.csv";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- navigation ---------- */
+let current = MODULES[0].id;
+function renderNav(){
+  const nav = $("#nav");
+  let total = 0, got = 0;
+  const items = MODULES.map(m => {
+    const n = modQuiz(m).length, d = modDone(m); total += n; got += d;
+    const tick = d === n && n ? "✓" : d ? `${d}/${n}` : "";
+    return `<li><button type="button" data-id="${m.id}" ${m.id === current ? 'aria-current="true"' : ""}>${esc(m.title)}<span class="tick" aria-label="${d} of ${n} questions done">${tick}</span></button></li>`;
+  }).join("") + `<li class="final"><button type="button" data-id="challenge" ${current === "challenge" ? 'aria-current="true"' : ""}>Final challenge</button></li>`
+     + `<li class="final me"><button type="button" data-id="progress" ${current === "progress" ? 'aria-current="true"' : ""}>My progress</button></li>`;
+  const conn = TRACK.connected ? `<div class="conn on">● Saving to Moodle</div>` : `<div class="conn">○ Not connected to Moodle — saved in this browser only</div>`;
+  nav.innerHTML = `<h2>Topics</h2><ol>${items}</ol><div class="progress">${got} of ${total} questions correct<div class="bar"><i style="width:${total ? got/total*100 : 0}%"></i></div>${conn}</div>` + (TRACK.connected ? "" : `<button class="reset" type="button" id="resetp">Reset my progress</button>`);
+  nav.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => go(b.dataset.id));
+  if ($("#resetp")) $("#resetp").onclick = () => { if (confirm("Clear all your saved answers?")){ TRACK.reset(); renderNav(); go(current); } };
+}
+function go(id){
+  current = id;
+  try { history.replaceState(null, "", "#" + id); } catch(e){}
+  TRACK.loc(id);
+  if (id === "challenge") renderChallenge();
+  else if (id === "progress") renderMyProgress();
+  else renderModule(MODULES.find(m => m.id === id) || MODULES[0]);
+  renderNav();
+  window.scrollTo(0, 0);
+  const t = $("#modtitle"); if (t) t.focus({preventScroll:true});
+}
+
+/* ---------- hero strip ---------- */
+function renderStrip(){
+  $("#strip").innerHTML = CONFIG.strip.map(c => `<div class="cell" tabindex="0" title="${esc(c.title||"")}"><div class="bits">${esc(c.top)}</div><div class="box">${esc(c.box)}</div><div class="ad">${esc(c.ad)}</div></div>`).join("");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  TRACK.init();
+  renderStrip();
+  const valid = x => MODULES.some(m => m.id === x) || x === "challenge" || x === "progress";
+  const h = (location.hash || "").slice(1);
+  go(valid(h) ? h : valid(TRACK.location) ? TRACK.location : MODULES[0].id);
+});
+
+/* ---------- enlarge a code example to fill the lesson area ---------- */
+let bigOpen = null;
+function toggleBig(wrap, btn){
+  const on = !wrap.classList.contains("big");
+  if (bigOpen && bigOpen.wrap !== wrap) toggleBig(bigOpen.wrap, bigOpen.btn);
+  wrap.classList.toggle("big", on);
+  document.body.classList.toggle("bigopen", on);
+  btn.textContent = on ? "✕ Close" : "⤢ Enlarge";
+  btn.setAttribute("aria-pressed", String(on));
+  bigOpen = on ? {wrap, btn} : null;
+  if (on) { wrap.scrollTop = 0; btn.focus(); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && bigOpen) toggleBig(bigOpen.wrap, bigOpen.btn); });
+
+/* ---------- show / hide the topics sidebar ---------- */
+const NAVKEY = "lesson-nav-hidden";
+function setNav(hidden){
+  document.body.classList.toggle("navhidden", hidden);
+  const b = document.getElementById("navToggle");
+  if (b){ b.textContent = hidden ? "☰ Show topics" : "◂ Hide topics"; b.setAttribute("aria-expanded", String(!hidden)); }
+  try { localStorage.setItem(NAVKEY, hidden ? "1" : "0"); } catch(e){}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const layout = document.querySelector(".layout"); if (!layout) return;
+  const b = el("button", {id:"navToggle", class:"btn small navtoggle", type:"button", "aria-controls":"nav"});
+  b.onclick = () => setNav(!document.body.classList.contains("navhidden"));
+  layout.parentNode.insertBefore(b, layout);
+  let saved = null; try { saved = localStorage.getItem(NAVKEY); } catch(e){}
+  setNav(saved === null ? window.innerWidth < 1150 : saved === "1");
+});
+</script>
+</body>
+</html>
