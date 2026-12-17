@@ -83,7 +83,7 @@ Each lesson is a single self-contained HTML file: plain HTML, CSS and JavaScript
 
 ## How to cite
 
-> Krishnan, P. S. (2026). *EEEB1014 Programming for Engineers: Interactive lessons* [Educational resource]. Institute of Sustainable Energy, Universiti Tenaga Nasional (UNITEN). https://github.com/YOUR-USERNAME/eeeb1014-interactive-lessons
+> Krishnan, P. S. (2026). *EEEB1014 Programming for Engineers: Interactive lessons* [Educational resource]. Institute of Sustainable Energy, Universiti Tenaga Nasional (UNITEN). https://github.com/prajindra/eeeb1014-interactive-lessons
 
 GitHub shows a **Cite this repository** button from [`CITATION.cff`](CITATION.cff).
 
